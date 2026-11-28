@@ -1,0 +1,110 @@
+{
+  "paper_id": "SYNTHETIC-V04-FACTS",
+  "audit_schema_version": "0.4",
+  "source_scope": "full_text_methods",
+  "no_model_performance_evaluation": false,
+  "cohorts": [
+    {
+      "name": "training (80%)",
+      "role": "training",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "The development set was divided into 80% training to optimize weights and 20% tuning for hyperparameters and early stopping."
+        }
+      ]
+    },
+    {
+      "name": "tuning (20%)",
+      "role": "development_tuning",
+      "source_relation": "same_source_as_development",
+      "separation_level": "not_established",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "The development set was divided into 80% training to optimize weights and 20% tuning for hyperparameters and early stopping."
+        }
+      ]
+    },
+    {
+      "name": "first clinical validation set",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "image_or_record_level",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "A first clinical validation set was a random sample of Source A screening images that did not overlap with the development images."
+        }
+      ]
+    },
+    {
+      "name": "second clinical validation set",
+      "role": "final_performance_evaluation",
+      "source_relation": "different_source",
+      "separation_level": "site_or_source_level",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "A second clinical validation set came from three hospitals in Country C and was not used during development."
+        },
+        {
+          "section": "Methods",
+          "quote": "Development images were obtained from Source A screening clinics and two hospitals in Country B."
+        }
+      ]
+    }
+  ],
+  "development_tuning_quote": null,
+  "development_tuning_method": "80/20 training/tuning split for hyperparameters and early stopping",
+  "external_not_performed_quote": null,
+  "evaluation_is_threshold_free": false,
+  "threshold_analyses": [
+    {
+      "analysis": "primary: two fixed operating points",
+      "supports_primary_results": true,
+      "criterion_quote": null,
+      "selection_data": "development_data",
+      "selection_data_quote": {
+        "section": "Methods",
+        "quote": "Two operating points were selected on the development set before clinical validation."
+      },
+      "stated_purpose": "unstated",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "Two operating points were selected on the development set before clinical validation."
+        }
+      ]
+    },
+    {
+      "analysis": "secondary: clinician-matched sensitivity",
+      "supports_primary_results": false,
+      "criterion_quote": {
+        "section": "Methods",
+        "quote": "For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set."
+      },
+      "selection_data": "final_test_data",
+      "selection_data_quote": {
+        "section": "Methods",
+        "quote": "For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set."
+      },
+      "stated_purpose": "comparison",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set."
+        }
+      ]
+    }
+  ],
+  "leakage_concern": "no_concern_identified",
+  "leakage_procedure_summary": null,
+  "leakage_quotes": [],
+  "leakage_reporting_gaps": [
+    "Patient-level overlap between development data and the first clinical validation set is not reported (image-level non-overlap only)."
+  ],
+  "leakage_uncertainties": "Only the quoted Methods were reviewed; patient-level overlap for the same-source set is not addressed.",
+  "external_independence_limitations": "Exclusion of the Country C set from development is stated; patient-level checks for the same-source set are not described.",
+  "assessment_note": "Synthetic v0.4 facts example (same synthetic Methods as v0.3)."
+}

@@ -1,0 +1,22 @@
+{
+  "paper_id": "SYNTHETIC-VALIDATION-001",
+  "source_scope": "full_text_methods",
+  "validation_type": "internal_validation",
+  "internal_method": "Random 80/20 patient-level holdout",
+  "external_validation_status": "not_reported_in_accessible_text",
+  "external_data_independence": "unclear",
+  "leakage_concern": "potential_concern",
+  "evidence": [
+    {
+      "section": "Methods",
+      "quote": "Features were selected using the entire dataset.",
+      "supports": "leakage_concern"
+    },
+    {
+      "section": "Methods",
+      "quote": "We then randomly split patients into 80% training and 20% testing sets.",
+      "supports": "internal_method"
+    }
+  ],
+  "assessment_note": "An internal holdout is reported. Feature selection before splitting merits investigation; the selection procedure and use of outcomes are unspecified. No external validation is identified in this excerpt."
+}

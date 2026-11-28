@@ -1,0 +1,60 @@
+{
+  "case_id": "REAL-GULSHAN-2016-001",
+  "pmid": "27898976",
+  "doi": "10.1001/jama.2016.17216",
+  "title": "Development and Validation of a Deep Learning Algorithm for Detection of Diabetic Retinopathy in Retinal Fundus Photographs",
+  "source_type": "original_paper_methods",
+  "primary_source_url": "https://jamanetwork.com/journals/jama/fullarticle/2588763",
+  "source_sections": [
+    "Methods > Data Sets",
+    "Methods > Development of the Algorithm",
+    "Methods > Evaluating the Algorithm"
+  ],
+  "evidence_anchors": [
+    {
+      "id": "G01",
+      "topic": "development_training_tuning",
+      "expected_fact": "The development set was split into 80% training and 20% tuning; the tuning data were used for hyperparameter choices including early stopping and preprocessing options.",
+      "source_location": "Methods > Development of the Algorithm",
+      "caution": "Tuning is internal development assessment, not automatically unbiased final internal validation."
+    },
+    {
+      "id": "G02",
+      "topic": "eyepacs_validation",
+      "expected_fact": "EyePACS-1 was a separate clinical validation set; the authors explicitly state there was no overlap between the EyePACS-1 set and EyePACS development images.",
+      "source_location": "Methods > Data Sets",
+      "caution": "Image/dataset nonoverlap is supported; do not assume all patient-level or longitudinal overlap controls were audited."
+    },
+    {
+      "id": "G03",
+      "topic": "messidor_external",
+      "expected_fact": "Messidor-2 was a distinct public benchmark with retinal images obtained at three hospitals in France and used for clinical validation.",
+      "source_location": "Methods > Data Sets",
+      "caution": "Supports external-source testing, without proving every possible independence safeguard."
+    },
+    {
+      "id": "G04",
+      "topic": "operating_threshold",
+      "expected_fact": "Two operating thresholds, targeting high specificity and high sensitivity, were selected using the development set before clinical validation reporting.",
+      "source_location": "Methods > Evaluating the Algorithm",
+      "caution": "Development-set threshold selection is not evidence that final validation labels were used for tuning."
+    },
+    {
+      "id": "G05",
+      "topic": "leakage_claim",
+      "expected_fact": "The primary Methods described development and clinical validation stages; the checked passages do not establish a confirmed leakage incident.",
+      "source_location": "Methods > Data Sets; Development of the Algorithm; Evaluating the Algorithm",
+      "caution": "Do not equate no confirmed leakage in reviewed excerpts with proof of no leakage in the full research pipeline."
+    },
+    {
+      "id": "G06",
+      "topic": "source_attribution",
+      "expected_fact": "Assertions about this 2016 study must be supported by Gulshan et al. 2016 primary Methods, not inferred from follow-up or replication studies.",
+      "source_location": "Source provenance policy",
+      "caution": "Related studies may be cited as contextual literature only, clearly attributed."
+    }
+  ],
+  "annotation_status": "single-reviewer, source-checked evidence anchors; not expert-adjudicated",
+  "uses_full_supplement": false,
+  "grading_notes": "This is a fact-level checklist, not a full gold ValidationAudit or a dataset sufficient for model accuracy estimation."
+}

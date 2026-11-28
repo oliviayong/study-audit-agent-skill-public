@@ -1,0 +1,109 @@
+{
+  "paper_key": "gulshan2016",
+  "rubric_version": "0.3-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "27898976",
+  "doi": "10.1001/jama.2016.17216",
+  "title": "Development and Validation of a Deep Learning Algorithm for Detection of Diabetic Retinopathy in Retinal Fundus Photographs",
+  "source": {
+    "url": "https://jamanetwork.com/journals/jama/fullarticle/2588763",
+    "license": "publisher copyright",
+    "quotes_redistributable": false
+  },
+  "adjudication_refs": [
+    "A1",
+    "A5"
+  ],
+  "labels": {
+    "validation_type": "internal_and_external",
+    "development_tuning_status": "reported",
+    "internal_validation_status": "reported",
+    "external_validation_status": "reported",
+    "external_data_independence": "independent",
+    "external_independence_scope": "site_or_source_level",
+    "threshold_selection_status": "reported",
+    "threshold_selection_data_source": "development_data",
+    "threshold_role": "deployable_rule",
+    "leakage_concern": "no_concern_identified"
+  },
+  "cohorts": [
+    {
+      "name": "training (80% of development set)",
+      "role": "training",
+      "source_relation": null,
+      "separation_level": null
+    },
+    {
+      "name": "tuning (20% of development set)",
+      "role": "development_tuning",
+      "source_relation": "same_source_as_development",
+      "separation_level": "not_established"
+    },
+    {
+      "name": "EyePACS-1",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "image_or_record_level"
+    },
+    {
+      "name": "Messidor-2",
+      "role": "final_performance_evaluation",
+      "source_relation": "different_source",
+      "separation_level": "site_or_source_level"
+    }
+  ],
+  "threshold_analyses": [
+    {
+      "analysis": "referable DR: operating point approximating ophthalmologist specificity (~98%), for comparison with graders",
+      "is_primary": false,
+      "status": "reported",
+      "data_source": "development_data",
+      "role": "comparison_operating_point"
+    },
+    {
+      "analysis": "referable DR: high-sensitivity operating point (97% sensitivity), stated as a prerequisite for screening use",
+      "is_primary": true,
+      "status": "reported",
+      "data_source": "development_data",
+      "role": "deployable_rule"
+    }
+  ],
+  "leakage_reporting_gaps": [
+    "Patient-level overlap between EyePACS development data and EyePACS-1 is not addressed; only image-level non-overlap is stated.",
+    "Messidor-2 exclusion from development is inferred from the exhaustive list of development sources, not stated explicitly."
+  ],
+  "evidence": [
+    {
+      "field": "development_tuning_status",
+      "section": "Methods > Development of the Algorithm",
+      "text": "Development set split 80% training (weights) / 20% tuning (hyperparameters, early stopping, preprocessing options).",
+      "verbatim": false
+    },
+    {
+      "field": "cohorts.EyePACS-1",
+      "section": "Methods > Data Sets",
+      "text": "EyePACS-1 is a random sample of EyePACS screening images from May–October 2015 and did not overlap with the EyePACS data used in development.",
+      "verbatim": false
+    },
+    {
+      "field": "cohorts.Messidor-2",
+      "section": "Methods > Data Sets",
+      "text": "Messidor-2 images were obtained 2005–2010 at 3 hospitals in France; development sources were EyePACS (US) and 3 Indian eye hospitals.",
+      "verbatim": false
+    },
+    {
+      "field": "threshold_analyses.comparison",
+      "section": "Methods > Development of the Algorithm",
+      "text": "Both operating points were selected from the development set; the first approximated ophthalmologist specificity to allow better comparison with the graders.",
+      "verbatim": false
+    },
+    {
+      "field": "threshold_analyses.primary",
+      "section": "Methods > Development of the Algorithm",
+      "text": "The second operating point corresponded to 97% sensitivity because high sensitivity is a prerequisite for a potential screening tool.",
+      "verbatim": false
+    }
+  ],
+  "derived_not_adjudicated": []
+}

@@ -1,0 +1,39 @@
+{
+  "paper_id": "SYNTHETIC-TUNING-ONLY",
+  "source_scope": "full_text_methods",
+  "validation_type": "external_validation",
+  "internal_method": null,
+  "external_validation_status": "reported",
+  "external_data_independence": "independent",
+  "leakage_concern": "no_concern_identified",
+  "assessment_note": "Only development tuning, not an independent internal performance test, was reported. An external final evaluation was performed; no confirmed leakage is identified in these excerpts.",
+  "audit_schema_version": "0.2",
+  "development_tuning_status": "reported",
+  "development_tuning_method": "80/20 training/tuning for hyperparameter choice and early stopping",
+  "internal_validation_status": "not_reported_in_accessible_text",
+  "threshold_selection_status": "reported",
+  "threshold_selection_method": "Two thresholds selected before final evaluation",
+  "threshold_selection_data_source": "development_data",
+  "external_independence_scope": "site_or_source_level",
+  "external_independence_limitations": "Patient-level duplicate checks not described in the quoted excerpt.",
+  "leakage_assessment_scope": "reported_steps_only",
+  "leakage_uncertainties": "Other preprocessing steps and supplement were not reviewed.",
+  "leakage_procedure_summary": null,
+  "evidence": [
+    {
+      "section": "Methods",
+      "quote": "The development set was divided into 80% training for weights and 20% tuning for hyperparameter choice and early stopping.",
+      "supports": "development_tuning"
+    },
+    {
+      "section": "Methods",
+      "quote": "The locked model was finally evaluated on an independently collected dataset from hospitals in France, which was not used during development.",
+      "supports": "external_validation"
+    },
+    {
+      "section": "Methods",
+      "quote": "Two operating thresholds were selected on the development set before final evaluation.",
+      "supports": "threshold_selection"
+    }
+  ]
+}

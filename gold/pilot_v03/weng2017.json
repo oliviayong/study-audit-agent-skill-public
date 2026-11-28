@@ -1,0 +1,85 @@
+{
+  "paper_key": "weng2017",
+  "rubric_version": "0.3-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "28376093",
+  "pmcid": "PMC5380334",
+  "doi": "10.1371/journal.pone.0174944",
+  "title": "Can machine-learning improve cardiovascular risk prediction using routine clinical data?",
+  "source": {
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174944",
+    "license": "CC BY 4.0",
+    "quotes_redistributable": true
+  },
+  "adjudication_refs": [
+    "A2",
+    "A3"
+  ],
+  "labels": {
+    "validation_type": "internal_validation",
+    "development_tuning_status": "reported",
+    "internal_validation_status": "reported",
+    "external_validation_status": "not_reported_in_accessible_text",
+    "external_data_independence": "not_applicable",
+    "external_independence_scope": "not_applicable",
+    "threshold_selection_status": "insufficient_evidence",
+    "threshold_selection_data_source": "unclear",
+    "threshold_role": "comparison_operating_point",
+    "leakage_concern": "no_concern_identified"
+  },
+  "cohorts": [
+    {
+      "name": "'training' cohort (75% of CPRD cohort)",
+      "role": "training",
+      "source_relation": null,
+      "separation_level": null
+    },
+    {
+      "name": "'validation' cohort (25% of CPRD cohort)",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "patient_level"
+    }
+  ],
+  "threshold_analyses": [
+    {
+      "analysis": "ML models vs ACC/AHA: sensitivity/specificity/PPV/NPV at 'corresponding' thresholds (S2 Table)",
+      "is_primary": true,
+      "status": "insufficient_evidence",
+      "data_source": "unclear",
+      "role": "comparison_operating_point"
+    }
+  ],
+  "comparator_notes": "ACC/AHA comparator uses the guideline 7.5% 10-year risk cutoff (predefined_external_standard). Inferred, not labeled: ML thresholds set on the validation cohort to flag the same number of patients (TP+FP = 27,122).",
+  "leakage_reporting_gaps": [
+    "Data used to compute imputation medians (full cohort vs training only) not reported in main text or S1 Text."
+  ],
+  "evidence": [
+    {
+      "field": "cohorts.training/validation",
+      "section": "Methods > Machine-learning algorithms",
+      "text": "The ‘training’ cohort was derived from random sampling of 75% of the extracted CPRD cohort, and the ‘validation’ cohort comprised the remaining 25%.",
+      "verbatim": true
+    },
+    {
+      "field": "development_tuning_status",
+      "section": "Methods > Machine-learning algorithms",
+      "text": "Each model’s hyper parameters were determined by using a grid search and two fold cross-validation on the training cohort to determine the values which led to the best performance.",
+      "verbatim": true
+    },
+    {
+      "field": "threshold_selection_status",
+      "section": "Methods > Statistical analysis",
+      "text": "Additionally, using thresholds corresponding to the 10-year CVD risk of > 7.5% as recommended by the ACC/AHA guidelines for initiating lipid lowering therapy, binary classification analysis was used to compare observed and expected prediction of cases and non-cases in the validation cohort.",
+      "verbatim": true
+    },
+    {
+      "field": "leakage_reporting_gaps",
+      "section": "Methods > Risk factor variables",
+      "text": "Median imputation, a common approach to dealing with missing values in machine-learning algorithms was used.",
+      "verbatim": true
+    }
+  ],
+  "derived_not_adjudicated": []
+}

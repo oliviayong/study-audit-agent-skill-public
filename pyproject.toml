@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "study-audit"
+version = "0.2.1"
+description = "Methods-first LLM study audit for biomedical ML papers: structured outputs, quote grounding, LLM-as-judge evidence checks, and a quality gate."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2,<3",
+    "openai>=2,<4",
+    "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[project.scripts]
+study-audit-paper = "study_audit.real_paper:main"
+study-audit-smoke = "study_audit.smoke:main"
+study-audit-eval = "study_audit.evaluate:main"
+study-audit-live-eval = "study_audit.live_eval:main"
+study-audit-entailment-eval = "study_audit.entailment_eval:main"
+study-audit-pilot = "study_audit.pilot_run:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,3 @@
+{
+  "Methods": "The development set was divided into 80% training for weights and 20% tuning for hyperparameter choice and early stopping. The locked model was finally evaluated on an independently collected dataset from hospitals in France, which was not used during development. Two operating thresholds were selected on the development set before final evaluation."
+}

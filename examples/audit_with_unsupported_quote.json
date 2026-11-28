@@ -1,0 +1,15 @@
+{
+  "paper_id": "SYNTHETIC-VALIDATION-001",
+  "source_scope": "full_text_methods",
+  "validation_type": "internal_validation",
+  "internal_method": "Random 80%/20% training/testing split of patients from the collected dataset",
+  "external_validation_status": "not_reported_in_accessible_text",
+  "external_data_independence": "unclear",
+  "leakage_concern": "confirmed_procedural_issue",
+  "evidence": [
+    {"section": "Methods", "quote": "We then randomly split patients into 80% training and 20% testing sets.", "supports": "internal_method"},
+    {"section": "Methods", "quote": "Features were selected using the entire dataset.", "supports": "leakage_concern"},
+    {"section": "Methods", "quote": "We collected gene expression data from 200 patients.", "supports": "validation_type"}
+  ],
+  "assessment_note": "An internal split is reported. Feature selection before split requires careful interpretation. No external validation is described."
+}

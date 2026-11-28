@@ -1,0 +1,7 @@
+{"case_id":"P01","predicted_support":"supports","reason":"Synthetic intentionally wrong classification for pipeline test."}
+{"case_id":"P02","predicted_support":"supports","reason":"Quote explicitly describes five-fold cross-validation."}
+{"case_id":"P03","predicted_support":"supports","reason":"Quoted sentence states the independent external cohort."}
+{"case_id":"P04","predicted_support":"contradicts","reason":"Quoted text explicitly rules out hyperparameter tuning on Hospital B."}
+{"case_id":"P05","predicted_support":"supports","reason":"Authors explicitly state no external validation was performed."}
+{"case_id":"P06","predicted_support":"supports","reason":"Quote explicitly describes repeated test-set consultation."}
+{"case_id":"P07","predicted_support":"insufficient_evidence","reason":"No mention of cancer outcomes or supervised selection."}

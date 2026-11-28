@@ -1,0 +1,24 @@
+{
+  "rubric_version": "0.2",
+  "baseline_gold_version": "0.1",
+  "source": "Prior 8 synthetic case evaluation; no historical files were changed",
+  "changes_proposed_not_applied": [
+    {
+      "case_id": "V03",
+      "field": "leakage_concern",
+      "old_gold": "not_assessable",
+      "candidate_label": "not_assessable",
+      "decision": "retain_pending_scope_review",
+      "rationale": "External Hospital B independence does not audit all of Hospital A model development. v0.2 requires explicit leakage scope."
+    },
+    {
+      "case_id": "V05",
+      "field": "external_data_independence",
+      "old_gold": "unclear",
+      "candidate_label": "not_applicable",
+      "decision": "recommend_change_for_new_gold_only",
+      "rationale": "The target text explicitly states that no external validation was performed, so external data independence is not applicable."
+    }
+  ],
+  "warning": "These notes are not expert-adjudicated. Do not adjust previous baseline metrics or overwrite gold_cases.jsonl."
+}

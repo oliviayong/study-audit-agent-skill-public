@@ -1,0 +1,3 @@
+{
+  "Methods": "We collected gene expression data from 200 patients. Features were selected using the entire dataset. We then randomly split patients into 80% training and 20% testing sets. The final model achieved an AUC of 0.94 on the test set."
+}

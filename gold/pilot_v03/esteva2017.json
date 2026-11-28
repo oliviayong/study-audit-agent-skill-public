@@ -1,0 +1,76 @@
+{
+  "paper_key": "esteva2017",
+  "rubric_version": "0.3-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "28117445",
+  "pmcid": "PMC8382232",
+  "doi": "10.1038/nature21056",
+  "title": "Dermatologist-level classification of skin cancer with deep neural networks",
+  "source": {
+    "url": "https://doi.org/10.1038/nature21056",
+    "license": "publisher copyright (PMC author manuscript)",
+    "quotes_redistributable": false
+  },
+  "adjudication_refs": [
+    "B1",
+    "C2"
+  ],
+  "labels": {
+    "validation_type": "internal_validation",
+    "development_tuning_status": "not_reported_in_accessible_text",
+    "internal_validation_status": "reported",
+    "external_validation_status": "not_reported_in_accessible_text",
+    "external_data_independence": "not_applicable",
+    "external_independence_scope": "not_applicable",
+    "threshold_selection_status": "not_applicable",
+    "threshold_selection_data_source": "not_applicable",
+    "threshold_role": "not_applicable",
+    "leakage_concern": "no_concern_identified"
+  },
+  "cohorts": [
+    {
+      "name": "training images (open-access repositories, ISIC, Dermofit, Stanford)",
+      "role": "training",
+      "source_relation": null,
+      "separation_level": null
+    },
+    {
+      "name": "127,463-image dataset, ninefold cross-validation",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "image_or_record_level"
+    },
+    {
+      "name": "biopsy-proven test sets (Stanford, Dermofit, ISIC)",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "image_or_record_level"
+    }
+  ],
+  "threshold_analyses": [],
+  "leakage_reporting_gaps": [
+    "Patient-level separation of the test sets is not stated; only same-lesion (multiple-viewpoint) non-overlap is."
+  ],
+  "evidence": [
+    {
+      "field": "cohorts.test_sets",
+      "section": "Methods > Data preparation",
+      "text": "Test sets come from Stanford Hospital, the Edinburgh Dermofit library and the ISIC archive — the same repositories that supply development data — with no same-lesion overlap with training/validation data.",
+      "verbatim": false
+    },
+    {
+      "field": "cohorts.cv",
+      "section": "Main text",
+      "text": "Effectiveness is validated with nine-fold cross-validation; similar-image connected components are kept on one side of the train/validation split.",
+      "verbatim": false
+    },
+    {
+      "field": "threshold_selection_status",
+      "section": "Main text / Fig. 3 legend",
+      "text": "Sensitivity–specificity curves are drawn by sweeping the probability threshold over 0–1; no single operating point is selected.",
+      "verbatim": false
+    }
+  ],
+  "derived_not_adjudicated": []
+}

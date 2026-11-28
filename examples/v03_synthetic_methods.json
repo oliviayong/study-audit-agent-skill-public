@@ -1,0 +1,3 @@
+{
+  "Methods": "Development images were obtained from Source A screening clinics and two hospitals in Country B. The development set was divided into 80% training to optimize weights and 20% tuning for hyperparameters and early stopping. A first clinical validation set was a random sample of Source A screening images that did not overlap with the development images. A second clinical validation set came from three hospitals in Country C and was not used during development. Two operating points were selected on the development set before clinical validation. For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set. Pixel intensities were normalized per image."
+}

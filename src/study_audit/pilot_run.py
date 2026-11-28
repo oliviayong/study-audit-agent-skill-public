@@ -1,0 +1,267 @@
+"""Run the study audit on the pilot papers and compare the output with gold labels.
+
+    study-audit-pilot run --mode preview                       # check inputs, no API calls
+    study-audit-pilot run --mode live --runs 1                 # paid: Methods-only (B1)
+    study-audit-pilot run --mode live --fallback               # paid: with same-paper sections (B2)
+    study-audit-pilot run --mode live --strict-output          # API-enforced output schema
+    study-audit-pilot compare results/pilot_v04/<label>        # re-score saved outputs
+
+Inputs (git-ignored) are looked up as `inputs/<paper_key>_methods.txt` and, with
+--fallback, `inputs/<paper_key>_same_paper.json`. Gold comes from `gold/pilot_v04/`
+(facts; labels derived by schema_v4) or `gold/pilot_v03/` (labels). Pilot papers are
+development data: scores here check rubric/pipeline behaviour, not generalization.
+
+Stop conditions: each paper has a cost cap (--max-usd-per-paper, enforced before every model
+call) and the batch has a total cap (--max-usd-total, checked between runs).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from . import real_paper
+from .audit import ROOT
+from .schema_v3 import EvaluationCohort, QuoteRef
+from .schema_v4 import AuditFactsV4, derive_audit
+
+LABEL_FIELDS = (
+    "validation_type", "development_tuning_status", "internal_validation_status",
+    "external_validation_status", "external_data_independence", "external_independence_scope",
+    "threshold_selection_status", "threshold_selection_data_source", "threshold_role", "leakage_concern",
+)
+GOLD_DIRS = {"0.3": ROOT / "gold" / "pilot_v03", "0.4": ROOT / "gold" / "pilot_v04"}
+RESULTS_ROOTS = {"0.3": ROOT / "results" / "pilot_v03", "0.4": ROOT / "results" / "pilot_v04"}
+DEFAULT_INPUTS = ROOT / "inputs"
+
+
+def load_gold(gold_dir: Path) -> dict[str, dict[str, Any]]:
+    """Gold records keyed by paper. v0.4 records hold facts; their labels are derived by schema_v4."""
+    gold = {}
+    for p in sorted(gold_dir.glob("*.json")):
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        if "facts" in rec:
+            facts = AuditFactsV4.model_validate(rec["facts"])
+            derived = derive_audit(facts).model_dump(mode="json")
+            rec["labels"] = {f: derived[f] for f in LABEL_FIELDS}
+            rec["cohorts"] = derived["cohorts"]
+            rec["leakage_reporting_gaps"] = derived["leakage_reporting_gaps"]
+        gold[p.stem] = rec
+    return gold
+
+
+def _cohort_counts(cohorts: list[dict]) -> dict[str, int]:
+    placeholder = [QuoteRef(section="-", quote="-")]
+    counts = Counter()
+    for c in cohorts:
+        try:
+            ec = EvaluationCohort(evidence=placeholder, **{k: c.get(k) for k in ("name", "role", "source_relation", "separation_level")})
+        except Exception:
+            counts["invalid"] += 1
+            continue
+        counts["internal_evaluation" if ec.is_internal_evaluation else
+               "external_evaluation" if ec.is_external_evaluation else ec.role.value] += 1
+    return dict(counts)
+
+
+def compare_one(gold: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+    """Field-by-field comparison of one saved pipeline result with its gold record."""
+    audit = result.get("audit") or {}
+    gold_labels = gold["labels"]
+    mismatches = {f: {"gold": gold_labels[f], "predicted": audit.get(f)}
+                  for f in LABEL_FIELDS if audit.get(f) != gold_labels[f]}
+    location = gold.get("label_evidence_location") or {}
+    methods_fields = [f for f in LABEL_FIELDS if location.get(f, "methods") == "methods"]
+    gold_cohorts = _cohort_counts(gold["cohorts"])
+    pred_cohorts = _cohort_counts(audit.get("cohorts") or [])
+    gate = result.get("evidence_quality_gate") or {}
+    usage = result.get("usage") or {}
+    return {
+        "fields_correct": len(LABEL_FIELDS) - len(mismatches),
+        "fields_total": len(LABEL_FIELDS),
+        # Fields whose decisive evidence is in Methods: separates reasoning errors from missing input.
+        "methods_fields_correct": sum(f not in mismatches for f in methods_fields),
+        "methods_fields_total": len(methods_fields),
+        "mismatches": {f: {**v, "evidence_location": location.get(f, "methods")} for f, v in mismatches.items()},
+        # Compare PRESENCE of internal/external evaluation cohorts; counts differ legitimately
+        # (e.g. one test cohort per hospital vs one combined record) and are kept for information.
+        "cohort_counts": {"gold": gold_cohorts, "predicted": pred_cohorts,
+                          "match": all((gold_cohorts.get(k, 0) > 0) == (pred_cohorts.get(k, 0) > 0)
+                                       for k in ("internal_evaluation", "external_evaluation"))},
+        "leakage_reporting_gaps": {"gold": len(gold.get("leakage_reporting_gaps", [])),
+                                   "predicted": len(audit.get("leakage_reporting_gaps") or [])},
+        "gate_status": gate.get("status"),
+        "gate_issues": len(gate.get("issues") or []),
+        "fallback_used": (result.get("evidence_scope") or {}).get("fallback_invoked"),
+        "cost_usd": usage.get("cost_usd"),
+        "input_tokens": usage.get("input_tokens"),
+        "output_tokens": usage.get("output_tokens"),
+        "model_calls": usage.get("calls"),
+        "latency_s_max": usage.get("latency_s_max"),
+    }
+
+
+def _gold_dir_for(results_dir: Path) -> Path:
+    cfg = results_dir / "run_config.json"
+    version = json.loads(cfg.read_text(encoding="utf-8")).get("schema_version", "0.3") if cfg.exists() else "0.3"
+    return GOLD_DIRS[version]
+
+
+def compare_dir(results_dir: Path, gold_dir: Path | None = None) -> dict[str, Any]:
+    """Score every `<paper_key>_run<N>.json` in a results directory; write report.md and summary.json."""
+    gold = load_gold(gold_dir or _gold_dir_for(results_dir))
+    rows, failures = [], []
+    for path in sorted(results_dir.glob("*_run*.json")):
+        if path.name.endswith(".trace.jsonl"):
+            continue
+        key = path.stem.rsplit("_run", 1)[0]
+        if key not in gold:
+            continue
+        rows.append({"paper": key, "file": path.name, **compare_one(gold[key], json.loads(path.read_text(encoding="utf-8")))})
+    fail_path = results_dir / "failures.json"
+    if fail_path.exists():
+        failures = json.loads(fail_path.read_text(encoding="utf-8"))
+    per_field = {f: sum(f not in r["mismatches"] for r in rows) for f in LABEL_FIELDS}
+    costs = [r["cost_usd"] for r in rows if r["cost_usd"] is not None]
+    summary = {
+        "results_dir": str(results_dir), "n_results": len(rows), "n_failures": len(failures),
+        "field_accuracy": {f: round(per_field[f] / len(rows), 3) if rows else None for f in LABEL_FIELDS},
+        "fields_correct_total": sum(r["fields_correct"] for r in rows),
+        "fields_total": sum(r["fields_total"] for r in rows),
+        "methods_fields_correct_total": sum(r["methods_fields_correct"] for r in rows),
+        "methods_fields_total": sum(r["methods_fields_total"] for r in rows),
+        "exact_match_results": sum(not r["mismatches"] for r in rows),
+        "cost_usd_total": round(sum(costs), 4) if costs else None,
+        "tokens_total": {"input": sum(r["input_tokens"] or 0 for r in rows), "output": sum(r["output_tokens"] or 0 for r in rows)},
+        "rows": rows, "failures": failures,
+    }
+    (results_dir / "summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (results_dir / "report.md").write_text(_report(summary), encoding="utf-8")
+    return summary
+
+
+def _report(s: dict[str, Any]) -> str:
+    lines = [f"# Pilot comparison — `{Path(s['results_dir']).name}`", "",
+             "Development data only (pilot papers shaped the rubric). Not a generalization estimate.", "",
+             f"- Results scored: **{s['n_results']}** · failed runs: **{s['n_failures']}**",
+             f"- Fields correct: **{s['fields_correct_total']} / {s['fields_total']}** · exact-match results: **{s['exact_match_results']}**",
+             f"- Fields answerable from Methods: **{s['methods_fields_correct_total']} / {s['methods_fields_total']}** correct",
+             f"- Cost: **${s['cost_usd_total']}** · tokens in/out: {s['tokens_total']['input']}/{s['tokens_total']['output']}",
+             "", "## Per-paper results", "",
+             "| Paper | File | Fields | Methods-answerable | Cohorts (int/ext) | Gate | Fallback | Cost | Mismatches (gold → predicted [evidence location]) |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r in s["rows"]:
+        mm = "; ".join(f"`{f}`: {v['gold']} → {v['predicted']} [{v['evidence_location']}]"
+                       for f, v in r["mismatches"].items()) or "—"
+        lines.append(f"| {r['paper']} | {r['file']} | {r['fields_correct']}/{r['fields_total']} | "
+                     f"{r['methods_fields_correct']}/{r['methods_fields_total']} | "
+                     f"{'yes' if r['cohort_counts']['match'] else 'no'} | {r['gate_status']} | {r['fallback_used']} | "
+                     f"{r['cost_usd']} | {mm} |")
+    lines += ["", "## Per-field accuracy", "", "| Field | Accuracy |", "|---|---|"]
+    lines += [f"| `{f}` | {a} |" for f, a in s["field_accuracy"].items()]
+    if s["failures"]:
+        lines += ["", "## Failed or skipped runs", "", "| Paper | Run | Error |", "|---|---|---|"]
+        lines += [f"| {f['paper']} | {f['run']} | {f['error_type']}: {f['error'][:200]} |" for f in s["failures"]]
+    return "\n".join(lines) + "\n"
+
+
+def run(papers: list[str], *, mode: str, runs: int, fallback: bool, judge: bool, label: str,
+        schema_version: str = "0.4", strict_output: bool = False, timeout: float = 120.0,
+        max_usd_per_paper: float | None = None, max_usd_total: float | None = None,
+        gold_dir: Path | None = None, inputs_dir: Path = DEFAULT_INPUTS,
+        results_root: Path | None = None) -> Path | None:
+    gold_dir = gold_dir or GOLD_DIRS[schema_version]
+    results_root = results_root or RESULTS_ROOTS[schema_version]
+    gold = load_gold(gold_dir)
+    unknown = [p for p in papers if p not in gold]
+    if unknown:
+        raise SystemExit(f"Unknown paper keys: {unknown}; available: {sorted(gold)}")
+    out_dir = results_root / label
+    if mode == "live":
+        if out_dir.exists():
+            raise SystemExit(f"Refusing to reuse existing results directory: {out_dir}")
+        out_dir.mkdir(parents=True)
+    failures, spent = [], 0.0
+    for key in papers:
+        g = gold[key]
+        methods = inputs_dir / f"{key}_methods.txt"
+        companion = inputs_dir / f"{key}_same_paper.json"
+        base = ["--methods-file", str(methods), "--mode", mode, "--schema-version", schema_version,
+                "--paper-id", f"PMID:{g['pmid']}", "--primary-source-url", g["source"]["url"],
+                "--timeout", str(timeout)]
+        if fallback and companion.exists():
+            base += ["--same-paper-sections-file", str(companion)]
+        if judge:
+            base += ["--judge"]
+        if strict_output:
+            base += ["--strict-output"]
+        if max_usd_per_paper is not None:
+            base += ["--max-usd", str(max_usd_per_paper)]
+        for i in range(1, (runs if mode == "live" else 1) + 1):
+            if mode == "live" and max_usd_total is not None and spent >= max_usd_total:
+                failures.append({"paper": key, "run": i, "error_type": "BudgetExceeded",
+                                 "error": f"batch cap ${max_usd_total:.2f} reached (spent ${spent:.4f}); run skipped"})
+                print(f"SKIPPED {key} run {i}: batch budget reached")
+                continue
+            print(f"\n=== {key} · run {i} · {mode} · v{schema_version}{' · fallback' if fallback else ''} ===")
+            out_file = out_dir / f"{key}_run{i}.json"
+            args = list(base) + (["--out", str(out_file)] if mode == "live" else [])
+            try:
+                real_paper.main(args)
+            except (Exception, SystemExit) as exc:  # keep going; record the failure
+                failures.append({"paper": key, "run": i, "error_type": type(exc).__name__, "error": str(exc)})
+                print(f"FAILED: {type(exc).__name__}: {exc}")
+            if mode == "live" and out_file.exists():
+                spent += (json.loads(out_file.read_text(encoding="utf-8")).get("usage") or {}).get("cost_usd") or 0.0
+    if mode != "live":
+        if failures:
+            raise SystemExit(f"{len(failures)} preview failure(s): {failures}")
+        print("\nPreview OK: all inputs and provenance checks passed. No API calls were made.")
+        return None
+    meta = {"label": label, "created_at_utc": datetime.now(timezone.utc).isoformat(), "papers": papers,
+            "runs": runs, "fallback": fallback, "judge": judge, "schema_version": schema_version,
+            "strict_output": strict_output, "timeout_s": timeout,
+            "max_usd_per_paper": max_usd_per_paper, "max_usd_total": max_usd_total}
+    (out_dir / "run_config.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "failures.json").write_text(json.dumps(failures, indent=2) + "\n", encoding="utf-8")
+    summary = compare_dir(out_dir, gold_dir)
+    print(f"\nFields correct: {summary['fields_correct_total']}/{summary['fields_total']} "
+          f"(Methods-answerable {summary['methods_fields_correct_total']}/{summary['methods_fields_total']}) · "
+          f"cost ${summary['cost_usd_total']} · failed runs: {summary['n_failures']} · report: {out_dir / 'report.md'}")
+    return out_dir
+
+
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True)
+    r = sub.add_parser("run", help="run the pipeline on pilot papers")
+    r.add_argument("--mode", choices=["preview", "live"], default="preview")
+    r.add_argument("--schema-version", choices=sorted(GOLD_DIRS), default="0.4")
+    r.add_argument("--papers", default="", help="comma-separated paper keys (default: all gold papers)")
+    r.add_argument("--runs", type=int, default=1, help="repeats per paper (live mode)")
+    r.add_argument("--fallback", action="store_true", help="supply same-paper sections when available (B2)")
+    r.add_argument("--no-judge", action="store_true", help="skip the LLM evidence judge (cheaper)")
+    r.add_argument("--strict-output", action="store_true", help="API-enforced output schema (Structured Outputs)")
+    r.add_argument("--timeout", type=float, default=120.0, help="per-request timeout in seconds")
+    r.add_argument("--max-usd-per-paper", type=float, default=0.50, help="cost cap per paper run")
+    r.add_argument("--max-usd-total", type=float, default=5.00, help="cost cap for the whole batch")
+    r.add_argument("--label", default=None, help="results sub-directory name (default: timestamp)")
+    c = sub.add_parser("compare", help="re-score a saved results directory")
+    c.add_argument("results_dir", type=Path)
+    args = parser.parse_args(argv)
+    if args.command == "compare":
+        s = compare_dir(args.results_dir)
+        print(f"Fields correct: {s['fields_correct_total']}/{s['fields_total']} · report: {args.results_dir / 'report.md'}")
+        return
+    papers = [p.strip() for p in args.papers.split(",") if p.strip()] or sorted(load_gold(GOLD_DIRS[args.schema_version]))
+    label = args.label or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ("_B2" if args.fallback else "_B1")
+    run(papers, mode=args.mode, runs=args.runs, fallback=args.fallback, judge=not args.no_judge, label=label,
+        schema_version=args.schema_version, strict_output=args.strict_output, timeout=args.timeout,
+        max_usd_per_paper=args.max_usd_per_paper, max_usd_total=args.max_usd_total)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,128 @@
+{
+  "paper_id": "SYNTHETIC-V03-COHORTS",
+  "source_scope": "full_text_methods",
+  "validation_type": "internal_and_external",
+  "internal_method": "Held-out same-source clinical validation set (Source A), image-level non-overlap",
+  "external_validation_status": "reported",
+  "external_data_independence": "independent",
+  "leakage_concern": "no_concern_identified",
+  "assessment_note": "Synthetic v0.3 example. The same-source clinical validation set is internal (R1); the Country C set is external. The 20% tuning split is development tuning only.",
+  "audit_schema_version": "0.3",
+  "cohorts": [
+    {
+      "name": "training (80%)",
+      "role": "training",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "The development set was divided into 80% training to optimize weights and 20% tuning for hyperparameters and early stopping."
+        }
+      ]
+    },
+    {
+      "name": "tuning (20%)",
+      "role": "development_tuning",
+      "source_relation": "same_source_as_development",
+      "separation_level": "not_established",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "The development set was divided into 80% training to optimize weights and 20% tuning for hyperparameters and early stopping."
+        }
+      ]
+    },
+    {
+      "name": "first clinical validation set",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "image_or_record_level",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "A first clinical validation set was a random sample of Source A screening images that did not overlap with the development images."
+        }
+      ]
+    },
+    {
+      "name": "second clinical validation set",
+      "role": "final_performance_evaluation",
+      "source_relation": "different_source",
+      "separation_level": "site_or_source_level",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "A second clinical validation set came from three hospitals in Country C and was not used during development."
+        },
+        {
+          "section": "Methods",
+          "quote": "Development images were obtained from Source A screening clinics and two hospitals in Country B."
+        }
+      ]
+    }
+  ],
+  "development_tuning_status": "reported",
+  "development_tuning_method": "80/20 training/tuning split for hyperparameters and early stopping",
+  "internal_validation_status": "reported",
+  "threshold_selection_status": "reported",
+  "threshold_selection_method": "Two operating points selected on the development set",
+  "threshold_selection_data_source": "development_data",
+  "threshold_role": "deployable_rule",
+  "threshold_analyses": [
+    {
+      "analysis": "primary: two fixed operating points",
+      "is_primary": true,
+      "status": "reported",
+      "data_source": "development_data",
+      "role": "deployable_rule",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "Two operating points were selected on the development set before clinical validation."
+        }
+      ]
+    },
+    {
+      "analysis": "secondary: clinician-matched sensitivity",
+      "is_primary": false,
+      "status": "reported",
+      "data_source": "final_validation_data",
+      "role": "comparison_operating_point",
+      "evidence": [
+        {
+          "section": "Methods",
+          "quote": "For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set."
+        }
+      ]
+    }
+  ],
+  "leakage_assessment_scope": "reported_steps_only",
+  "external_independence_scope": "site_or_source_level",
+  "external_independence_limitations": "Exclusion of the Country C set from development is stated; patient-level checks for the same-source set are not described.",
+  "leakage_uncertainties": "Only the quoted Methods were reviewed; patient-level overlap for the same-source set is not addressed.",
+  "leakage_procedure_summary": null,
+  "leakage_reporting_gaps": [
+    "Patient-level overlap between development data and the first clinical validation set is not reported (image-level non-overlap only)."
+  ],
+  "evidence": [
+    {
+      "section": "Methods",
+      "quote": "The development set was divided into 80% training to optimize weights and 20% tuning for hyperparameters and early stopping.",
+      "supports": "development_tuning"
+    },
+    {
+      "section": "Methods",
+      "quote": "A first clinical validation set was a random sample of Source A screening images that did not overlap with the development images.",
+      "supports": "internal_method"
+    },
+    {
+      "section": "Methods",
+      "quote": "A second clinical validation set came from three hospitals in Country C and was not used during development.",
+      "supports": "external_validation"
+    },
+    {
+      "section": "Methods",
+      "quote": "Two operating points were selected on the development set before clinical validation.",
+      "supports": "threshold_selection"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "paper_key": "zech2018",
+  "rubric_version": "0.3-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "30399157",
+  "pmcid": "PMC6219764",
+  "doi": "10.1371/journal.pmed.1002683",
+  "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study",
+  "source": {
+    "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683",
+    "license": "CC BY 4.0",
+    "quotes_redistributable": true
+  },
+  "adjudication_refs": [
+    "B1",
+    "C1"
+  ],
+  "labels": {
+    "validation_type": "internal_and_external",
+    "development_tuning_status": "reported",
+    "internal_validation_status": "reported",
+    "external_validation_status": "reported",
+    "external_data_independence": "independent",
+    "external_independence_scope": "site_or_source_level",
+    "threshold_selection_status": "reported",
+    "threshold_selection_data_source": "final_validation_data",
+    "threshold_role": "comparison_operating_point",
+    "leakage_concern": "no_concern_identified"
+  },
+  "cohorts": [
+    {
+      "name": "NIH/MSH train (70%)",
+      "role": "training",
+      "source_relation": null,
+      "separation_level": null
+    },
+    {
+      "name": "NIH/MSH tune (10%)",
+      "role": "development_tuning",
+      "source_relation": "same_source_as_development",
+      "separation_level": "patient_level"
+    },
+    {
+      "name": "NIH/MSH test (20%)",
+      "role": "final_performance_evaluation",
+      "source_relation": "same_source_as_development",
+      "separation_level": "patient_level"
+    },
+    {
+      "name": "IU (100% external test for pneumonia)",
+      "role": "final_performance_evaluation",
+      "source_relation": "different_source",
+      "separation_level": "site_or_source_level"
+    }
+  ],
+  "threshold_analyses": [
+    {
+      "analysis": "pneumonia: accuracy/sensitivity/specificity at a threshold set for 95% sensitivity on each test set",
+      "is_primary": true,
+      "status": "reported",
+      "data_source": "final_validation_data",
+      "role": "comparison_operating_point"
+    }
+  ],
+  "limitations": [
+    "C1: threshold-dependent metrics at a test-label 95%-sensitivity point are optimistic for a deployed rule; AUC unaffected."
+  ],
+  "leakage_reporting_gaps": [],
+  "evidence": [
+    {
+      "field": "cohorts.NIH_MSH",
+      "section": "Methods > Preprocessing: Separation of patients across train, tune, and test groups",
+      "text": "As NIH and MSH data contained patient identifiers, all NIH and MSH patients were separated into fixed train (70%), tune (10%), and test (20%) groups (S2 Fig).",
+      "verbatim": true
+    },
+    {
+      "field": "cohorts.IU",
+      "section": "Methods > Preprocessing: Separation of patients across train, tune, and test groups",
+      "text": "In the case of pneumonia detection, 100% of IU data was reserved for use as an external test set.",
+      "verbatim": true
+    },
+    {
+      "field": "development_tuning_status",
+      "section": "Methods > Model training",
+      "text": "Learning rate was decayed by a factor of 10 after each epoch with no improvement in validation loss, and training was stopped after three epochs with no improvement in validation loss.",
+      "verbatim": true
+    },
+    {
+      "field": "threshold_selection_status",
+      "section": "Methods > Internal and external performance testing",
+      "text": "The classification threshold was set to ensure 95% sensitivity on each test set to simulate model use for a theoretical screening task.",
+      "verbatim": true
+    }
+  ],
+  "derived_not_adjudicated": []
+}
