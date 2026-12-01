@@ -49,6 +49,17 @@ The five pilot papers leave whole categories untested. Most importantly, **all f
 5. **Fetch Methods.** `study-audit-candidates fetch --set holdout` (and `discovery`) writes `inputs/<paper_key>_methods.txt` from the NCBI PMC JATS full text. `inputs/` is git-ignored: paper text is never committed. Papers whose Methods cannot be located automatically are reported for manual extraction.
 6. **Holdout: label first, then run.** Gold facts are written **before** anyone sees model output for that paper, to avoid anchoring. Discovery papers can be run before labelling.
 
+## Screening record
+
+| Round | Rows | Search | Pre-screen | Final check |
+|---|---|---|---|---|
+| 1 | c001–c048 | all 8 keyword strata, seed 20261201 | gpt-6-luna + Gemini, blind (kappa 0.67; yes-vs-rest 0.83) | Methods for every disagreement and every yes |
+| leakage | c073–c079 | hand-sourced from Filho 2021, Vandewiele 2021, Tampu 2022 | none | Methods, with how visible the flaw is |
+| 2 | c049–c072 | 4 short strata, seed 20261202 | gpt-6-luna (prompt now asks for `unsure` when a design detail is missing) + Gemini, blind | Methods for every row not rejected by both |
+| 3 | c080–c085 | `external_only` with a new query (old one kept in `query_history`), seed 20261203 | gpt-6-luna only | Methods for all six, so no second abstract screen was needed |
+
+Result: 85 candidates, 40 eligible, every stratum at or above its target. In all rounds, reading Methods also surfaced leakage-like designs that no abstract mentions (c016, c029, c033, c045, c056, c060, c072).
+
 ## What is committed
 
 `strata.json`, `candidates.csv` and `assignment.csv` (bibliographic metadata, queries, seeds, screening decisions). Not committed: any paper text.

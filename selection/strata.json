@@ -2,47 +2,84 @@
   "version": "1",
   "note": "Coverage strata for the post-freeze paper sets. Queries are deliberately broad keyword filters; a human screen confirms each paper's stratum. Targets: discovery (may drive v0.5 changes) and holdout (scored once against frozen rubric v0.4).",
   "common_filter": "OPEN_ACCESS:y AND LICENSE:\"cc by\" AND IN_PMC:y AND SRC:MED AND PUB_YEAR:[2018 TO 2024] AND NOT PUB_TYPE:\"review\" AND NOT TITLE:\"review\" AND NOT TITLE:\"correction\" AND NOT TITLE:\"erratum\" AND NOT TITLE:\"protocol\" AND NOT TITLE:\"meta-analysis\"",
-  "exclude_pmids": ["27898976", "28376093", "28117445", "30399157", "31304302"],
+  "exclude_pmids": [
+    "27898976",
+    "28376093",
+    "28117445",
+    "30399157",
+    "31304302"
+  ],
   "strata": {
     "external_only": {
       "covers": "External validation of an existing model, no development in the paper",
-      "query": "TITLE:\"external validation\" AND (\"deep learning\" OR \"machine learning\")",
-      "targets": {"discovery": 1, "holdout": 2}
+      "query": "TITLE:\"external validation\" AND (\"deep learning\" OR \"machine learning\") AND NOT TITLE:\"development\" AND NOT TITLE:\"developing\" AND NOT TITLE:\"develop\" AND NOT TITLE:\"construction\"",
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      },
+      "query_history": [
+        {
+          "query": "TITLE:\"external validation\" AND (\"deep learning\" OR \"machine learning\")",
+          "used_for": "c001-c006 (seed 20261201), c049-c054 (seed 20261202)",
+          "why_replaced": "most hits were 'Development and external validation' papers, which do not fit the stratum (10 of 12 rejected)"
+        }
+      ]
     },
     "temporal": {
       "covers": "Temporal (later-period) validation",
       "query": "\"temporal validation\" AND (\"deep learning\" OR \"machine learning\")",
-      "targets": {"discovery": 1, "holdout": 2}
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      }
     },
     "cv_only": {
       "covers": "Cross-validation only, no separate test set",
       "query": "(\"cross-validation\" OR \"cross validation\") AND \"machine learning\" AND diagnosis AND NOT \"external validation\" AND NOT \"test set\"",
-      "targets": {"discovery": 1, "holdout": 2}
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      }
     },
     "multiclass_argmax": {
       "covers": "Multiclass / top-1 decisions without a selected threshold (Esteva gap)",
       "query": "(\"multiclass\" OR \"multi-class\") AND \"deep learning\" AND \"confusion matrix\"",
-      "targets": {"discovery": 1, "holdout": 2}
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      }
     },
     "threshold_rules": {
       "covers": "Explicit threshold rules: Youden index, guideline cut-offs, fixed sensitivity",
       "query": "(\"Youden\" OR \"cut-off\" OR \"cutoff\") AND \"machine learning\" AND sensitivity AND specificity AND validation",
-      "targets": {"discovery": 1, "holdout": 2}
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      }
     },
     "survival": {
       "covers": "Survival / time-to-event models (C-index, no classification threshold)",
       "query": "(\"concordance index\" OR \"C-index\") AND (\"deep learning\" OR \"machine learning\") AND survival AND validation",
-      "targets": {"discovery": 1, "holdout": 2}
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      }
     },
     "segmentation": {
       "covers": "Segmentation (Dice), threshold on pixel probabilities",
       "query": "\"Dice\" AND segmentation AND \"deep learning\" AND \"test set\"",
-      "targets": {"discovery": 1, "holdout": 2}
+      "targets": {
+        "discovery": 1,
+        "holdout": 2
+      }
     },
     "nlp_omics": {
       "covers": "Non-imaging data: clinical notes NLP or omics classifiers",
       "query": "((\"natural language processing\" AND \"clinical notes\") OR (\"gene expression\" AND classifier)) AND \"machine learning\" AND validation",
-      "targets": {"discovery": 1, "holdout": 3}
+      "targets": {
+        "discovery": 1,
+        "holdout": 3
+      }
     },
     "leakage_positive": {
       "covers": "Papers with leakage documented by a published critique (positive leakage examples)",
@@ -51,7 +88,10 @@
         "Kapoor & Narayanan (2023), Leakage and the reproducibility crisis in machine-learning-based science, Patterns",
         "Roberts et al. (2021), Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19, Nature Machine Intelligence"
       ],
-      "targets": {"discovery": 2, "holdout": 3}
+      "targets": {
+        "discovery": 2,
+        "holdout": 3
+      }
     }
   }
 }

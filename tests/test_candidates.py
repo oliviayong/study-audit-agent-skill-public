@@ -136,10 +136,14 @@ def test_import_screen_tolerates_wrapped_lines_and_validates_ids(tmp_path):
                  '"c2,yes,,""Fits."""\n', encoding="utf-8")
     screen = c.read_external_screen(f)
     rows = [{"candidate_id": "c1"}, {"candidate_id": "c2"}]
-    c.import_screen(rows, screen)
+    left = c.import_screen(rows + [{"candidate_id": "c3"}], screen)            # partial batch is fine
+    assert left == ["c3"]
     assert rows[0]["gemini_eligible"] == "no" and rows[0]["gemini_notes"] == "Develops a new model. [failed: does_not_fit_stratum]"
-    with pytest.raises(SystemExit, match="missing"):
-        c.import_screen(rows + [{"candidate_id": "c3"}], screen)
+    with pytest.raises(SystemExit, match="already screened"):                  # never silently overwrite
+        c.import_screen(rows, screen)
+    c.import_screen(rows, screen, redo=True)
+    with pytest.raises(SystemExit, match="unknown"):
+        c.import_screen(rows, screen + [{"candidate_id": "c9", "gemini_eligible": "yes"}], redo=True)
 
 
 def test_agreement_and_kappa():

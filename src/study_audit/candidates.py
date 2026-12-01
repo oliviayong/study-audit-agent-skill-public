@@ -234,12 +234,18 @@ def read_external_screen(path: Path) -> list[dict]:
     return rows
 
 
-def import_screen(rows: list[dict], screen: list[dict], *, prefix: str = "gemini") -> None:
+def import_screen(rows: list[dict], screen: list[dict], *, prefix: str = "gemini", redo: bool = False) -> list[str]:
+    """Merge one batch of a second screen. Batches may be partial (screening happens in rounds), but a batch
+    may not name unknown or duplicate ids, nor overwrite rows this screener already labelled unless redo=True.
+    Returns the ids that still have no label from this screener."""
     by_id = {r["candidate_id"]: r for r in rows}
     ids = [s["candidate_id"] for s in screen]
-    missing, extra = sorted(set(by_id) - set(ids)), sorted(set(ids) - set(by_id))
-    if missing or extra or len(ids) != len(set(ids)):
-        raise SystemExit(f"screen does not match candidates: missing {missing}, extra {extra}")
+    extra = sorted(set(ids) - set(by_id))
+    if extra or len(ids) != len(set(ids)):
+        raise SystemExit(f"screen does not match candidates: unknown {extra}, duplicates {len(ids) != len(set(ids))}")
+    done = sorted(i for i in ids if by_id[i].get(f"{prefix}_eligible")) if not redo else []
+    if done:
+        raise SystemExit(f"already screened by {prefix} (use --redo to replace): {done}")
     for s in screen:
         label = s.get(f"{prefix}_eligible", "").strip().lower()
         if label not in {"yes", "no", "unsure"}:
@@ -247,6 +253,7 @@ def import_screen(rows: list[dict], screen: list[dict], *, prefix: str = "gemini
         fc = s.get("failed_criteria", "").strip()
         by_id[s["candidate_id"]].update({f"{prefix}_eligible": label,
                                          f"{prefix}_notes": s.get("reason", "").strip() + (f" [failed: {fc}]" if fc else "")})
+    return sorted(i for i, r in by_id.items() if not r.get(f"{prefix}_eligible"))
 
 
 def cohen_kappa(a: list[str], b: list[str]) -> float | None:
@@ -357,6 +364,7 @@ def main(argv=None) -> None:
     i = sub.add_parser("import-screen", help="merge a second, blind model screen (e.g. Gemini) into candidates.csv")
     i.add_argument("--file", type=Path, required=True)
     i.add_argument("--prefix", default="gemini")
+    i.add_argument("--redo", action="store_true", help="replace labels this screener already gave")
     sub.add_parser("agreement", help="agreement between screeners; lists disagreements")
     g = sub.add_parser("assign", help="seeded stratified split of eligible rows -> assignment.csv")
     g.add_argument("--seed", type=int, default=20261201)
@@ -396,7 +404,9 @@ def main(argv=None) -> None:
         s = tracker.summary()
         print(f"{n} rows pre-screened · cost ${s['cost_usd']:.4f} · review every row, then edit eligible/screen_notes")
     elif args.command == "import-screen":
-        import_screen(existing, read_external_screen(args.file), prefix=args.prefix)
+        left = import_screen(existing, read_external_screen(args.file), prefix=args.prefix, redo=args.redo)
+        if left:
+            print(f"{len(left)} rows still have no {args.prefix} label: {' '.join(left)}")
         write_csv(CANDIDATES_CSV, existing, CANDIDATE_FIELDS)
         print(f"merged {args.file.name} into {CANDIDATES_CSV.relative_to(ROOT)} ({args.prefix}_eligible, {args.prefix}_notes)")
     elif args.command == "agreement":
