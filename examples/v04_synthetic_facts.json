@@ -75,7 +75,8 @@
           "section": "Methods",
           "quote": "Two operating points were selected on the development set before clinical validation."
         }
-      ]
+      ],
+      "stated_purpose_quote": null
     },
     {
       "analysis": "secondary: clinician-matched sensitivity",
@@ -95,7 +96,11 @@
           "section": "Methods",
           "quote": "For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set."
         }
-      ]
+      ],
+      "stated_purpose_quote": {
+        "section": "Methods",
+        "quote": "For the comparison with clinicians, a third operating point was set to match clinician sensitivity on each validation set."
+      }
     }
   ],
   "leakage_concern": "no_concern_identified",

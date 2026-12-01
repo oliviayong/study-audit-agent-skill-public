@@ -110,7 +110,11 @@
             "section": "Methods > Internal and external performance testing",
             "quote": "For each model, we calculated AUC, accuracy, sensitivity, and specificity for four different test sets: joint NIH–MSH, NIH only, MSH only, and IU."
           }
-        ]
+        ],
+        "stated_purpose_quote": {
+          "section": "Methods > Internal and external performance testing",
+          "quote": "The classification threshold was set to ensure 95% sensitivity on each test set to simulate model use for a theoretical screening task."
+        }
       }
     ],
     "leakage_concern": "no_concern_identified",

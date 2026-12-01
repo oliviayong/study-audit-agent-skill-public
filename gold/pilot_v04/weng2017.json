@@ -72,13 +72,14 @@
         "criterion_quote": null,
         "selection_data": "unstated",
         "selection_data_quote": null,
-        "stated_purpose": "comparison",
+        "stated_purpose": "unstated",
         "evidence": [
           {
             "section": "Methods > Statistical analysis",
             "quote": "Additionally, using thresholds corresponding to the 10-year CVD risk of > 7.5% as recommended by the ACC/AHA guidelines for initiating lipid lowering therapy, binary classification analysis was used to compare observed and expected prediction of cases and non-cases in the validation cohort."
           }
-        ]
+        ],
+        "stated_purpose_quote": null
       }
     ],
     "leakage_concern": "no_concern_identified",

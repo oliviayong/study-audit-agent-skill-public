@@ -338,3 +338,63 @@ Across the smoke test, B1 and B2, 7 of 11 issues were in the threshold dimension
 **Decision:** in v0.4 the model outputs only facts with verbatim quotes (`AuditFactsV4`). `schema_v4.derive_audit` applies every rule deterministically and builds a full v0.3-compatible record, so the judge, gate and fallback are unchanged and the v0.3 validators become assertions on the derivation. Gold v0.4 stores facts; labels are re-derived with the same code (`tests/test_schema_v4.py` pins all five pilot papers to the adjudicated labels). Each gold field records where its decisive evidence is (`label_evidence_location`), so scoring separates missing-input errors from reasoning errors.
 
 Also added in v0.4: Structured Outputs strict mode (`--strict-output`), per-request timeout, per-paper and per-batch cost caps, and a per-call trace log (`*.trace.jsonl`).
+
+## B1 ×3 live run review (v0.4) and A7 (2026-11-30)
+
+Run `results/pilot_v04/B1_v04_x3` (Methods only, 5 papers × 3 runs, $0.35): 132/150 fields, Gulshan and Zech 30/30. Every Rajkomar error and every Weng error repeated in all three runs, so they are systematic (specification or input), not sampling noise.
+
+### A7 — Rajkomar: a metric's purpose is not a threshold's purpose
+
+**Evidence.** "…we evaluated the accuracy for each class using macro-weighted-AUROC and micro-weighted F1 score to compare with the literature." and "…we used a single threshold picked on the validation set for all classes."
+
+**Finding.** In 3/3 runs the model set the F1 threshold's `stated_purpose = comparison` from the first sentence. That sentence gives the reason for choosing the **metrics** (AUROC is threshold-free, so it cannot describe a threshold). The v0.4 field definition did not say whose purpose counts, and its example ("to allow comparison") worked as a keyword. One wrong fact flipped the role to `comparison_operating_point`, so `pick_primary` fell back to the 80%-sensitivity alert and two summary fields were wrong.
+
+**Decision.** `stated_purpose` is the purpose the authors give for **this threshold or operating point itself**; a reason for choosing a metric does not count. New fact `stated_purpose_quote` is required whenever the purpose is not `unstated`, so the purpose is now quote-checked and judgeable like every other fact. Rubric §2.3, schema, prompt and tests updated.
+
+**Gold impact.** Rajkomar unchanged (purposes already `unstated`). Gulshan, Zech and the synthetic example reuse their criterion sentences as purpose quotes. Weng's analysis purpose ("binary classification analysis was used to compare observed and expected prediction") describes the analysis, not the threshold, so it becomes `unstated`; its derived labels are unchanged (data unstated → `comparison_operating_point`).
+
+### Evidence citation fix (code, no rule change)
+
+All 15 B1 gates were `needs_review`: `derive_audit` cited each cohort's first quote, which was often a sentence shared by several cohorts ("development images came from …"), so the judge saw an internal-validation claim backed by a development-data sentence. The derivation now cites the first quote specific to the cohort, and for thresholds the sentence stating the selection data (the judged claim names it). Labels are unaffected.
+
+### C7 — Esteva: threshold-free is an observable test, not an author statement (refines C2)
+
+**Finding.** In 3/3 B1 runs the model left `evaluation_is_threshold_free = false` with no threshold analyses, because the Methods never *explicitly* call the evaluation threshold-free; the derived status became `not_reported_in_accessible_text` instead of gold `not_applicable`. The model followed the word "explicitly" in rubric §2.3; the gold followed the intent.
+
+**Decision.** `evaluation_is_threshold_free = true` when every reported performance result of the evaluated model is a curve or AUC (or another all-threshold metric) and no single operating point **of the model** is reported. No author statement is needed. Comparator operating points (Esteva's dermatologists plotted against the CNN's sensitivity–specificity curve) do not count. Rubric §2.3, schema description and prompt updated. Gold unchanged.
+
+### Still open
+
+- **Weng (3/3).** Known Methods-only limitation (B1 review above); compare B2 with the S2 Table.
+
+
+## B2 ×3, B1 rerun with A7 + C7, and the v0.4 freeze (2026-11-30)
+
+All runs: gpt-6.1-terra, judge on, 5 pilot papers × 3. Total spend for the three batches: $1.27.
+
+| Run | Rubric | Fields | Methods-answerable | Cost |
+|---|---|---|---|---|
+| `B1_v04_x3` | v0.4 | 132/150 | 123/135 | $0.35 |
+| `B2_v04_x3` (same-paper sections) | v0.4 | 130/150 | 122/135 | $0.55 |
+| `B1_v04_A7C7_x3` | v0.4 + A7 + C7 | 130/150 | 126/135 | $0.37 |
+
+Per paper (B1 → B1 with A7/C7): Gulshan 30 → 30, Zech 30 → 29, Rajkomar 24 → **30**, Esteva 24 → 20, Weng 24 → 21. (`B2_v04_x3` ran with the pre-A7 code; it was re-scored with `compare` after a scoring crash caused by editing the gold during the run. Derived gold labels are identical before and after A7.)
+
+### What the rerun shows
+
+- **A7 worked.** Rajkomar 9/9 in all three runs; the F1 threshold's purpose is `unstated` and the summary is the deployable F1 rule.
+- **A7 side effect on Weng (3/3).** Now forced to quote a purpose, the model quotes the guideline's purpose ("…as recommended by the ACC/AHA guidelines for initiating lipid lowering therapy") as the purpose of the ML thresholds → `intended_use` → `deployable_rule`. That is the comparator's threshold (R4c), and from Methods alone the per-model thresholds are invisible (S2 Table). B2 with the S2 Table did not fix it either: the model kept reading the Methods sentence. Classified as **input limitation + R4c misapplication**; no further rule change.
+- **C7 did not fix Esteva, for a reason the rubric does not cover.** The model now argues that the multiclass confusion matrix reports discrete predictions, so not every result is a curve/AUC. That is a fair reading: an argmax decision is neither a curve nor a selected threshold. This is a **rubric gap** (argmax / top-1 multiclass decisions), recorded as a known gap rather than patched on the development set. One Esteva run also mislabelled its test sets' source as unclear (validation fields 4/10, 1/3 runs: sampling noise). In B2 the main-text sections led all three runs to list Fig. 3 test sets with unclear source, so external fields became `insufficient_evidence`.
+- **Zech leakage** `potential_concern` in 1/3 runs: sampling noise in the one judgment the model still makes.
+- **Quality gate: 0/15 auto-release in every batch.** The citation fix made the cited sentences relevant, but each judged claim is composite (e.g. cohort + role + separation level, or data source + operating point) and the gate requires a **single** quote to support all of it. This is a gate/claim design issue (code), not a rubric rule; labels are unaffected.
+
+### Freeze
+
+**Rubric v0.4 is frozen** as of this entry: `references/audit-rubric-v04.md` sha256 `f775701f17508849…` (recorded per run as `rubric_sha256`), derivation `src/study_audit/schema_v4.py` sha256 `7ad0db0726ca0a1e…`. From here on:
+
+1. No rule, definition or prompt change is made in response to these five papers. Gold v0.4 is fixed.
+2. The holdout set is labelled and scored against this frozen version once; its results are reported whatever they are.
+3. Known gaps carried into the holdout evaluation: argmax multiclass decisions (Esteva), comparator-threshold confusion when only Methods are read (Weng), composite-claim gate strictness, model-judged leakage.
+4. A later rule change creates v0.5 and needs a fresh holdout.
+
+Changes that do not alter derived labels (gate/judge claim construction, run controls, reporting) remain allowed and are logged separately.

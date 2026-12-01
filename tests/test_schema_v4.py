@@ -24,8 +24,10 @@ def facts(**changes):
 
 def thr(**kw):
     base = dict(analysis="a", supports_primary_results=True, criterion_quote=None, selection_data="unstated",
-                selection_data_quote=None, stated_purpose="unstated", evidence=[Q])
+                selection_data_quote=None, stated_purpose="unstated", stated_purpose_quote=None, evidence=[Q])
     base.update(kw)
+    if base["stated_purpose"] != "unstated" and "stated_purpose_quote" not in kw:
+        base["stated_purpose_quote"] = Q
     return ThresholdFacts.model_validate(base)
 
 
@@ -50,6 +52,20 @@ def thr(**kw):
 def test_derive_threshold(kw, expected):
     status, source, role = derive_threshold(thr(**kw))
     assert (status.value, source.value, role.value) == expected
+
+
+def test_purpose_requires_its_quote():                                          # A7
+    with pytest.raises(ValidationError, match="requires stated_purpose_quote"):
+        thr(stated_purpose="comparison", stated_purpose_quote=None)
+    with pytest.raises(ValidationError, match="stated_purpose is 'unstated'"):
+        thr(stated_purpose_quote=Q)
+
+
+def test_metric_purpose_does_not_make_the_threshold_a_comparison_point():     # A7 (Rajkomar F1)
+    f1 = thr(selection_data="development_data", selection_data_quote=Q)        # purpose unstated
+    alert = thr(analysis="alert", criterion_quote=Q, stated_purpose="intended_use")
+    assert derive_threshold(f1)[2].value == "deployable_rule"
+    assert pick_primary([alert, f1]) is f1
 
 
 def test_primary_tie_break_prefers_deployable_rule():
@@ -142,7 +158,7 @@ def test_different_source_cohort_cannot_have_unestablished_separation():
 
 # --- gold: pilot facts must derive exactly the adjudicated labels ---------------------------
 
-EXPECTED = {  # adjudication log A1–A6, B1, C1–C6
+EXPECTED = {  # adjudication log A1–A7, B1, C1–C6
     "gulshan2016": ("internal_and_external", "reported", "reported", "reported", "independent", "site_or_source_level",
                     "reported", "development_data", "deployable_rule", "no_concern_identified"),
     "weng2017": ("internal_validation", "reported", "reported", "not_reported_in_accessible_text", "not_applicable", "not_applicable",
@@ -164,3 +180,24 @@ def test_pilot_gold_facts_derive_adjudicated_labels(key):
     rec = json.loads((ROOT / "gold" / "pilot_v04" / f"{key}.json").read_text(encoding="utf-8"))
     derived = derive_audit(AuditFactsV4.model_validate(rec["facts"])).model_dump(mode="json")
     assert tuple(derived[f] for f in FIELDS) == EXPECTED[key]
+
+
+# --- evidence selection for the judge -------------------------------------------------------
+
+def test_cited_quote_is_specific_to_the_cohort_not_a_shared_sentence():
+    shared = {"section": "Methods", "quote": "Development images came from site A."}
+    own = {"section": "Methods", "quote": "The test set was sampled from site A without overlap."}
+    data = copy.deepcopy(FACTS)
+    for c in data["cohorts"]:
+        c["evidence"] = [shared] + c["evidence"]
+    a = derive_audit(AuditFactsV4.model_validate(data))
+    cited = {e.supports.value: e.quote for e in a.evidence}
+    assert cited["internal_method"] != shared["quote"]
+    assert cited["external_validation"] != shared["quote"]
+
+
+def test_threshold_citation_prefers_the_selection_data_sentence():
+    a = derive_audit(facts())
+    primary = next(t for t in FACTS["threshold_analyses"] if t["selection_data_quote"])
+    cited = [e.quote for e in a.evidence if e.supports.value == "threshold_selection"]
+    assert cited == [primary["selection_data_quote"]["quote"]]

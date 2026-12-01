@@ -99,7 +99,8 @@
             "section": "Methods > Model evaluation and statistical analysis",
             "quote": "To quantify the potential clinical impact of an alert with 80% sensitivity, we report the work-up to detection ratio, also known as the number needed to evaluate."
           }
-        ]
+        ],
+        "stated_purpose_quote": null
       },
       {
         "analysis": "diagnoses: micro-weighted F1 at a single threshold",
@@ -116,7 +117,8 @@
             "section": "Methods > Model evaluation and statistical analysis",
             "quote": "The F1 score is the harmonic mean of positive-predictive-value and sensitivity; we used a single threshold picked on the validation set for all classes."
           }
-        ]
+        ],
+        "stated_purpose_quote": null
       }
     ],
     "leakage_concern": "no_concern_identified",

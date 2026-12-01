@@ -4,7 +4,7 @@ A methodology-aware **Agent Skill** that audits a single biomedical machine-lear
 
 This repository is the **standalone** core: it runs on its own and does not depend on any host agent or literature platform.
 
-![tests](https://img.shields.io/badge/tests-196%20passing-brightgreen) ![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![tests](https://img.shields.io/badge/tests-200%20passing-brightgreen) ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 
 ---
 
@@ -55,7 +55,7 @@ The agent-facing instructions live in [`skills/study_quality_audit/SKILL.md`](sk
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest -q              # 196 tests, all LLM calls mocked
+pytest -q              # 200 tests, all LLM calls mocked
 study-audit-smoke      # end-to-end v0.2 run on a synthetic paper, mocked model
 ```
 
@@ -76,7 +76,7 @@ Use `--schema-version 0.4` for the facts-based contract, and add `--strict-outpu
 
 | Evaluation | Scope | Result |
 |---|---|---|
-| Offline test suite | Pipeline, schema v0.2–v0.4, derivation rules, budget, gold consistency | 196 / 196 passing |
+| Offline test suite | Pipeline, schema v0.2–v0.4, derivation rules, budget, gold consistency | 200 / 200 passing |
 | Five-paper pilot (development data) | Gulshan, Weng, Esteva, Zech, Rajkomar; gpt-6.1-terra | v0.3 runs: 43/50 and 44/50 fields; every mismatch traced to a cause (rubric gap, gold error, or evidence outside Methods). See [`docs/pilot/`](docs/pilot/adjudication_log.md) |
 | Synthetic gold audit (v0.1) | 8 labeled cases | 8/8 schema-valid; validation-type accuracy 1.0; leakage-concern accuracy 0.875 |
 | Synthetic claim–evidence support | 7 pairs | support accuracy 1.0 |
@@ -92,7 +92,7 @@ skills/            Agent Skill definition (SKILL.md + rubric)
 references/        audit rubrics v0.1–v0.4
 gold/              synthetic gold, real-paper anchors, pilot gold (v0.3 labels, v0.4 facts)
 examples/          fixtures for demos and tests
-tests/             196 offline tests
+tests/             200 offline tests
 docs/              workflow, evaluation, case study, change logs, pilot adjudication log
 ```
 

@@ -49,7 +49,8 @@ class ThresholdFacts(BaseModel):
     criterion_quote: QuoteRef | None = Field(description="Verbatim sentence stating HOW the threshold was chosen (e.g. 'set to 80% sensitivity'); null if not stated")
     selection_data: SelectionData
     selection_data_quote: QuoteRef | None = Field(description="Verbatim sentence stating WHICH data the threshold was set on; null only if unstated")
-    stated_purpose: StatedPurpose
+    stated_purpose: StatedPurpose = Field(description="Purpose the authors give for THIS threshold or operating point itself (A7); a reason for choosing a metric does not count")
+    stated_purpose_quote: QuoteRef | None = Field(description="Verbatim sentence giving the purpose of this threshold/operating point; null only if stated_purpose is 'unstated'")
     evidence: list[QuoteRef] = Field(min_length=1, description="Verbatim sentence(s) showing this thresholded analysis exists")
 
     @model_validator(mode="after")
@@ -58,6 +59,11 @@ class ThresholdFacts(BaseModel):
             raise ValueError(f"threshold analysis {self.analysis!r}: selection_data requires selection_data_quote")
         if self.selection_data == SelectionData.UNSTATED and self.selection_data_quote is not None:
             raise ValueError(f"threshold analysis {self.analysis!r}: selection_data_quote given but selection_data is 'unstated'")
+        # A7: a purpose is a checkable fact only with the sentence that states it.
+        if self.stated_purpose != StatedPurpose.UNSTATED and self.stated_purpose_quote is None:
+            raise ValueError(f"threshold analysis {self.analysis!r}: stated_purpose requires stated_purpose_quote")
+        if self.stated_purpose == StatedPurpose.UNSTATED and self.stated_purpose_quote is not None:
+            raise ValueError(f"threshold analysis {self.analysis!r}: stated_purpose_quote given but stated_purpose is 'unstated'")
         return self
 
 
@@ -73,7 +79,7 @@ class AuditFactsV4(BaseModel):
     development_tuning_quote: QuoteRef | None = Field(description="Verbatim tuning description when tuning happens WITHOUT a separate tuning cohort (e.g. CV inside training); else null")
     development_tuning_method: str | None = Field(description="Short description of development tuning; null if none is reported")
     external_not_performed_quote: QuoteRef | None = Field(description="Verbatim author statement that external validation was NOT performed; else null")
-    evaluation_is_threshold_free: bool = Field(description="True if evaluation is explicitly threshold-free (curves over all thresholds, AUC only)")
+    evaluation_is_threshold_free: bool = Field(description="True if every reported result of the evaluated model is a curve or AUC with no single operating point of the model (C7); comparator operating points do not count; an explicit statement is not needed")
     threshold_analyses: list[ThresholdFacts]
     leakage_concern: LeakageConcern
     leakage_procedure_summary: str | None
@@ -90,7 +96,7 @@ class AuditFactsV4(BaseModel):
             if q is not None:
                 yield q
         for a in self.threshold_analyses:
-            for q in (a.criterion_quote, a.selection_data_quote, *a.evidence):
+            for q in (a.criterion_quote, a.selection_data_quote, a.stated_purpose_quote, *a.evidence):
                 if q is not None:
                     yield q
         yield from self.leakage_quotes
@@ -173,6 +179,12 @@ def derive_audit(facts: AuditFactsV4) -> "ValidationAuditV4":
     def cite(q: QuoteRef, target: EvidenceTarget) -> None:
         evidence.append(EvidenceQuote(section=q.section, quote=q.quote, supports=target))
 
+    def distinctive(c: EvaluationCohort) -> QuoteRef:
+        # Cohorts often share a general sentence (e.g. "development data came from X"); cite the
+        # first quote specific to this cohort so the judge checks evidence for THIS cohort's role.
+        shared = {q.quote for o in cohorts if o is not c for q in o.evidence}
+        return next((q for q in c.evidence if q.quote not in shared), c.evidence[0])
+
     # --- R1: validation labels from cohort records
     if unavailable:
         validation_type = ValidationType.UNCLEAR
@@ -197,13 +209,13 @@ def derive_audit(facts: AuditFactsV4) -> "ValidationAuditV4":
                          else EvidenceStatus.NOT_REPORTED)
 
     if internal:
-        cite(internal[0].evidence[0], EvidenceTarget.INTERNAL_METHOD)
+        cite(distinctive(internal[0]), EvidenceTarget.INTERNAL_METHOD)
     if external:
-        cite(external[0].evidence[0], EvidenceTarget.EXTERNAL_VALIDATION)
+        cite(distinctive(external[0]), EvidenceTarget.EXTERNAL_VALIDATION)
     elif facts.external_not_performed_quote is not None:
         cite(facts.external_not_performed_quote, EvidenceTarget.EXTERNAL_VALIDATION)
     if tuning_status == EvidenceStatus.REPORTED:
-        cite(tuning_cohorts[0].evidence[0] if tuning_cohorts else facts.development_tuning_quote,
+        cite(distinctive(tuning_cohorts[0]) if tuning_cohorts else facts.development_tuning_quote,
              EvidenceTarget.DEVELOPMENT_TUNING)
 
     # --- §4 external independence
@@ -230,13 +242,14 @@ def derive_audit(facts: AuditFactsV4) -> "ValidationAuditV4":
         primary = pick_primary(facts.threshold_analyses)
         for a in facts.threshold_analyses:
             status, source, role = derive_threshold(a)
-            quotes = [q for q in (a.criterion_quote, a.selection_data_quote) if q is not None] + list(a.evidence)
+            quotes = [q for q in (a.criterion_quote, a.selection_data_quote, a.stated_purpose_quote) if q is not None] + list(a.evidence)
             analyses.append(ThresholdAnalysis(analysis=a.analysis, is_primary=a is primary, status=status,
                                               data_source=source, role=role, evidence=quotes))
         t_status, t_source, t_role = derive_threshold(primary)
         t_method = primary.analysis if t_status == EvidenceStatus.REPORTED else None
         if t_status == EvidenceStatus.REPORTED:
-            cite(primary.criterion_quote or primary.selection_data_quote, EvidenceTarget.THRESHOLD_SELECTION)
+            # The judged claim names the data source, so cite the sentence that states it when there is one.
+            cite(primary.selection_data_quote or primary.criterion_quote, EvidenceTarget.THRESHOLD_SELECTION)
 
     for q in facts.leakage_quotes:
         cite(q, EvidenceTarget.LEAKAGE_CONCERN)

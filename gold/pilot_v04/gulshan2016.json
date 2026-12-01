@@ -104,7 +104,11 @@
             "section": "Methods > Development of the Algorithm",
             "quote": "Two operating points were selected from the development set."
           }
-        ]
+        ],
+        "stated_purpose_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "First operating point approximated ophthalmologists' specificity to allow better comparison."
+        }
       },
       {
         "analysis": "referable DR: high-sensitivity operating point (97% sensitivity)",
@@ -124,7 +128,11 @@
             "section": "Methods > Development of the Algorithm",
             "quote": "Two operating points were selected from the development set."
           }
-        ]
+        ],
+        "stated_purpose_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "Second operating point set at 97% sensitivity because high sensitivity is a prerequisite for a screening tool."
+        }
       }
     ],
     "leakage_concern": "no_concern_identified",

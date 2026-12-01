@@ -47,11 +47,12 @@ One entry per thresholded analysis of the **evaluated model** (not a comparator)
 | `criterion_quote` | quote or `null` | Sentence stating **how** the threshold was chosen ("set to 80% sensitivity", "selected to match clinician specificity") |
 | `selection_data` | `development_data` · `final_test_data` · `external_standard` · `unstated` | Which data the threshold was set on, as stated |
 | `selection_data_quote` | quote or `null` | Required unless `unstated` |
-| `stated_purpose` | `comparison` · `intended_use` · `unstated` | The purpose the authors give ("to allow comparison" vs "a prerequisite for screening") |
+| `stated_purpose` | `comparison` · `intended_use` · `unstated` | The purpose the authors give **for this threshold or operating point itself** ("operating point chosen to allow comparison with graders" vs "high sensitivity is a prerequisite for screening"). A reason for choosing a **metric** is not a threshold purpose: "we evaluated using AUROC and F1 to compare with the literature" → `unstated` [A7] |
+| `stated_purpose_quote` | quote or `null` | Required unless `unstated`; the sentence must be about the threshold/operating point [A7] |
 | `supports_primary_results` | true/false | Is this analysis part of the paper's primary results? |
 | `evidence` | quotes | Sentence(s) showing the thresholded analysis exists |
 
-If the evaluation is explicitly threshold-free (curves over all thresholds, AUC only), set `evaluation_is_threshold_free = true` and leave `threshold_analyses` empty [C2].
+Set `evaluation_is_threshold_free = true` and leave `threshold_analyses` empty when **every reported performance result of the evaluated model is threshold-free**: ROC or sensitivity–specificity curves, AUC, or other metrics computed over all thresholds, with **no single operating point of the evaluated model** reported. The authors do not need to say "threshold-free". Operating points of comparators (e.g. clinicians plotted against the model's curve) do not count [C2, C7].
 
 ### 2.4 Leakage (the one judgment the model still makes)
 
