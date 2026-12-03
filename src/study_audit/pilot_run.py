@@ -5,6 +5,9 @@
     study-audit-pilot run --mode live --fallback               # paid: with same-paper sections (B2)
     study-audit-pilot run --mode live --strict-output          # API-enforced output schema
     study-audit-pilot compare results/pilot_v04/<label>        # re-score saved outputs
+    study-audit-pilot run --set discovery --mode live --runs 3 # post-freeze discovery set (gold optional)
+    study-audit-pilot run --set holdout --mode live            # refused until every holdout gold is final
+    study-audit-pilot consistency results/discovery_v04/<label> # run-to-run agreement, no gold needed
 
 Inputs (git-ignored) are looked up as `inputs/<paper_key>_methods.txt` and, with
 --fallback, `inputs/<paper_key>_same_paper.json`. Gold comes from `gold/pilot_v04/`
@@ -23,18 +26,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import real_paper
+from . import gold_tools, real_paper
 from .audit import ROOT
 from .schema_v3 import EvaluationCohort, QuoteRef
-from .schema_v4 import AuditFactsV4, derive_audit
+from .audit import FACT_VERSIONS
 
 LABEL_FIELDS = (
     "validation_type", "development_tuning_status", "internal_validation_status",
     "external_validation_status", "external_data_independence", "external_independence_scope",
     "threshold_selection_status", "threshold_selection_data_source", "threshold_role", "leakage_concern",
 )
-GOLD_DIRS = {"0.3": ROOT / "gold" / "pilot_v03", "0.4": ROOT / "gold" / "pilot_v04"}
-RESULTS_ROOTS = {"0.3": ROOT / "results" / "pilot_v03", "0.4": ROOT / "results" / "pilot_v04"}
+GOLD_DIRS = {"0.3": ROOT / "gold" / "pilot_v03", "0.4": ROOT / "gold" / "pilot_v04", "0.5": ROOT / "gold" / "pilot_v05"}
+RESULTS_ROOTS = {"0.3": ROOT / "results" / "pilot_v03", "0.4": ROOT / "results" / "pilot_v04",
+                 "0.5": ROOT / "results" / "pilot_v05"}
 DEFAULT_INPUTS = ROOT / "inputs"
 
 
@@ -43,10 +47,13 @@ def load_gold(gold_dir: Path) -> dict[str, dict[str, Any]]:
     gold = {}
     for p in sorted(gold_dir.glob("*.json")):
         rec = json.loads(p.read_text(encoding="utf-8"))
+        if "facts" in rec and rec["facts"] is None:
+            continue                                   # draft template, not annotated yet
         if "facts" in rec:
-            facts = AuditFactsV4.model_validate(rec["facts"])
-            derived = derive_audit(facts).model_dump(mode="json")
-            rec["labels"] = {f: derived[f] for f in LABEL_FIELDS}
+            version = rec["facts"].get("audit_schema_version", "0.4")
+            facts_model, derive = FACT_VERSIONS[version]
+            derived = derive(facts_model.model_validate(rec["facts"])).model_dump(mode="json")
+            rec["labels"] = {f: derived[f] for f in gold_tools.label_fields(version)}
             rec["cohorts"] = derived["cohorts"]
             rec["leakage_reporting_gaps"] = derived["leakage_reporting_gaps"]
         gold[p.stem] = rec
@@ -71,17 +78,18 @@ def compare_one(gold: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
     """Field-by-field comparison of one saved pipeline result with its gold record."""
     audit = result.get("audit") or {}
     gold_labels = gold["labels"]
+    fields = list(gold_labels)                      # v0.5 gold adds threshold_decision_basis
     mismatches = {f: {"gold": gold_labels[f], "predicted": audit.get(f)}
-                  for f in LABEL_FIELDS if audit.get(f) != gold_labels[f]}
+                  for f in fields if audit.get(f) != gold_labels[f]}
     location = gold.get("label_evidence_location") or {}
-    methods_fields = [f for f in LABEL_FIELDS if location.get(f, "methods") == "methods"]
+    methods_fields = [f for f in fields if location.get(f, "methods") == "methods"]
     gold_cohorts = _cohort_counts(gold["cohorts"])
     pred_cohorts = _cohort_counts(audit.get("cohorts") or [])
     gate = result.get("evidence_quality_gate") or {}
     usage = result.get("usage") or {}
     return {
-        "fields_correct": len(LABEL_FIELDS) - len(mismatches),
-        "fields_total": len(LABEL_FIELDS),
+        "fields_correct": len(fields) - len(mismatches),
+        "fields_total": len(fields),
         # Fields whose decisive evidence is in Methods: separates reasoning errors from missing input.
         "methods_fields_correct": sum(f not in mismatches for f in methods_fields),
         "methods_fields_total": len(methods_fields),
@@ -106,8 +114,46 @@ def compare_one(gold: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
 
 def _gold_dir_for(results_dir: Path) -> Path:
     cfg = results_dir / "run_config.json"
-    version = json.loads(cfg.read_text(encoding="utf-8")).get("schema_version", "0.3") if cfg.exists() else "0.3"
-    return GOLD_DIRS[version]
+    conf = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
+    if conf.get("paper_set") in gold_tools.SETS:
+        return gold_tools.gold_dir(conf["paper_set"], conf.get("schema_version", "0.4"))
+    return GOLD_DIRS[conf.get("schema_version", "0.3")]
+
+
+def consistency_dir(results_dir: Path) -> dict[str, Any]:
+    """Run-to-run agreement of every derived label, per paper. Needs no gold: disagreement between
+    repeated runs on the same input points at spec ambiguity (or model noise), never at the answer."""
+    by_paper: dict[str, list[dict[str, Any]]] = {}
+    for path in sorted(results_dir.glob("*_run*.json")):
+        audit = json.loads(path.read_text(encoding="utf-8")).get("audit") or {}
+        by_paper.setdefault(path.stem.rsplit("_run", 1)[0], []).append(audit)
+    papers = {}
+    extra = ("threshold_decision_basis",) if any("threshold_decision_basis" in a for v in by_paper.values() for a in v) else ()
+    names = LABEL_FIELDS + extra
+    for key, audits in by_paper.items():
+        fields = {f: [a.get(f) for a in audits] for f in names}
+        papers[key] = {"runs": len(audits),
+                       "unstable": {f: dict(Counter(map(str, v))) for f, v in fields.items() if len(set(map(str, v))) > 1},
+                       "leakage": dict(Counter(map(str, fields["leakage_concern"]))),
+                       "cohort_counts": [_cohort_counts(a.get("cohorts") or []) for a in audits]}
+    n = sum(len(names) for p in papers.values() if p["runs"] > 1)
+    stable = sum(len(names) - len(p["unstable"]) for p in papers.values() if p["runs"] > 1)
+    summary = {"results_dir": str(results_dir), "papers": papers, "fields_stable": stable, "fields_compared": n,
+               "per_field_unstable": {f: sorted(k for k, p in papers.items() if f in p["unstable"]) for f in names}}
+    lines = [f"# Run-to-run consistency — `{results_dir.name}`", "",
+             "No gold used. A field is *stable* if every run of a paper derived the same value. "
+             "Stable does not mean correct: a consistent error only shows up against gold.", "",
+             f"- Stable fields: **{stable} / {n}** (papers with ≥2 runs)", "",
+             "| Paper | Runs | Unstable fields (value × runs) | leakage_concern |", "|---|---|---|---|"]
+    for key, p in papers.items():
+        un = "; ".join(f"`{f}`: " + ", ".join(f"{v}×{c}" for v, c in d.items()) for f, d in p["unstable"].items()) or "—"
+        lk = ", ".join(f"{v}×{c}" for v, c in p["leakage"].items())
+        lines.append(f"| {key} | {p['runs']} | {un} | {lk} |")
+    lines += ["", "## Unstable papers per field", "", "| Field | Papers |", "|---|---|"]
+    lines += [f"| `{f}` | {', '.join(v) or '—'} |" for f, v in summary["per_field_unstable"].items()]
+    (results_dir / "consistency.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (results_dir / "consistency.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return summary
 
 
 def compare_dir(results_dir: Path, gold_dir: Path | None = None) -> dict[str, Any]:
@@ -124,11 +170,12 @@ def compare_dir(results_dir: Path, gold_dir: Path | None = None) -> dict[str, An
     fail_path = results_dir / "failures.json"
     if fail_path.exists():
         failures = json.loads(fail_path.read_text(encoding="utf-8"))
-    per_field = {f: sum(f not in r["mismatches"] for r in rows) for f in LABEL_FIELDS}
+    all_fields = list(dict.fromkeys(f for g in gold.values() for f in g["labels"])) or list(LABEL_FIELDS)
+    per_field = {f: sum(f not in r["mismatches"] for r in rows) for f in all_fields}
     costs = [r["cost_usd"] for r in rows if r["cost_usd"] is not None]
     summary = {
         "results_dir": str(results_dir), "n_results": len(rows), "n_failures": len(failures),
-        "field_accuracy": {f: round(per_field[f] / len(rows), 3) if rows else None for f in LABEL_FIELDS},
+        "field_accuracy": {f: round(per_field[f] / len(rows), 3) if rows else None for f in all_fields},
         "fields_correct_total": sum(r["fields_correct"] for r in rows),
         "fields_total": sum(r["fields_total"] for r in rows),
         "methods_fields_correct_total": sum(r["methods_fields_correct"] for r in rows),
@@ -172,13 +219,17 @@ def run(papers: list[str], *, mode: str, runs: int, fallback: bool, judge: bool,
         schema_version: str = "0.4", strict_output: bool = False, timeout: float = 120.0,
         max_usd_per_paper: float | None = None, max_usd_total: float | None = None,
         gold_dir: Path | None = None, inputs_dir: Path = DEFAULT_INPUTS,
-        results_root: Path | None = None) -> Path | None:
+        results_root: Path | None = None, paper_meta: dict[str, dict[str, str]] | None = None,
+        paper_set: str | None = None) -> Path | None:
+    """paper_meta maps key -> {'pmid', 'url'} for papers that have no gold yet (discovery set)."""
     gold_dir = gold_dir or GOLD_DIRS[schema_version]
     results_root = results_root or RESULTS_ROOTS[schema_version]
-    gold = load_gold(gold_dir)
-    unknown = [p for p in papers if p not in gold]
+    gold = load_gold(gold_dir) if gold_dir.exists() else {}
+    meta_for = {k: {"pmid": g["pmid"], "url": g["source"]["url"]} for k, g in gold.items()}
+    meta_for.update(paper_meta or {})
+    unknown = [p for p in papers if p not in meta_for]
     if unknown:
-        raise SystemExit(f"Unknown paper keys: {unknown}; available: {sorted(gold)}")
+        raise SystemExit(f"Unknown paper keys: {unknown}; available: {sorted(meta_for)}")
     out_dir = results_root / label
     if mode == "live":
         if out_dir.exists():
@@ -186,11 +237,11 @@ def run(papers: list[str], *, mode: str, runs: int, fallback: bool, judge: bool,
         out_dir.mkdir(parents=True)
     failures, spent = [], 0.0
     for key in papers:
-        g = gold[key]
+        g = meta_for[key]
         methods = inputs_dir / f"{key}_methods.txt"
         companion = inputs_dir / f"{key}_same_paper.json"
         base = ["--methods-file", str(methods), "--mode", mode, "--schema-version", schema_version,
-                "--paper-id", f"PMID:{g['pmid']}", "--primary-source-url", g["source"]["url"],
+                "--paper-id", f"PMID:{g['pmid']}", "--primary-source-url", g["url"],
                 "--timeout", str(timeout)]
         if fallback and companion.exists():
             base += ["--same-paper-sections-file", str(companion)]
@@ -224,9 +275,14 @@ def run(papers: list[str], *, mode: str, runs: int, fallback: bool, judge: bool,
     meta = {"label": label, "created_at_utc": datetime.now(timezone.utc).isoformat(), "papers": papers,
             "runs": runs, "fallback": fallback, "judge": judge, "schema_version": schema_version,
             "strict_output": strict_output, "timeout_s": timeout,
-            "max_usd_per_paper": max_usd_per_paper, "max_usd_total": max_usd_total}
+            "max_usd_per_paper": max_usd_per_paper, "max_usd_total": max_usd_total, "paper_set": paper_set}
     (out_dir / "run_config.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     (out_dir / "failures.json").write_text(json.dumps(failures, indent=2) + "\n", encoding="utf-8")
+    cons = consistency_dir(out_dir)
+    print(f"\nRun-to-run stable fields: {cons['fields_stable']}/{cons['fields_compared']} · report: {out_dir / 'consistency.md'}")
+    if not any(k in gold for k in papers):
+        print("No gold for these papers yet: accuracy not scored.")
+        return out_dir
     summary = compare_dir(out_dir, gold_dir)
     print(f"\nFields correct: {summary['fields_correct_total']}/{summary['fields_total']} "
           f"(Methods-answerable {summary['methods_fields_correct_total']}/{summary['methods_fields_total']}) · "
@@ -249,18 +305,47 @@ def main(argv=None) -> None:
     r.add_argument("--max-usd-per-paper", type=float, default=0.50, help="cost cap per paper run")
     r.add_argument("--max-usd-total", type=float, default=5.00, help="cost cap for the whole batch")
     r.add_argument("--label", default=None, help="results sub-directory name (default: timestamp)")
+    r.add_argument("--set", choices=gold_tools.SETS, default=None,
+                   help="post-freeze paper set from selection/assignment.csv instead of the pilot papers")
     c = sub.add_parser("compare", help="re-score a saved results directory")
     c.add_argument("results_dir", type=Path)
+    k = sub.add_parser("consistency", help="run-to-run agreement of a saved results directory (no gold)")
+    k.add_argument("results_dir", type=Path)
     args = parser.parse_args(argv)
+    if args.command == "consistency":
+        s = consistency_dir(args.results_dir)
+        print(f"Stable fields: {s['fields_stable']}/{s['fields_compared']} · report: {args.results_dir / 'consistency.md'}")
+        return
     if args.command == "compare":
         s = compare_dir(args.results_dir)
         print(f"Fields correct: {s['fields_correct_total']}/{s['fields_total']} · report: {args.results_dir / 'report.md'}")
         return
-    papers = [p.strip() for p in args.papers.split(",") if p.strip()] or sorted(load_gold(GOLD_DIRS[args.schema_version]))
     label = args.label or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ("_B2" if args.fallback else "_B1")
+    extra: dict[str, Any] = {}
+    if args.set:
+        if args.set == "holdout" and args.schema_version != "0.4":
+            raise SystemExit("the holdout set is scored once with the frozen v0.4 rubric only")
+        if args.schema_version not in FACT_VERSIONS:
+            raise SystemExit("post-freeze sets use fact-extraction versions (0.4, 0.5)")
+        assigned = gold_tools.papers_in(args.set)
+        if args.set == "holdout" and args.mode == "live":
+            rep = gold_tools.check_set("holdout", require_final=True)
+            if not rep["ok"]:
+                gold_tools._print_report(rep)
+                raise SystemExit("Refusing to run the holdout set: every holdout gold record must pass "
+                                 "`study-audit-gold check --set holdout --require-final` first.")
+        tag = args.schema_version.replace(".", "")
+        extra = {"gold_dir": gold_tools.gold_dir(args.set, args.schema_version), "results_root": ROOT / "results" / f"{args.set}_v{tag}",
+                 "paper_meta": {p["paper_key"]: {"pmid": p["pmid"], "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{p['pmcid']}/"}
+                                for p in assigned},
+                 "paper_set": args.set}
+        default_papers = [p["paper_key"] for p in assigned]
+    else:
+        default_papers = sorted(load_gold(GOLD_DIRS[args.schema_version]))
+    papers = [p.strip() for p in args.papers.split(",") if p.strip()] or default_papers
     run(papers, mode=args.mode, runs=args.runs, fallback=args.fallback, judge=not args.no_judge, label=label,
         schema_version=args.schema_version, strict_output=args.strict_output, timeout=args.timeout,
-        max_usd_per_paper=args.max_usd_per_paper, max_usd_total=args.max_usd_total)
+        max_usd_per_paper=args.max_usd_per_paper, max_usd_total=args.max_usd_total, **extra)
 
 
 if __name__ == "__main__":

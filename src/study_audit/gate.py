@@ -6,7 +6,7 @@ expert validation; this gate only enforces how those verdicts are acted upon.
 from __future__ import annotations
 from typing import Any, Iterable
 from pydantic import BaseModel, ConfigDict
-from .evidence import audit_claim_pairs
+from .evidence import claim_units
 
 
 class EvidenceQualityGate(BaseModel):
@@ -25,7 +25,7 @@ def assess_evidence_quality(audit, verdict_rows: Iterable[dict] | None) -> Evide
     Missing or malformed/extra verdicts are review issues. This is a gate for
     presenting *audited claims as verified*, not a claim the paper is accurate.
     """
-    pairs = audit_claim_pairs(audit)
+    pairs = claim_units(audit)
     limitations = [
         "A second LLM judgment does not establish scientific truth or clinical validity.",
         "The context window may exclude other relevant passages and the supplement.",

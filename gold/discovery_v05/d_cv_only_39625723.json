@@ -1,0 +1,150 @@
+{
+  "paper_key": "d_cv_only_39625723",
+  "rubric_version": "0.5",
+  "split": "discovery",
+  "stratum": "cv_only",
+  "pmid": "39625723",
+  "pmcid": "PMC11615713",
+  "title": "Evaluating Bias-Mitigated Predictive Models of Perinatal Mood and Anxiety Disorders.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11615713/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "draft",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft"
+    ],
+    "written_before_model_output": false,
+    "notes": "Drafted AFTER seeing model output (discovery set): all three runs said potential_concern for the same reason, so this judgment may be anchored. Independent reading: the concern rests on an unstated CV data scope, which is close to an R3a reporting gap; I keep potential_concern because the tune-then-CV ordering is explicit. Reviewer should decide independently."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:39625723",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": "TPE (optuna) hyperparameter search maximizing AUROC on the 15% validation split",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Fairness metrics (demographic parity, false-negative-rate differences) from predicted classes ŷ per race/ethnicity",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Metrics of Algorithmic Fairness",
+            "quote": "Therefore, the present study evaluated models on DP and false-negative rates between patients in racial and ethnic minority groups and non-Hispanic White patients."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_procedure_summary": "Hyperparameters are tuned to maximize AUROC on a validation split of the dataset; the same hyperparameters are then evaluated with repeated 10-fold CV, and nothing says the CV excludes the validation (or test) records, so tuning data can reappear in CV test folds.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Machine Learning > Models",
+        "quote": "To determine 1 set of hyperparameters for each model, the dataset was first split into approximately 75% for training, 15% for validation, and 10% for testing using stratified random sampling (stratified by race and outcome)."
+      },
+      {
+        "section": "Methods > Machine Learning > Models",
+        "quote": "Hyperparameters were fine-tuned using the tree-structured Parzen estimator sampling algorithm from the optuna library, with an objective to maximize the AUROC in the validation set."
+      },
+      {
+        "section": "Methods > Machine Learning > Models",
+        "quote": "To provide a more robust evaluation of each set of fine-tuned hyperparameters, each of the 3 models was subsequently fitted assuming the set of fine-tuned hyperparameters and were evaluated using repeated 10-fold cross validation (repeated 10 times)."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data on which the repeated 10-fold CV runs (full dataset or training part) is not stated.",
+      "The classification threshold that turns probabilities into ŷ for DP and false-negative rates is not stated."
+    ],
+    "cohorts": [
+      {
+        "name": "Training split (~75%)",
+        "role": "training",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "To determine 1 set of hyperparameters for each model, the dataset was first split into approximately 75% for training, 15% for validation, and 10% for testing using stratified random sampling (stratified by race and outcome)."
+          }
+        ]
+      },
+      {
+        "name": "Validation split (~15%), hyperparameter tuning",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "To determine 1 set of hyperparameters for each model, the dataset was first split into approximately 75% for training, 15% for validation, and 10% for testing using stratified random sampling (stratified by race and outcome)."
+          },
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "Hyperparameters were fine-tuned using the tree-structured Parzen estimator sampling algorithm from the optuna library, with an objective to maximize the AUROC in the validation set."
+          },
+          {
+            "section": "Methods > Dataset",
+            "quote": "Only the first complete record from each patient was included in the analysis."
+          }
+        ]
+      },
+      {
+        "name": "Test split (~10%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "To determine 1 set of hyperparameters for each model, the dataset was first split into approximately 75% for training, 15% for validation, and 10% for testing using stratified random sampling (stratified by race and outcome)."
+          },
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "The test performance (AUROC) was calculated for each model."
+          }
+        ]
+      },
+      {
+        "name": "Repeated 10-fold CV test folds (100 iterations)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "To provide a more robust evaluation of each set of fine-tuned hyperparameters, each of the 3 models was subsequently fitted assuming the set of fine-tuned hyperparameters and were evaluated using repeated 10-fold cross validation (repeated 10 times)."
+          },
+          {
+            "section": "Methods > Machine Learning > Models",
+            "quote": "In each of the 100 total iterations, fairness and performance (AUROC) metrics were computed for each race and ethnicity in the testing split."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_uncertainties": "If the CV used only the 75% training part, there is no concern; the text does not say. Undersampling and reweighing are confined to training splits as stated.",
+    "external_independence_limitations": "Single hospital (Cedars-Sinai), 2020-2023; no external or temporal validation. PHQ-9 and EPDS cohorts are analysed separately.",
+    "assessment_note": "Postpartum depression screening-result prediction with fairness analysis (LR, RF, XGBoost, with and without reweighing). Outcome cut-offs (PHQ-9 >= 5, EPDS >= 8) define the label and are not model thresholds."
+  }
+}

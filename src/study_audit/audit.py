@@ -15,6 +15,7 @@ from .schema import ValidationAudit
 from .schema_v2 import ValidationAuditV2
 from .schema_v3 import ValidationAuditV3
 from .schema_v4 import AuditFactsV4, derive_audit
+from .schema_v5 import AuditFactsV5, derive_audit as derive_audit_v5
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root
 
@@ -25,9 +26,13 @@ SCHEMA_VERSIONS = {
     "0.3": ("audit-rubric-v03.md", ValidationAuditV3),
     # v0.4: the model outputs FACTS (AuditFactsV4); code derives the labels (schema_v4.derive_audit).
     "0.4": ("audit-rubric-v04.md", AuditFactsV4),
+    # v0.5 (development): v0.4 + multiclass argmax decisions (D1). Not for the holdout set.
+    "0.5": ("audit-rubric-v05.md", AuditFactsV5),
 }
+# Fact-extraction versions: the model outputs facts and code derives the record.
+FACT_VERSIONS = {"0.4": (AuditFactsV4, derive_audit), "0.5": (AuditFactsV5, derive_audit_v5)}
 # Versions that support the conditional same-paper fallback (Methods-first, then companion sections).
-FALLBACK_VERSIONS = ("0.2", "0.3", "0.4")
+FALLBACK_VERSIONS = ("0.2", "0.3", "0.4", "0.5")
 
 _V03_RULES = (
     "Version 0.3 critical rules (see rubric v0.3):\n"
@@ -91,6 +96,26 @@ _V04_PROMPT_HEAD = (
 )
 
 
+# v0.5 = the v0.4 instructions with item 4 extended for D1 (the v0.4 text itself is unchanged).
+_V04_ITEM4_START = "4. threshold_analyses: one entry per thresholded analysis of the evaluated model, with the sentence "
+_V05_ITEM4_START = (
+    "4. threshold_analyses: one entry per decision-making analysis of the evaluated model, each with a KIND. "
+    "kind=argmax when the predicted class is the most probable of MORE THAN TWO classes (or the top-k) and no "
+    "cut-off is chosen: a task with more than two classes reported with accuracy/sensitivity/F1 or a confusion "
+    "matrix and no cut-off stated anywhere is argmax. For argmax give only the analysis, primary flag and evidence "
+    "(a sentence showing the multiclass task or decision); criterion, selection data and purpose are null/unstated. "
+    "A binary task is never argmax. kind=selected_threshold for every analysis at a chosen cut-off, with the sentence ")
+assert _V04_PROMPT_HEAD.count(_V04_ITEM4_START) == 1
+_V04_FREE = "is a curve or AUC with no single operating point OF THE MODEL"
+_V05_FREE = ("is computed over all thresholds (ROC/AUC, time-dependent AUC, concordance index/C-index, Brier score "
+             "or IBS, calibration curves, decision curves) with no single operating point or class decision OF THE "
+             "MODEL; survival risk groups split at a cut-off (median, X-tile) are a selected_threshold, not threshold-free")
+assert _V04_PROMPT_HEAD.count(_V04_FREE) == 1
+_V05_PROMPT_HEAD = (_V04_PROMPT_HEAD.replace(_V04_ITEM4_START, _V05_ITEM4_START)
+                    .replace(_V04_FREE, _V05_FREE)
+                    .replace("(see rubric v0.4)", "(see rubric v0.5)"))
+
+
 class AuditFailed(RuntimeError):
     """All schema / literal grounding validation attempts failed."""
 
@@ -120,8 +145,8 @@ def build_prompt(paper_id: str, sections: Mapping[str, str], previous_error: str
     sources = json.dumps(dict(sections), ensure_ascii=False)
     retry = ("\nPREVIOUS VALIDATION FAILURE. Re-read the paper and regenerate the ENTIRE JSON object, "
              "without inventing evidence:\n" + previous_error) if previous_error else ""
-    if schema_version == "0.4":
-        return (_V04_PROMPT_HEAD
+    if schema_version in FACT_VERSIONS:
+        return ({"0.4": _V04_PROMPT_HEAD, "0.5": _V05_PROMPT_HEAD}[schema_version]
                 + f"Paper identifier: {paper_id}\n"
                 f"Source scope: {_expected_scope(schema_version, sections)}\n"
                 f"JSON output schema:\n{schema}\n\n"
@@ -176,11 +201,12 @@ def parse_and_check(raw_json: str, paper_id: str, sections: Mapping[str, str], *
     v0.4: validate the model's facts, check every quote, then DERIVE the audit record in code.
     """
     _, audit_model = _version(schema_version)
-    if schema_version == "0.4":
-        facts = AuditFactsV4.model_validate_json(raw_json)
+    if schema_version in FACT_VERSIONS:
+        facts_model, derive = FACT_VERSIONS[schema_version]
+        facts = facts_model.model_validate_json(raw_json)
         _check_identity_scope_quotes(facts.paper_id, facts.source_scope.value, facts.all_quotes(),
                                      paper_id, sections, schema_version)
-        return derive_audit(facts)
+        return derive(facts)
     audit = audit_model.model_validate_json(raw_json)
     if audit.paper_id != paper_id:
         raise ValueError(f"paper_id mismatch: expected {paper_id!r}, got {audit.paper_id!r}")

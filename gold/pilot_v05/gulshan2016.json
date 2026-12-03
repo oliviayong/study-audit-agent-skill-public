@@ -1,0 +1,152 @@
+{
+  "paper_key": "gulshan2016",
+  "rubric_version": "0.5-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "27898976",
+  "title": "Development and Validation of a Deep Learning Algorithm for Detection of Diabetic Retinopathy in Retinal Fundus Photographs",
+  "source": {
+    "url": "https://jamanetwork.com/journals/jama/fullarticle/2588763",
+    "license": "publisher copyright",
+    "quotes_redistributable": false
+  },
+  "adjudication_refs": [
+    "A1",
+    "A5"
+  ],
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:27898976",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "cohorts": [
+      {
+        "name": "training (80% of development set)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Development of the Algorithm",
+            "quote": "80% of the development set optimized network weights."
+          }
+        ]
+      },
+      {
+        "name": "tuning (20% of development set)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Development of the Algorithm",
+            "quote": "20% of the development set tuned hyperparameters, early stopping and preprocessing options."
+          }
+        ]
+      },
+      {
+        "name": "EyePACS-1",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Data Sets",
+            "quote": "EyePACS-1: random sample of EyePACS screening images (May–Oct 2015), no overlap with EyePACS development data."
+          }
+        ]
+      },
+      {
+        "name": "Messidor-2",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Data Sets",
+            "quote": "Messidor-2: images from 3 hospitals in France (2005–2010); development sources were EyePACS and 3 Indian hospitals."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": "80/20 training/tuning split; tuning set for hyperparameters, early stopping and preprocessing options",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "referable DR: operating point approximating ophthalmologist specificity (~98%)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "First operating point approximated ophthalmologists' specificity to allow better comparison."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "Both operating points were selected from the development set."
+        },
+        "stated_purpose": "comparison",
+        "evidence": [
+          {
+            "section": "Methods > Development of the Algorithm",
+            "quote": "Two operating points were selected from the development set."
+          }
+        ],
+        "stated_purpose_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "First operating point approximated ophthalmologists' specificity to allow better comparison."
+        },
+        "kind": "selected_threshold"
+      },
+      {
+        "analysis": "referable DR: high-sensitivity operating point (97% sensitivity)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "Second operating point set at 97% sensitivity because high sensitivity is a prerequisite for a screening tool."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "Both operating points were selected from the development set."
+        },
+        "stated_purpose": "intended_use",
+        "evidence": [
+          {
+            "section": "Methods > Development of the Algorithm",
+            "quote": "Two operating points were selected from the development set."
+          }
+        ],
+        "stated_purpose_quote": {
+          "section": "Methods > Development of the Algorithm",
+          "quote": "Second operating point set at 97% sensitivity because high sensitivity is a prerequisite for a screening tool."
+        },
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Patient-level overlap between EyePACS development data and EyePACS-1 is not addressed; only image-level non-overlap is stated.",
+      "Messidor-2 exclusion from development is inferred from the exhaustive list of development sources, not stated explicitly."
+    ],
+    "leakage_uncertainties": "Only the reported Methods steps were reviewed; patient-level overlap for EyePACS-1 is not addressed.",
+    "external_independence_limitations": "Messidor-2 is outside the listed development sources; patient-level separation is not stated for any cohort.",
+    "assessment_note": "Gold facts (paraphrased; publisher copyright). Decisions A1, A5."
+  }
+}

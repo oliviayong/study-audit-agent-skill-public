@@ -1,0 +1,97 @@
+{
+  "paper_key": "weng2017",
+  "rubric_version": "0.5-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "28376093",
+  "title": "Can machine-learning improve cardiovascular risk prediction using routine clinical data?",
+  "source": {
+    "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0174944",
+    "license": "CC BY 4.0",
+    "quotes_redistributable": true
+  },
+  "adjudication_refs": [
+    "A2",
+    "A3",
+    "C6"
+  ],
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "supplement",
+    "threshold_selection_data_source": "supplement",
+    "threshold_role": "supplement",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "supplement"
+  },
+  "facts": {
+    "paper_id": "PMID:28376093",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "cohorts": [
+      {
+        "name": "'training' cohort (75%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine-learning algorithms",
+            "quote": "The ‘training’ cohort was derived from random sampling of 75% of the extracted CPRD cohort, and the ‘validation’ cohort comprised the remaining 25%."
+          }
+        ]
+      },
+      {
+        "name": "'validation' cohort (25%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine-learning algorithms",
+            "quote": "The ‘training’ cohort was derived from random sampling of 75% of the extracted CPRD cohort, and the ‘validation’ cohort comprised the remaining 25%."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Machine-learning algorithms",
+      "quote": "Each model’s hyper parameters were determined by using a grid search and two fold cross-validation on the training cohort to determine the values which led to the best performance."
+    },
+    "development_tuning_method": "Grid search with two-fold cross-validation within the training cohort",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "ML models vs ACC/AHA: sensitivity/specificity/PPV/NPV at 'corresponding' thresholds",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "evidence": [
+          {
+            "section": "Methods > Statistical analysis",
+            "quote": "Additionally, using thresholds corresponding to the 10-year CVD risk of > 7.5% as recommended by the ACC/AHA guidelines for initiating lipid lowering therapy, binary classification analysis was used to compare observed and expected prediction of cases and non-cases in the validation cohort."
+          }
+        ],
+        "stated_purpose_quote": null,
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Data used to compute imputation medians (full cohort vs training only) not reported in main text or S1 Text."
+    ],
+    "leakage_uncertainties": "If medians were computed on the full cohort, a minor test-set information leak is possible; it cannot be excluded or confirmed.",
+    "external_independence_limitations": "No external validation; the 25% validation cohort is a random split of the same CPRD cohort.",
+    "assessment_note": "Gold facts. The per-model thresholds (S2 Table) differ from the 7.5% comparator cutoff; the selection procedure is not stated. Decisions A2, A3."
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "paper_key": "esteva2017",
+  "rubric_version": "0.5-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "28117445",
+  "title": "Dermatologist-level classification of skin cancer with deep neural networks",
+  "source": {
+    "url": "https://doi.org/10.1038/nature21056",
+    "license": "publisher copyright (PMC author manuscript)",
+    "quotes_redistributable": false
+  },
+  "adjudication_refs": [
+    "B1",
+    "C2"
+  ],
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:28117445",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "cohorts": [
+      {
+        "name": "training images (open-access repositories, ISIC, Dermofit, Stanford)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Datasets",
+            "quote": "The dataset combines open-access dermatology repositories, ISIC, Dermofit and Stanford Hospital data."
+          }
+        ]
+      },
+      {
+        "name": "127,463-image dataset, ninefold cross-validation",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Main text",
+            "quote": "Effectiveness is validated with nine-fold cross-validation; similar-image connected components are kept on one side of the split."
+          }
+        ]
+      },
+      {
+        "name": "biopsy-proven test sets (Stanford, Dermofit, ISIC)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Data preparation",
+            "quote": "Test sets come from Stanford, Dermofit and ISIC — repositories that also supply development data — with no same-lesion overlap."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "argmax",
+        "analysis": "Three-class and nine-class disease partitions: overall accuracy and confusion matrices of the predicted (most probable) class",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text",
+            "quote": "Paraphrase: the CNN is also evaluated on three-class and nine-class disease partitions by overall classification accuracy, compared with two dermatologists, with confusion matrices."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Patient-level separation of the test sets is not stated; only same-lesion (multiple-viewpoint) non-overlap is."
+    ],
+    "leakage_uncertainties": "Only reported steps were reviewed; patient-level overlap across splits is not addressed.",
+    "external_independence_limitations": "No external validation; the test repositories are also development sources.",
+    "assessment_note": "Gold facts (paraphrased; author manuscript). Decisions B1, C2."
+  },
+  "v05_note": "Three- and nine-class accuracy are argmax decisions; v0.4 had no home for them and gold used threshold-free (known gap). Derived threshold labels are unchanged (not_applicable); threshold_decision_basis = argmax."
+}

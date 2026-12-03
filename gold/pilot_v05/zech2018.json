@@ -1,0 +1,130 @@
+{
+  "paper_key": "zech2018",
+  "rubric_version": "0.5-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "30399157",
+  "title": "Variable generalization performance of a deep learning model to detect pneumonia in chest radiographs: A cross-sectional study",
+  "source": {
+    "url": "https://journals.plos.org/plosmedicine/article?id=10.1371/journal.pmed.1002683",
+    "license": "CC BY 4.0",
+    "quotes_redistributable": true
+  },
+  "adjudication_refs": [
+    "B1",
+    "C1",
+    "C4",
+    "C5"
+  ],
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:30399157",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "cohorts": [
+      {
+        "name": "NIH/MSH train (70%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Preprocessing: Separation of patients across train, tune, and test groups",
+            "quote": "As NIH and MSH data contained patient identifiers, all NIH and MSH patients were separated into fixed train (70%), tune (10%), and test (20%) groups (S2 Fig)."
+          }
+        ]
+      },
+      {
+        "name": "NIH/MSH tune (10%)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Preprocessing: Separation of patients across train, tune, and test groups",
+            "quote": "As NIH and MSH data contained patient identifiers, all NIH and MSH patients were separated into fixed train (70%), tune (10%), and test (20%) groups (S2 Fig)."
+          },
+          {
+            "section": "Methods > Model training",
+            "quote": "Learning rate was decayed by a factor of 10 after each epoch with no improvement in validation loss, and training was stopped after three epochs with no improvement in validation loss."
+          }
+        ]
+      },
+      {
+        "name": "NIH/MSH test (20%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Preprocessing: Separation of patients across train, tune, and test groups",
+            "quote": "As NIH and MSH data contained patient identifiers, all NIH and MSH patients were separated into fixed train (70%), tune (10%), and test (20%) groups (S2 Fig)."
+          }
+        ]
+      },
+      {
+        "name": "IU (external test for pneumonia)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Preprocessing: Separation of patients across train, tune, and test groups",
+            "quote": "In the case of pneumonia detection, 100% of IU data was reserved for use as an external test set."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": "10% tune group used for learning-rate decay and early stopping on validation loss",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "pneumonia: accuracy/sensitivity/specificity at 95% sensitivity on each test set",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Internal and external performance testing",
+          "quote": "The classification threshold was set to ensure 95% sensitivity on each test set to simulate model use for a theoretical screening task."
+        },
+        "selection_data": "final_test_data",
+        "selection_data_quote": {
+          "section": "Methods > Internal and external performance testing",
+          "quote": "The classification threshold was set to ensure 95% sensitivity on each test set to simulate model use for a theoretical screening task."
+        },
+        "stated_purpose": "intended_use",
+        "evidence": [
+          {
+            "section": "Methods > Internal and external performance testing",
+            "quote": "For each model, we calculated AUC, accuracy, sensitivity, and specificity for four different test sets: joint NIH–MSH, NIH only, MSH only, and IU."
+          }
+        ],
+        "stated_purpose_quote": {
+          "section": "Methods > Internal and external performance testing",
+          "quote": "The classification threshold was set to ensure 95% sensitivity on each test set to simulate model use for a theoretical screening task."
+        },
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "Only reported steps were reviewed. Site confounding is the paper's finding and is not leakage (R6).",
+    "external_independence_limitations": "IU lacks patient identifiers; it is a different hospital system reserved entirely for testing.",
+    "assessment_note": "Gold facts. Threshold set on each test set: comparison operating point regardless of stated purpose (C4); threshold-dependent metrics are optimistic (C1)."
+  }
+}

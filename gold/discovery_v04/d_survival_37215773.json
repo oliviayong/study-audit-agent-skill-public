@@ -1,0 +1,86 @@
+{
+  "paper_key": "d_survival_37215773",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "survival",
+  "pmid": "37215773",
+  "pmcid": "PMC10192765",
+  "title": "Comparison of linear and non-linear machine learning models for time-dependent readmission or mortality prediction among hospitalized heart failure patients.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10192765/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "draft",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft"
+    ],
+    "written_before_model_output": false,
+    "notes": "Threshold-free: every metric is computed over all thresholds or pairs (C-index, time-dependent AUC, Brier/IBS). Rubric 2.3 covers 'other metrics computed over all thresholds', so C-index counts; model runs split 2x threshold-free / 1x not reported. Suggest v0.5 names concordance explicitly."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:37215773",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": {
+      "section": "Methods > Model derivation and validation",
+      "quote": "The grid search strategy based on a five-fold cross validation framework in derivation cohort was adopted for selection optimized hyperparameters of machine learning models, aiming to achieve the highest mean concordance index."
+    },
+    "development_tuning_method": "Five-fold CV grid search in the derivation cohort (max mean C-index); importance-threshold variable subsets chosen by C-index in the derivation cohort",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "SimpleImputer mean/median/mode imputation: the data the imputation statistics were fitted on is not stated.",
+      "Variables with >70% missingness were excluded and 30-70% variables reviewed; whether missingness rates were computed on all data or the derivation cohort only is not stated."
+    ],
+    "cohorts": [
+      {
+        "name": "Derivation cohort (50%)",
+        "role": "training",
+        "evidence": [
+          {
+            "section": "Methods > Model derivation and validation",
+            "quote": "The dataset was randomly divided into two cohorts containing equal numbers of participants: one for prediction model derivation, and the other cohort for internal validation."
+          }
+        ]
+      },
+      {
+        "name": "Internal validation cohort (50%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Model derivation and validation",
+            "quote": "The dataset was randomly divided into two cohorts containing equal numbers of participants: one for prediction model derivation, and the other cohort for internal validation."
+          },
+          {
+            "section": "Methods > Model derivation and validation",
+            "quote": "The selected best subsets based on feature importance and best hyperparameter combinations constituted the final models and their practical performance was tested in the validation cohort."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_uncertainties": "Preprocessing is described before the split, but section order is not processing order (A3). Hyperparameter and feature-subset selection are explicitly confined to the derivation cohort.",
+    "external_independence_limitations": "No external or temporal validation; single hospital, random 50/50 split.",
+    "assessment_note": "Penalized Cox, random survival forest and gradient boosting survival models vs multivariate Cox baseline. Discrimination by Uno's C-index and time-dependent AUC, calibration by time-dependent Brier score and IBS; no operating point of any model is reported."
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "paper_key": "d_threshold_rules_38858368",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "threshold_rules",
+  "pmid": "38858368",
+  "pmcid": "PMC11164910",
+  "title": "Circulating cell-free RNA in blood as a host response biomarker for detection of tuberculosis.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11164910/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "draft",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft"
+    ],
+    "written_before_model_output": false,
+    "notes": "Threshold: the only stated criterion is 'optimal yield threshold', in the greedy-search score sentence; I take it as the criterion for the reported sensitivity/specificity, with selection data unstated. Leakage: model runs split 2x no_concern / 1x potential on the DESeq2 step; gold follows R3a (unknown fitting data -> gap). This is the boundary a v0.5 rule should make explicit. REVISED 2026-12-01 after comparing with model output: removed the 'optimal yield threshold' sentence as criterion_quote. It describes how genes are scored during the greedy forward search, not how the threshold for the reported test metrics was chosen; all three runs read it this way. Also: the text calls the held-out 30% both 'test set' and 'validation set (n = 60)'; gold treats them as one cohort, the model split them into two (one with unclear source) in all runs."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:38858368",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": {
+      "section": "Methods > Machine learning and model training",
+      "quote": "Machine learning algorithms were trained using 5-fold cross-validation and grid search hyperparameter tuning."
+    },
+    "development_tuning_method": "5-fold CV with grid search on the training set; greedy forward gene search scored by AUC + sensitivity + specificity",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "TB vs non-TB classification: test accuracy, sensitivity and specificity of the cfRNA signature models",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine learning and model training",
+            "quote": "Accuracy, sensitivity, specificity, and area under the receiver operating characteristic curve (ROC-AUC) were used to measure test performance."
+          }
+        ]
+      }
+    ],
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Differential-abundance feature selection (113 genes) is described after the split, but which samples DESeq2 was run on is not stated.",
+      "The greedy forward search scores genes by AUC + sensitivity + specificity; the data used for that scoring is not stated.",
+      "The threshold behind the reported test sensitivity/specificity is not stated; the 'optimal yield threshold' appears only in the greedy-search scoring sentence and is not defined."
+    ],
+    "cohorts": [
+      {
+        "name": "Training set (70%)",
+        "role": "training",
+        "evidence": [
+          {
+            "section": "Methods > Machine learning and model training",
+            "quote": "Sample metadata and count matrices were split 70/30 into a training set and a test set."
+          }
+        ]
+      },
+      {
+        "name": "Test / validation set (30%, n = 60)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine learning and model training",
+            "quote": "Sample metadata and count matrices were split 70/30 into a training set and a test set."
+          },
+          {
+            "section": "Methods > Machine learning and model training",
+            "quote": "The validation set (n = 60) was set aside for the evaluation of our model performance."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_uncertainties": "If DESeq2 used all samples, test samples influenced the 113-gene feature set; the text does not say. Section order is not processing order (A3), so this stays a reporting gap (R3a). Sample QC filters (intron/exon ratio, counts, 4 SD rules) are label-independent.",
+    "external_independence_limitations": "No external validation: three cohorts are pooled and split 70/30, stratified by cohort, HIV and TB status.",
+    "assessment_note": "Plasma cfRNA TB classifier: 14 caret models plus a greedy forward search giving a 6-gene GLM signature. WHO TPP sensitivity/specificity targets are benchmarks for comparison, not thresholds of the model."
+  }
+}

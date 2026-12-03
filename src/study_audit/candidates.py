@@ -321,26 +321,137 @@ def _render(sec: ET.Element) -> list[str]:
     return [l for l in lines if l]
 
 
-def extract_methods(jats: bytes) -> str:
-    """Top-level body sections that are Methods by sec-type or by title (e.g. 'Materials and Methods')."""
-    root = ET.fromstring(jats)
+def _is_methods(sec: ET.Element) -> bool:
+    title = sec.find("title")
+    return "method" in sec.get("sec-type", "").lower() or (title is not None and bool(_METHODS_TITLE.search(_text(title))))
+
+
+def _body(root: ET.Element) -> ET.Element:
     body = root.find(".//body")
     if body is None:
         raise ValueError("no <body>: full text not available (abstract-only record?)")
-    picked = []
-    for sec in body.findall("sec"):
-        title = sec.find("title")
-        sec_type = sec.get("sec-type", "")
-        if "method" in sec_type.lower() or (title is not None and _METHODS_TITLE.search(_text(title))):
-            picked.append(sec)
+    return body
+
+
+def extract_methods(jats: bytes) -> str:
+    """Top-level body sections that are Methods by sec-type or by title (e.g. 'Materials and Methods')."""
+    picked = [sec for sec in _body(ET.fromstring(jats)).findall("sec") if _is_methods(sec)]
     if not picked:
         raise ValueError("no Methods section found by sec-type or title; extract by hand")
     return "\n\n".join("\n".join(_render(s)) for s in picked)
 
 
-def fetch_methods(pmcid: str, *, get: HttpGet = http_get) -> str:
+MIN_COMPANION_CHARS = 200   # shorter sections are usually link stubs ("Supplementary data are available online")
+
+
+def extract_companion_sections(jats: bytes) -> tuple[dict[str, str], list[dict[str, str]]]:
+    """Same-paper sections OTHER than Methods, for the conditional fallback (B2).
+
+    Top-level body sections and back-matter appendices/sections, keyed by their own title. Only
+    headings that `scope.load_same_paper_sections` accepts are kept (results, discussion, data,
+    supplement-like); introduction, conclusions, references, abstract, funding etc. are skipped and
+    listed with the reason. The abstract (front matter) and reference list are never read. Rendering
+    is the same as for Methods: titles and paragraphs, no tables or figures.
+    """
+    from .scope import _kind
+
+    root = ET.fromstring(jats)
+    candidates: list[tuple[str, ET.Element]] = [("body", s) for s in _body(root).findall("sec") if not _is_methods(s)]
+    back = root.find(".//back")
+    if back is not None:
+        candidates += [("back", s) for s in back.findall("sec")]
+        candidates += [("back", a) for a in back.findall("./app-group/app")]
+    sections: dict[str, str] = {}
+    skipped: list[dict[str, str]] = []
+    for where, sec in candidates:
+        title_el = sec.find("title")
+        title = _text(title_el) if title_el is not None else ""
+        if where == "back" and sec.tag == "app" and title and "appendix" not in title.casefold():
+            title = f"Appendix: {title}"
+        text = "\n".join(_render(sec))
+        if not title:
+            skipped.append({"title": "(untitled)", "reason": "no title"})
+        elif _kind(title) in ("forbidden", "other"):
+            skipped.append({"title": title, "reason": f"section type '{_kind(title)}' is not allowed by scope rules"})
+        elif title.casefold().strip() == "methods":
+            skipped.append({"title": title, "reason": "Methods comes from the Methods file"})
+        elif len(text) < MIN_COMPANION_CHARS:
+            skipped.append({"title": title, "reason": f"under {MIN_COMPANION_CHARS} characters"})
+        elif title in sections:
+            sections[title] += "\n\n" + text
+        else:
+            sections[title] = text
+    return sections, skipped
+
+
+def _render_md(sec: ET.Element, depth: int) -> list[str]:
+    """Like `_render` (same paragraph text), but subsection titles become markdown headings."""
+    lines = []
+    for child in sec:
+        if child.tag == "p":
+            lines.append(_text(child))
+        elif child.tag == "sec":
+            title = child.find("title")
+            if title is not None and _text(title):
+                lines.append(f"{'#' * min(depth, 6)} {_text(title)}")
+            lines.extend(_render_md(child, depth + 1))
+    return [l for l in lines if l]
+
+
+def extract_full_text(jats: bytes) -> str:
+    """Whole paper for a gold annotator: every body section (Methods marked) and back-matter appendices.
+
+    No abstract, reference list, funding, contributions or conflict statements. Rendering is the same
+    as for the Methods file, so a quote copied from a [METHODS] section matches that file verbatim.
+    """
+    from .scope import _kind
+
+    root = ET.fromstring(jats)
+    parts = []
+    for sec in _body(root).findall("sec"):
+        title_el = sec.find("title")
+        title = _text(title_el) if title_el is not None else "(untitled section)"
+        tag = "[METHODS] " if _is_methods(sec) else ""
+        parts.append(f"## {tag}{title}\n\n" + "\n".join(_render_md(sec, 3)))
+    back = root.find(".//back")
+    if back is not None:
+        for sec in list(back.findall("sec")) + list(back.findall("./app-group/app")):
+            title_el = sec.find("title")
+            title = _text(title_el) if title_el is not None else ""
+            text = "\n".join(_render(sec))
+            if title and _kind(title) != "forbidden" and len(text) >= MIN_COMPANION_CHARS \
+                    and not re.search(r"fund|contribut|conflict|competing|acknowledg|ethic|consent", title, re.I):
+                parts.append(f"## Supplement > {title}\n\n{text}")
+    return "\n\n".join(parts)
+
+
+def fetch_jats(pmcid: str, *, get: HttpGet = http_get) -> bytes:
     params = urllib.parse.urlencode({"db": "pmc", "id": pmcid, "retmode": "xml", "tool": USER_AGENT})
-    return extract_methods(get(f"{NCBI_EFETCH}?{params}"))
+    return get(f"{NCBI_EFETCH}?{params}")
+
+
+def fetch_methods(pmcid: str, *, get: HttpGet = http_get) -> str:
+    return extract_methods(fetch_jats(pmcid, get=get))
+
+
+def companion_record(row: dict, jats: bytes, methods_text: str | None) -> dict:
+    """The `inputs/<key>_same_paper.json` record for one assigned paper (format of scope.load_same_paper_sections)."""
+    sections, skipped = extract_companion_sections(jats)
+    fresh_methods = extract_methods(jats)
+    return {
+        "paper_id": f"PMID:{row['pmid']}",
+        "primary_source_url": f"https://pmc.ncbi.nlm.nih.gov/articles/{row['pmcid']}/",
+        "sections": sections,
+        "provenance": {
+            "source": "NCBI PMC efetch JATS (automatic split)", "pmcid": row["pmcid"], "license": row["license"],
+            "retrieved_utc": datetime.now(timezone.utc).isoformat(),
+            "jats_sha256": hashlib.sha256(jats).hexdigest(),
+            "skipped_sections": skipped,
+            # The Methods file is the audit input; flag if it no longer matches what the JATS gives.
+            "methods_file_matches_jats": None if methods_text is None else methods_text.strip() == fresh_methods.strip(),
+            "not_included": "tables, figures, supplementary files (PDF/DOCX), abstract, references",
+        },
+    }
 
 
 # --- CLI ---------------------------------------------------------------------------------------
@@ -371,6 +482,10 @@ def main(argv=None) -> None:
     f = sub.add_parser("fetch", help="download Methods for assigned papers into inputs/ (git-ignored)")
     f.add_argument("--set", choices=["discovery", "holdout"], required=True)
     f.add_argument("--overwrite", action="store_true")
+    fc = sub.add_parser("fetch-companion",
+                        help="download same-paper sections other than Methods -> inputs/<key>_same_paper.json (git-ignored)")
+    fc.add_argument("--set", choices=["discovery", "holdout"], required=True)
+    fc.add_argument("--overwrite", action="store_true")
     args = ap.parse_args(argv)
 
     config = load_strata()
@@ -439,6 +554,31 @@ def main(argv=None) -> None:
             sha = hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
             print(f"{out.name}: {len(text)} chars, sha256 {sha}")
             time.sleep(0.4)  # NCBI asks for <= 3 requests/second without an API key
+    elif args.command == "fetch-companion":
+        from .scope import load_same_paper_sections
+        INPUTS.mkdir(exist_ok=True)
+        for r in (r for r in read_csv(ASSIGNMENT_CSV) if r["set"] == args.set):
+            out = INPUTS / f"{r['paper_key']}_same_paper.json"
+            if out.exists() and not args.overwrite:
+                print(f"skip {out.name} (exists)")
+                continue
+            methods_file = INPUTS / f"{r['paper_key']}_methods.txt"
+            try:
+                rec = companion_record(r, fetch_jats(r["pmcid"]),
+                                       methods_file.read_text(encoding="utf-8") if methods_file.exists() else None)
+            except Exception as exc:
+                print(f"FAILED {r['paper_key']} ({r['pmcid']}): {type(exc).__name__}: {exc}")
+                continue
+            if not rec["sections"]:
+                print(f"NONE {r['paper_key']}: no allowed sections; skipped {[s['title'] for s in rec['provenance']['skipped_sections']]}")
+                continue
+            out.write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            load_same_paper_sections(out, rec["paper_id"], rec["primary_source_url"])   # must load as the runner will
+            sizes = ", ".join(f"{h} ({len(t)})" for h, t in rec["sections"].items())
+            match = rec["provenance"]["methods_file_matches_jats"]
+            print(f"{out.name}: {sizes} | skipped {len(rec['provenance']['skipped_sections'])}"
+                  f"{'' if match in (True, None) else ' | WARNING Methods file differs from JATS'}")
+            time.sleep(0.4)
 
 
 if __name__ == "__main__":

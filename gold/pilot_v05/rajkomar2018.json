@@ -1,0 +1,137 @@
+{
+  "paper_key": "rajkomar2018",
+  "rubric_version": "0.5-draft",
+  "split": "development_pilot",
+  "annotation_status": "single-reviewer adjudicated (pilot); not independently double-annotated",
+  "pmid": "31304302",
+  "title": "Scalable and accurate deep learning with electronic health records",
+  "source": {
+    "url": "https://www.nature.com/articles/s41746-018-0029-1",
+    "license": "CC BY 4.0",
+    "quotes_redistributable": true
+  },
+  "adjudication_refs": [
+    "B1",
+    "A4",
+    "A6",
+    "C6"
+  ],
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:31304302",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "cohorts": [
+      {
+        "name": "development (80%, per hospital)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Model evaluation and statistical analysis",
+            "quote": "Patients were randomly split into development (80%), validation (10%), and test (10%) sets."
+          }
+        ]
+      },
+      {
+        "name": "validation (10%, per hospital)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Model evaluation and statistical analysis",
+            "quote": "Patients were randomly split into development (80%), validation (10%), and test (10%) sets."
+          },
+          {
+            "section": "Supplementary Materials",
+            "quote": "The hyperparameters were found via a Gaussian-process based hyperparameter search on each dataset’s validation performance."
+          }
+        ]
+      },
+      {
+        "name": "test (10%, per hospital)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Model evaluation and statistical analysis",
+            "quote": "Patients were randomly split into development (80%), validation (10%), and test (10%) sets."
+          },
+          {
+            "section": "Methods > Model evaluation and statistical analysis",
+            "quote": "To prevent overfitting, the test set remained unused (and hidden) until final evaluation."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": "Validation set used for hyperparameter search and threshold choice",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "mortality/readmission/long LOS: work-up-to-detection ratio for an alert at 80% sensitivity",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Model evaluation and statistical analysis",
+          "quote": "To quantify the potential clinical impact of an alert with 80% sensitivity, we report the work-up to detection ratio, also known as the number needed to evaluate."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "evidence": [
+          {
+            "section": "Methods > Model evaluation and statistical analysis",
+            "quote": "To quantify the potential clinical impact of an alert with 80% sensitivity, we report the work-up to detection ratio, also known as the number needed to evaluate."
+          }
+        ],
+        "stated_purpose_quote": null,
+        "kind": "selected_threshold"
+      },
+      {
+        "analysis": "diagnoses: micro-weighted F1 at a single threshold",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Model evaluation and statistical analysis",
+          "quote": "The F1 score is the harmonic mean of positive-predictive-value and sensitivity; we used a single threshold picked on the validation set for all classes."
+        },
+        "stated_purpose": "unstated",
+        "evidence": [
+          {
+            "section": "Methods > Model evaluation and statistical analysis",
+            "quote": "The F1 score is the harmonic mean of positive-predictive-value and sensitivity; we used a single threshold picked on the validation set for all classes."
+          }
+        ],
+        "stated_purpose_quote": null,
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Data used for the main model's value-quantile tokens is not stated in that passage (the baseline section says training set)."
+    ],
+    "leakage_uncertainties": "Only reported steps were reviewed; safeguards for vocabulary and baseline standardization are stated in the supplement.",
+    "external_independence_limitations": "No external validation; each hospital's test set is a random patient split of that hospital's data.",
+    "assessment_note": "Gold facts. Both threshold analyses support primary results; A5 tie-break selects the deployable F1 threshold (A6)."
+  }
+}

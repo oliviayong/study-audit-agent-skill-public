@@ -1,0 +1,115 @@
+{
+  "paper_key": "d_leakage_positive_26161639",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "leakage_positive",
+  "pmid": "26161639",
+  "pmcid": "PMC4498691",
+  "title": "Improved Prediction of Preterm Delivery Using Empirical Mode Decomposition Analysis of Uterine Electromyography Signals.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4498691/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "draft",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage-positive stratum (Vandewiele et al. 2021 ref 28 reproduced the flaw). Visible from Methods through the 262/262 count; implied rather than explicit, which makes it a harder case than c074. Model runs: potential_concern x3."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:26161639",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Term vs preterm classification: overall accuracy averaged over ten folds (six WEKA classifiers)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Preterm delivery prediction",
+            "quote": "The overall accuracy of the classifier is based on the average performance over the ten classification runs."
+          }
+        ]
+      }
+    ],
+    "leakage_procedure_summary": "SMOTE is applied to the TPEHG features and classification is run on the balanced 262 preterm / 262 term set (38 real preterm records), followed by 10-fold CV; synthetic preterm cases interpolated from test-fold records can therefore be in the training folds.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Preterm delivery prediction",
+        "quote": "In our study, the same SMOTE approach was also used."
+      },
+      {
+        "section": "Methods > Preterm delivery prediction",
+        "quote": "Machine learning techniques (specifically, the classification) were utilized to determine the class membership of each dataset (262 preterm/262 term)."
+      },
+      {
+        "section": "Methods > Preterm delivery prediction",
+        "quote": "The original dataset was first divided into ten equal subsets, and then one subset was tested using the classifier trained on the remaining nine subsets."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Classifier settings (e.g. SVM polynomial kernel, AdaBoost base learner) are given without saying how or on which data they were chosen."
+    ],
+    "cohorts": [
+      {
+        "name": "10-fold CV training folds",
+        "role": "training",
+        "evidence": [
+          {
+            "section": "Methods > Preterm delivery prediction",
+            "quote": "The original dataset was first divided into ten equal subsets, and then one subset was tested using the classifier trained on the remaining nine subsets."
+          }
+        ]
+      },
+      {
+        "name": "10-fold CV test folds",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Preterm delivery prediction",
+            "quote": "The original dataset was first divided into ten equal subsets, and then one subset was tested using the classifier trained on the remaining nine subsets."
+          },
+          {
+            "section": "Methods > Preterm delivery prediction",
+            "quote": "This procedure was repeated until every subset had been used once for testing."
+          },
+          {
+            "section": "Methods > Uterine EMG signal records",
+            "quote": "In our study we utilized the TPEHG dataset in PhysioBank[31] for analysis, which contains a total of 300 individual records (300 pregnancies, one record per pregnancy was recorded)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_uncertainties": "The CV sentence says 'the original dataset' was divided, which conflicts with classification on the 262/262 set; the order of SMOTE and partitioning is implied, not stated. Not 'confirmed': no sentence says test data were used in development.",
+    "external_independence_limitations": "No external validation; one public database (TPEHG), cross-validation only.",
+    "assessment_note": "EMD-based features of uterine EMG (channel 3 and others) with SVM, RF, MLP, AdaBoost, Bayesian network and simple logistic regression in WEKA; accuracy and AUC from 10-fold CV."
+  }
+}

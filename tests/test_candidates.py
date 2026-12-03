@@ -153,3 +153,51 @@ def test_agreement_and_kappa():
     assert (s["n"], s["agree"], s["disagreements"]) == (4, 2, ["c2", "c3"])
     assert c.cohen_kappa(["yes", "no"], ["yes", "no"]) == 1.0
     assert s["kappa_yes_vs_rest"] == pytest.approx(0.0)
+
+
+FULL = b"""<article><front><abstract><p>Abstract with the external cohort.</p></abstract></front><body>
+<sec><title>Introduction</title><p>""" + b"I" * 300 + b"""</p></sec>
+<sec><title>Materials and Methods</title><p>We split data 80/20.</p></sec>
+<sec sec-type="results"><title>Results</title><p>""" + b"The external cohort from Hospital B had AUC 0.8. " * 6 + b"""</p>
+  <sec><title>Subgroups</title><p>Sub.</p></sec></sec>
+<sec><title>Discussion</title><p>""" + b"We did not tune on the test set. " * 8 + b"""</p></sec>
+<sec><title>Conclusions</title><p>""" + b"C" * 300 + b"""</p></sec>
+</body><back>
+<sec><title>Data Availability</title><p>""" + b"Data from Hospital B are available on request. " * 5 + b"""</p></sec>
+<sec><title>Supplementary Material</title><supplementary-material><caption><p>Click here.</p></caption></supplementary-material></sec>
+<sec><title>Funding</title><p>""" + b"F" * 300 + b"""</p></sec>
+<app-group><app><title>Training details</title><p>""" + b"Learning rate 0.001 chosen on validation. " * 6 + b"""</p></app></app-group>
+<ref-list><title>References</title><ref><mixed-citation>Other paper.</mixed-citation></ref></ref-list>
+</back></article>"""
+
+
+def test_companion_sections_keep_allowed_non_methods_text_only():
+    sections, skipped = c.extract_companion_sections(FULL)
+    assert list(sections) == ["Results", "Discussion", "Data Availability", "Appendix: Training details"]
+    assert "Subgroups" in sections["Results"] and "Hospital B" in sections["Results"]
+    joined = " ".join(sections.values())
+    assert "We split data" not in joined and "Abstract" not in joined and "Other paper" not in joined
+    reasons = {s["title"]: s["reason"] for s in skipped}
+    assert set(reasons) == {"Introduction", "Conclusions", "Funding", "Supplementary Material"}
+    assert "characters" in reasons["Supplementary Material"]
+
+
+def test_companion_record_loads_with_the_runner_scope_rules(tmp_path):
+    from study_audit.scope import load_same_paper_sections
+    row = {"pmid": "1", "pmcid": "PMC9", "license": "cc by"}
+    rec = c.companion_record(row, FULL, "Materials and Methods\nWe split data 80/20.")
+    assert rec["provenance"]["methods_file_matches_jats"] is True
+    assert c.companion_record(row, FULL, "hand-edited")["provenance"]["methods_file_matches_jats"] is False
+    path = tmp_path / "x_same_paper.json"
+    path.write_text(json.dumps(rec))
+    loaded = load_same_paper_sections(path, "PMID:1", "https://pmc.ncbi.nlm.nih.gov/articles/PMC9/")
+    assert list(loaded) == list(rec["sections"])
+
+
+def test_full_text_marks_methods_and_drops_abstract_references_and_admin_sections():
+    text = c.extract_full_text(FULL)
+    assert "## [METHODS] Materials and Methods" in text and "We split data 80/20." in text
+    assert "## Introduction" in text and "### Subgroups" in text and "## Supplement > Appendix" not in text
+    assert "## Supplement > Training details" in text and "## Supplement > Data Availability" in text
+    for gone in ("Abstract with", "Other paper", "FFFF", "Click here"):
+        assert gone not in text

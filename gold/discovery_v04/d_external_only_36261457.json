@@ -1,0 +1,95 @@
+{
+  "paper_key": "d_external_only_36261457",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "external_only",
+  "pmid": "36261457",
+  "pmcid": "PMC9580414",
+  "title": "An external validation study of the Score for Emergency Risk Prediction (SERP), an interpretable machine learning-based triage score for the emergency department.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9580414/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "draft",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft"
+    ],
+    "written_before_model_output": false,
+    "notes": "Methods never say where SERP was developed; the Introduction does (Singapore). Validation fields therefore rely on main text. Model runs split 2x not_assessable / 1x no_concern on leakage: gold says no_concern with a reporting gap (rubric 2.4: Methods are thin but enough to see the score is applied unchanged). REVISED 2026-12-01: internal_validation_status also depends on knowing the development source (Introduction), so its evidence location is main_text."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:36261457",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "30-day and in-hospital mortality: sensitivity, specificity and PPV of SERP at thresholds 0.7-0.9",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "comparison",
+        "stated_purpose_quote": {
+          "section": "Methods > Statistical analysis > Performance evaluation",
+          "quote": "Other metrics such as sensitivity, specificity, and positive predictive value, were calculated under a certain threshold from 0.7 to 0.9 for the comparison."
+        },
+        "evidence": [
+          {
+            "section": "Methods > Statistical analysis > Performance evaluation",
+            "quote": "Other metrics such as sensitivity, specificity, and positive predictive value, were calculated under a certain threshold from 0.7 to 0.9 for the comparison."
+          }
+        ]
+      }
+    ],
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Outliers are imputed 'with the median value from a training cohort', but no training cohort is described in this paper; which data the medians come from is not stated."
+    ],
+    "cohorts": [
+      {
+        "name": "SMC ED visits 2016-2020 (pre- and post-pandemic cohorts)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Study setting",
+            "quote": "This was a retrospective validation study of the SERP score using data from the Samsung Medical Center (SMC) in Korea."
+          },
+          {
+            "section": "Methods > Population",
+            "quote": "The population for the validation cohort was ED visits from 2016 to 2020."
+          },
+          {
+            "section": "Main text > Introduction",
+            "quote": "Xie et al. developed the Score for Emergency Risk Prediction (SERP) based on the Singapore population"
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_uncertainties": "An existing score is applied unchanged; no refitting on SMC data is described. The only data-dependent step is median imputation, whose source cohort is not identified.",
+    "external_independence_limitations": "Development population (Singapore) is named only in the Introduction; Methods do not describe it. Independence is at country/site level; overlap is implausible but not stated.",
+    "assessment_note": "External validation of an existing score; three SERP variants compared with NEWS, MEWS and KTAS. Thresholds 0.7-0.9 are reporting points for comparison; how a 'threshold from 0.7 to 0.9' maps to the score scale is not explained."
+  }
+}

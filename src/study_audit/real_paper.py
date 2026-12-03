@@ -16,7 +16,7 @@ from .audit import FALLBACK_VERSIONS, SCHEMA_VERSIONS, ROOT, audit_paper, output
 from .budget import CallTracker
 from .structured_output import strict_json_schema
 from .entailment_eval import openai_generator
-from .evidence import audit_claim_pairs, extract_quote_context, judge_pair_with_context
+from .evidence import claim_units, judge_unit
 from .gate import assess_evidence_quality
 from .scope import load_same_paper_sections, methods_evidence_gaps, select_relevant_sections
 
@@ -156,10 +156,10 @@ def main(argv=None):
             'Use only the provided quote and SAME-PAPER source section. Never use other publications. Return JSON.'
         ), timeout=args.timeout), 'judge')
         checked=[]
-        for pair in audit_claim_pairs(audit):
-            context=extract_quote_context(pair['quote'],sections,section=pair['section'])
+        for pair in claim_units(audit):
+            context=None
             try:
-                verdict=judge_pair_with_context(pair['quote'],pair['claim'],context,judge)
+                context,verdict=judge_unit(pair,sections,judge)
                 checked.append({**pair,'methods_context':context,
                                 'verdict':verdict.model_dump(mode='json')})
             except Exception as exc:

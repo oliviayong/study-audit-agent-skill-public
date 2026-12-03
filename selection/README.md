@@ -4,7 +4,7 @@ Rubric v0.4 is frozen (tag `rubric-v0.4-frozen`, `docs/pilot/adjudication_log.md
 
 | Set | Size | Purpose | May drive rule changes? |
 |---|---|---|---|
-| **discovery** | 10 | Find new failure modes, cheaply and without gold first (run-to-run consistency, uncovered analysis types) | Yes, toward v0.5 |
+| **discovery** | 10 + 10 (batch 2, below) | Find new failure modes, cheaply and without gold first (run-to-run consistency, uncovered analysis types) | Yes, toward v0.5 |
 | **holdout** | 20 | Score frozen v0.4 **once**; report the result whatever it is | No. After v0.5 exists, it counts as used |
 
 ## Why strata
@@ -59,6 +59,27 @@ The five pilot papers leave whole categories untested. Most importantly, **all f
 | 3 | c080–c085 | `external_only` with a new query (old one kept in `query_history`), seed 20261203 | gpt-6-luna only | Methods for all six, so no second abstract screen was needed |
 
 Result: 85 candidates, 40 eligible, every stratum at or above its target. In all rounds, reading Methods also surfaced leakage-like designs that no abstract mentions (c016, c029, c033, c045, c056, c060, c072).
+
+## Discovery batch 2 (2026-12-03)
+
+**Decision.** The 10 eligible candidates that the seeded split left unassigned join the **discovery** set, which grows from 10 to 20 papers:
+
+| Rows | Strata |
+|---|---|
+| c009, c016, c032, c040, c045, c052, c055, c060, c061, c067 | temporal, cv_only ×3, survival, segmentation, nlp_omics ×2, external_only, multiclass_argmax |
+
+**Why.**
+- Ten papers were too few for the same-paper fallback (B2) experiment.
+- These ten were screened with the same protocol as the rest and have never been run or annotated.
+- Taking all of them, rather than choosing, leaves no room for hand-picking.
+
+**When.** Recorded **before** any B2 result exists and before any model run on these papers.
+
+**Holdout.** Unchanged: the same 20 papers, the same frozen v0.4.
+
+**Gold.** Gold for batch 2 is written before any model output (`written_before_model_output: true`) and is reviewed by the two-AI protocol in `docs/annotation_guideline_v04.md` §7.
+
+`assignment.csv` marks these rows with `split_seed = batch2-20261203` (appended, not re-split).
 
 ## What is committed
 

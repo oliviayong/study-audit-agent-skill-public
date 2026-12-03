@@ -25,6 +25,9 @@ study-audit-live-eval = "study_audit.live_eval:main"
 study-audit-entailment-eval = "study_audit.entailment_eval:main"
 study-audit-pilot = "study_audit.pilot_run:main"
 study-audit-candidates = "study_audit.candidates:main"
+study-audit-gold = "study_audit.gold_tools:main"
+study-audit-review = "study_audit.review:main"
+study-audit-rejudge = "study_audit.rejudge:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
