@@ -12,12 +12,14 @@
     "quotes_redistributable": true
   },
   "annotation": {
-    "status": "draft",
+    "status": "reviewed",
     "annotators": [
-      "Claude (claude-opus-5-5): draft"
+      "Claude (claude-opus-5-5): draft",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
     ],
     "written_before_model_output": false,
-    "notes": "Model runs put 2-3 threshold analyses (including multiclass top-1/top-2 metrics with selection 'unstated'). Gold has one: the >99% specificity point. Derived threshold labels still agree, because the primary analysis is the same. Leakage potential_concern x3 matches."
+    "notes": "Model runs put 2-3 threshold analyses (including multiclass top-1/top-2 metrics with selection 'unstated'). Gold has one: the >99% specificity point. Derived threshold labels still agree, because the primary analysis is the same. Leakage potential_concern x3 matches. REVIEW 2026-12-03: Claude and Gemini agreed on all labels."
   },
   "label_evidence_location": {
     "validation_type": "methods",
@@ -36,51 +38,12 @@
     "audit_schema_version": "0.4",
     "source_scope": "full_text_methods",
     "no_model_performance_evaluation": false,
-    "development_tuning_quote": {
-      "section": "Methods > Sample classification",
-      "quote": "We employed a fivefold stratified cross‐validation [34] approach, training the models on all available transcript data as features, the 500 most variable features, and 500 features that scored the highest importance for each model on their first training."
-    },
-    "development_tuning_method": "Validation split of the original study (pan-cancer); fivefold stratified CV and GridSearchCV hyperparameter tuning",
-    "external_not_performed_quote": null,
-    "evaluation_is_threshold_free": false,
-    "threshold_analyses": [
-      {
-        "analysis": "Pan-cancer vs healthy: sensitivity at specificity > 99%",
-        "supports_primary_results": true,
-        "criterion_quote": {
-          "section": "Methods > Sample classification",
-          "quote": "In total, 2180 models were trained using train‐validation‐test data split from the original study, configured to a specificity threshold exceeding 99% to account for the larger proportion of healthy individuals within the population and ensure effective cancer identification for a future early cancer screening tool."
-        },
-        "selection_data": "unstated",
-        "selection_data_quote": null,
-        "stated_purpose": "intended_use",
-        "stated_purpose_quote": {
-          "section": "Methods > Sample classification",
-          "quote": "In total, 2180 models were trained using train‐validation‐test data split from the original study, configured to a specificity threshold exceeding 99% to account for the larger proportion of healthy individuals within the population and ensure effective cancer identification for a future early cancer screening tool."
-        },
-        "evidence": [
-          {
-            "section": "Methods > Sample classification",
-            "quote": "In total, 2180 models were trained using train‐validation‐test data split from the original study, configured to a specificity threshold exceeding 99% to account for the larger proportion of healthy individuals within the population and ensure effective cancer identification for a future early cancer screening tool."
-          }
-        ]
-      }
-    ],
-    "leakage_procedure_summary": "Expression data of all samples were normalized together (DESeq2 variance-stabilizing transformation) before the train/validation/test splits, so test samples contributed to the normalization.",
-    "leakage_quotes": [
-      {
-        "section": "Methods > Dataset and sample processing",
-        "quote": "All the samples underwent uniform pre‐processing and were normalized collectively."
-      }
-    ],
-    "leakage_reporting_gaps": [
-      "The data on which the specificity > 99% operating point was set is not stated.",
-      "'The 500 most variable features' are not said to be computed on training data only."
-    ],
     "cohorts": [
       {
         "name": "Pan-cancer: training split (original study)",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Methods > Sample classification",
@@ -115,6 +78,8 @@
       {
         "name": "Tissue-of-origin (5 classes): 80% training",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Methods > Sample classification",
@@ -135,7 +100,48 @@
         ]
       }
     ],
+    "development_tuning_quote": {
+      "section": "Methods > Sample classification",
+      "quote": "We employed a fivefold stratified cross‐validation [34] approach, training the models on all available transcript data as features, the 500 most variable features, and 500 features that scored the highest importance for each model on their first training."
+    },
+    "development_tuning_method": "Validation split of the original study (pan-cancer); fivefold stratified CV and GridSearchCV hyperparameter tuning",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Pan-cancer vs healthy: sensitivity at specificity > 99%",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Sample classification",
+          "quote": "In total, 2180 models were trained using train‐validation‐test data split from the original study, configured to a specificity threshold exceeding 99% to account for the larger proportion of healthy individuals within the population and ensure effective cancer identification for a future early cancer screening tool."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "intended_use",
+        "stated_purpose_quote": {
+          "section": "Methods > Sample classification",
+          "quote": "In total, 2180 models were trained using train‐validation‐test data split from the original study, configured to a specificity threshold exceeding 99% to account for the larger proportion of healthy individuals within the population and ensure effective cancer identification for a future early cancer screening tool."
+        },
+        "evidence": [
+          {
+            "section": "Methods > Sample classification",
+            "quote": "In total, 2180 models were trained using train‐validation‐test data split from the original study, configured to a specificity threshold exceeding 99% to account for the larger proportion of healthy individuals within the population and ensure effective cancer identification for a future early cancer screening tool."
+          }
+        ]
+      }
+    ],
     "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Expression data of all samples were normalized together (DESeq2 variance-stabilizing transformation) before the train/validation/test splits, so test samples contributed to the normalization.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Dataset and sample processing",
+        "quote": "All the samples underwent uniform pre‐processing and were normalized collectively."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data on which the specificity > 99% operating point was set is not stated.",
+      "'The 500 most variable features' are not said to be computed on training data only."
+    ],
     "leakage_uncertainties": "VST is unsupervised, so the effect may be small; the rubric's 2.4 example ('normalized on the full dataset before splitting') still makes it a potential concern. NKI-sample exclusion used an auxiliary site classifier and is data cleaning, not leakage.",
     "external_independence_limitations": "No external validation; all splits come from one pooled public dataset (11 institutes) with NKI samples removed.",
     "assessment_note": "Two primary tasks: pan-cancer detection and 5-class tissue-of-origin. The NKI-vs-other logistic classifier is auxiliary (C5) and excluded. Multiclass results are top-1 and top-2 accuracy from argmax decisions: not threshold analyses (known argmax gap)."

@@ -12,12 +12,14 @@
     "quotes_redistributable": true
   },
   "annotation": {
-    "status": "draft",
+    "status": "reviewed",
     "annotators": [
-      "Claude (claude-opus-5-5): draft"
+      "Claude (claude-opus-5-5): draft",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
     ],
     "written_before_model_output": false,
-    "notes": "Leakage-positive stratum (Vandewiele et al. 2021 ref 28 reproduced the flaw). Visible from Methods through the 262/262 count; implied rather than explicit, which makes it a harder case than c074. Model runs: potential_concern x3."
+    "notes": "Leakage-positive stratum (Vandewiele et al. 2021 ref 28 reproduced the flaw). Visible from Methods through the 262/262 count; implied rather than explicit, which makes it a harder case than c074. Model runs: potential_concern x3. REVIEW 2026-12-03: D1 CV counts as internal validation (pilot precedent; RUBRIC GAP)."
   },
   "label_evidence_location": {
     "validation_type": "methods",
@@ -37,50 +39,12 @@
     "audit_schema_version": "0.5",
     "source_scope": "full_text_methods",
     "no_model_performance_evaluation": false,
-    "development_tuning_quote": null,
-    "development_tuning_method": null,
-    "external_not_performed_quote": null,
-    "evaluation_is_threshold_free": false,
-    "threshold_analyses": [
-      {
-        "analysis": "Term vs preterm classification: overall accuracy averaged over ten folds (six WEKA classifiers)",
-        "supports_primary_results": true,
-        "criterion_quote": null,
-        "selection_data": "unstated",
-        "selection_data_quote": null,
-        "stated_purpose": "unstated",
-        "stated_purpose_quote": null,
-        "evidence": [
-          {
-            "section": "Methods > Preterm delivery prediction",
-            "quote": "The overall accuracy of the classifier is based on the average performance over the ten classification runs."
-          }
-        ],
-        "kind": "selected_threshold"
-      }
-    ],
-    "leakage_procedure_summary": "SMOTE is applied to the TPEHG features and classification is run on the balanced 262 preterm / 262 term set (38 real preterm records), followed by 10-fold CV; synthetic preterm cases interpolated from test-fold records can therefore be in the training folds.",
-    "leakage_quotes": [
-      {
-        "section": "Methods > Preterm delivery prediction",
-        "quote": "In our study, the same SMOTE approach was also used."
-      },
-      {
-        "section": "Methods > Preterm delivery prediction",
-        "quote": "Machine learning techniques (specifically, the classification) were utilized to determine the class membership of each dataset (262 preterm/262 term)."
-      },
-      {
-        "section": "Methods > Preterm delivery prediction",
-        "quote": "The original dataset was first divided into ten equal subsets, and then one subset was tested using the classifier trained on the remaining nine subsets."
-      }
-    ],
-    "leakage_reporting_gaps": [
-      "Classifier settings (e.g. SVM polynomial kernel, AdaBoost base learner) are given without saying how or on which data they were chosen."
-    ],
     "cohorts": [
       {
         "name": "10-fold CV training folds",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Methods > Preterm delivery prediction",
@@ -109,7 +73,47 @@
         ]
       }
     ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Term vs preterm classification: overall accuracy averaged over ten folds (six WEKA classifiers)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Preterm delivery prediction",
+            "quote": "The overall accuracy of the classifier is based on the average performance over the ten classification runs."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
     "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "SMOTE is applied to the TPEHG features and classification is run on the balanced 262 preterm / 262 term set (38 real preterm records), followed by 10-fold CV; synthetic preterm cases interpolated from test-fold records can therefore be in the training folds.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Preterm delivery prediction",
+        "quote": "In our study, the same SMOTE approach was also used."
+      },
+      {
+        "section": "Methods > Preterm delivery prediction",
+        "quote": "Machine learning techniques (specifically, the classification) were utilized to determine the class membership of each dataset (262 preterm/262 term)."
+      },
+      {
+        "section": "Methods > Preterm delivery prediction",
+        "quote": "The original dataset was first divided into ten equal subsets, and then one subset was tested using the classifier trained on the remaining nine subsets."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Classifier settings (e.g. SVM polynomial kernel, AdaBoost base learner) are given without saying how or on which data they were chosen."
+    ],
     "leakage_uncertainties": "The CV sentence says 'the original dataset' was divided, which conflicts with classification on the 262/262 set; the order of SMOTE and partitioning is implied, not stated. Not 'confirmed': no sentence says test data were used in development.",
     "external_independence_limitations": "No external validation; one public database (TPEHG), cross-validation only.",
     "assessment_note": "EMD-based features of uterine EMG (channel 3 and others) with SVM, RF, MLP, AdaBoost, Bayesian network and simple logistic regression in WEKA; accuracy and AUC from 10-fold CV."

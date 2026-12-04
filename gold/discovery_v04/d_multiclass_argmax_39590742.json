@@ -1,0 +1,128 @@
+{
+  "paper_key": "d_multiclass_argmax_39590742",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "multiclass_argmax",
+  "pmid": "39590742",
+  "pmcid": "PMC11595330",
+  "title": "Convolutional Neural Network-Based Deep Learning Methods for Skeletal Growth Prediction in Dental Patients.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11595330/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Separation: images are 'from different patients' and each model uses one image type (one ceph or one OPG per patient), so the split separates patients; a stricter reader may say image_or_record_level. Multiclass softmax with accuracy/precision/recall/F1 and no cut-off -> argmax (v0.5); v0.4 labels: threshold not_reported. REVIEW 2026-12-03: D2 per-image preprocessing; unknown scope is a reporting gap (R3a), not a concern."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:39590742",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "cephalometric images, 80% training split",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Study Protocol",
+            "quote": "So, the amount split is 20% for validation and the rest is for the training process, which is 80%."
+          },
+          {
+            "section": "Methods > Sample",
+            "quote": "Two thousand and four hundred radiographic images (including 1200 cephalometric radiographs and 1200 OPGs as shown in Figure 1 and Figure 2) from different patients seeking dental treatment in private dental clinics were chosen with the ages ranged between 8 and 16 years, in which no previous orthodontic treatment or orthognathic surgery was performed and no medical history or medication interfered with the natural growth process."
+          }
+        ]
+      },
+      {
+        "name": "cephalometric images, 20% validation split (CVMI model)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Study Protocol",
+            "quote": "So, the amount split is 20% for validation and the rest is for the training process, which is 80%."
+          },
+          {
+            "section": "Methods > Study Protocol",
+            "quote": "On the other hand, validation sets are used as unseen data to calculate the model’s accuracy before finalizing for production."
+          },
+          {
+            "section": "Methods > Sample",
+            "quote": "Two thousand and four hundred radiographic images (including 1200 cephalometric radiographs and 1200 OPGs as shown in Figure 1 and Figure 2) from different patients seeking dental treatment in private dental clinics were chosen with the ages ranged between 8 and 16 years, in which no previous orthodontic treatment or orthognathic surgery was performed and no medical history or medication interfered with the natural growth process."
+          }
+        ]
+      },
+      {
+        "name": "OPG images, 80% training split",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Study Protocol",
+            "quote": "So, the amount split is 20% for validation and the rest is for the training process, which is 80%."
+          },
+          {
+            "section": "Methods > Sample",
+            "quote": "Two thousand and four hundred radiographic images (including 1200 cephalometric radiographs and 1200 OPGs as shown in Figure 1 and Figure 2) from different patients seeking dental treatment in private dental clinics were chosen with the ages ranged between 8 and 16 years, in which no previous orthodontic treatment or orthognathic surgery was performed and no medical history or medication interfered with the natural growth process."
+          }
+        ]
+      },
+      {
+        "name": "OPG images, 20% validation split (molar calcification model)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Study Protocol",
+            "quote": "So, the amount split is 20% for validation and the rest is for the training process, which is 80%."
+          },
+          {
+            "section": "Methods > Study Protocol",
+            "quote": "On the other hand, validation sets are used as unseen data to calculate the model’s accuracy before finalizing for production."
+          },
+          {
+            "section": "Methods > Sample",
+            "quote": "Two thousand and four hundred radiographic images (including 1200 cephalometric radiographs and 1200 OPGs as shown in Figure 1 and Figure 2) from different patients seeking dental treatment in private dental clinics were chosen with the ages ranged between 8 and 16 years, in which no previous orthodontic treatment or orthognathic surgery was performed and no medical history or medication interfered with the natural growth process."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "Preprocessing (resizing, min-max scaling, non-local means denoising) is per image; augmentation is stated to be applied to the training set only.",
+    "external_independence_limitations": "-",
+    "assessment_note": "Two separate CNNs (cervical vertebra maturation, 6 stages; second-molar calcification, 6 stages), each with an 80/20 split of images from private dental clinics. The 20% 'validation' set is used only as unseen evaluation data. Hyperparameters are fixed values; no tuning is described."
+  }
+}

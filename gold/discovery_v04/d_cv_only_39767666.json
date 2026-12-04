@@ -1,0 +1,122 @@
+{
+  "paper_key": "d_cv_only_39767666",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "cv_only",
+  "pmid": "39767666",
+  "pmcid": "PMC11674004",
+  "title": "Machine Learning for Early Detection of Cognitive Decline in Parkinson's Disease Using Multimodal Biomarker and Clinical Data.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11674004/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Evaluation design comes from the Discussion (Methods only describe CV for tuning) -> validation and leakage evidence main_text. Leakage potential_concern: tuning and performance from the same non-nested 10-fold CV, which the authors acknowledge. Threshold: top-left-corner criterion stated, data unstated -> reported / unclear / comparison_operating_point. REVIEW 2026-12-03: D1 CV counts as internal validation (pilot precedent; RUBRIC GAP)."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "paper_id": "PMID:39767666",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "10-fold cross-validation folds (193 PALS patients)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > Limitations and Future Avenues",
+            "quote": "This study employed 10-fold cross-validation to assess model performance; however, several limitations should be noted."
+          },
+          {
+            "section": "Methods > Statistical Analysis and ML Methods",
+            "quote": "To ensure optimal model performance, hyperparameter tuning was performed for all methods using 10-fold cross-validation."
+          },
+          {
+            "section": "Methods > Statistical Analysis and ML Methods",
+            "quote": "Following hyperparameter tuning, models with the optimal parameters were compared using performance metrics including AUC, sensitivity, and specificity, along with their corresponding 95% CI."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Statistical Analysis and ML Methods",
+      "quote": "To ensure optimal model performance, hyperparameter tuning was performed for all methods using 10-fold cross-validation."
+    },
+    "development_tuning_method": "Grid search with 10-fold cross-validation (AUC for RF, accuracy for NN and KNN)",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Cognitive decline: sensitivity and specificity at the ROC point closest to the top-left corner",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Statistical Analysis and ML Methods",
+          "quote": "Sensitivity and specificity were determined by identifying the optimal threshold on the receiver operating characteristic (ROC) curve, defined as the point closest to the top-left corner, representing a balance between high sensitivity and specificity."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical Analysis and ML Methods",
+            "quote": "Following hyperparameter tuning, models with the optimal parameters were compared using performance metrics including AUC, sensitivity, and specificity, along with their corresponding 95% CI."
+          },
+          {
+            "section": "Methods > Statistical Analysis and ML Methods",
+            "quote": "Sensitivity and specificity were determined by identifying the optimal threshold on the receiver operating characteristic (ROC) curve, defined as the point closest to the top-left corner, representing a balance between high sensitivity and specificity."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Hyperparameters were chosen by 10-fold cross-validated AUC/accuracy, and the reported performance is from 10-fold cross-validation as well; the authors note that nested cross-validation would be more reliable. The same folds appear to serve tuning and evaluation.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Statistical Analysis and ML Methods",
+        "quote": "The optimal parameters were chosen based on cross-validated performance metrics, specifically the area under the curve (AUC)."
+      },
+      {
+        "section": "Methods > Statistical Analysis and ML Methods",
+        "quote": "Following hyperparameter tuning, models with the optimal parameters were compared using performance metrics including AUC, sensitivity, and specificity, along with their corresponding 95% CI."
+      },
+      {
+        "section": "Main text > Limitations and Future Avenues",
+        "quote": "This study employed 10-fold cross-validation to assess model performance; however, several limitations should be noted."
+      },
+      {
+        "section": "Main text > Limitations and Future Avenues",
+        "quote": "Therefore, a more conservative approach, such as nested cross-validation, may provide more reliable performance estimates."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data used to choose the Youden cut-offs that dichotomize biomarkers and motor score (outcome-based) are not stated.",
+      "The data used for random-forest imputation and for RF-importance feature selection are not stated."
+    ],
+    "leakage_uncertainties": "If the Youden cut-offs and feature selection used all 193 patients, outcome information entered the inputs of every fold; the text does not say.",
+    "external_independence_limitations": "-",
+    "assessment_note": "Single cohort (PALS, Singapore), 193 early-PD patients, cross-validation only. Methods describe tuning by 10-fold CV but not the evaluation data; the Discussion states that 10-fold CV assessed performance."
+  }
+}

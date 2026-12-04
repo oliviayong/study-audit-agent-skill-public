@@ -12,12 +12,14 @@
     "quotes_redistributable": true
   },
   "annotation": {
-    "status": "draft",
+    "status": "reviewed",
     "annotators": [
-      "Claude (claude-opus-5-5): draft"
+      "Claude (claude-opus-5-5): draft",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
     ],
     "written_before_model_output": false,
-    "notes": "Leakage: model runs 2x no_concern / 1x potential on the pre-labelled test masks. Gold: no_concern (not leakage under 2.4/R6) with the issue in uncertainties; flagged as a rubric gap. Thresholds: evaluation_is_threshold_free=false with no analyses -> 'not reported'; the evaluation networks' thresholds are not the evaluated model's."
+    "notes": "Leakage: model runs 2x no_concern / 1x potential on the pre-labelled test masks. Gold: no_concern (not leakage under 2.4/R6) with the issue in uncertainties; flagged as a rubric gap. Thresholds: evaluation_is_threshold_free=false with no analyses -> 'not reported'; the evaluation networks' thresholds are not the evaluated model's. REVIEW 2026-12-03: D3 (v0.5 gold only) threshold-free / not_applicable. D4 nnU-Net self-configuration is not reported tuning. D8 test reference masks were produced by refining predictions of an initial nnU-Net -> potential_concern (owner decision; was a reference-standard issue under R6)."
   },
   "label_evidence_location": {
     "validation_type": "methods",
@@ -37,21 +39,12 @@
     "audit_schema_version": "0.5",
     "source_scope": "full_text_methods",
     "no_model_performance_evaluation": false,
-    "development_tuning_quote": {
-      "section": "Methods > Study design",
-      "quote": "The state-of-the-art nnU-Net was used for training, automatically configuring hyperparameters based on the dataset characteristics [17]."
-    },
-    "development_tuning_method": "nnU-Net self-configuration of hyperparameters from the training data",
-    "external_not_performed_quote": null,
-    "evaluation_is_threshold_free": false,
-    "threshold_analyses": [],
-    "leakage_procedure_summary": null,
-    "leakage_quotes": [],
-    "leakage_reporting_gaps": [],
     "cohorts": [
       {
         "name": "Training: cohort 1 (Heidelberg) + cohort 2 (Rhein-Neckar), n = 100",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Methods > Model development",
@@ -76,7 +69,24 @@
         ]
       }
     ],
-    "leakage_concern": "no_concern_identified",
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "An initial nnU-Net trained on 20% of the training set predicted facemasks for the complete test set; these predictions were manually refined to become the test set's ground truth.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Model development",
+        "quote": "An initial nnU-Net was trained on 20% of the training set (ten patients each from cohorts 1 and 2)."
+      },
+      {
+        "section": "Methods > Model development",
+        "quote": "Subsequently, this model predicted facemasks from the remaining 80% of the training set and the complete test set."
+      }
+    ],
+    "leakage_reporting_gaps": [],
     "leakage_uncertainties": "Test-set reference masks were made by refining predictions of an initial nnU-Net trained on 20% of the training set. That is a reference-standard (incorporation) bias, not test data entering development; the final model was trained on the 100 training patients only.",
     "external_independence_limitations": "Test hospital (Bonn) differs from both training sources; scanners are listed in a supplementary table. Single external site, n = 50.",
     "assessment_note": "CTA defacing nnU-Net compared with ICHSEG. Evaluation uses MTCNN face-detection probabilities and FaceNet embedding distances; no operating point of the evaluated model is reported (detection thresholds belong to the evaluation networks). RUBRIC GAP: reference standards derived from a related model's predictions are neither leakage nor covered by R6."

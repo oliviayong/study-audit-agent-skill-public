@@ -12,12 +12,14 @@
     "quotes_redistributable": true
   },
   "annotation": {
-    "status": "draft",
+    "status": "reviewed",
     "annotators": [
-      "Claude (claude-opus-5-5): draft"
+      "Claude (claude-opus-5-5): draft",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
     ],
     "written_before_model_output": false,
-    "notes": "Model runs: potential_concern x3; threshold analysis created in 2 of 3 runs (multiclass metrics entered as thresholded). Gold has none. RUBRIC GAP: explicit label-using steps (feature selection, resampling) on the full data before the split - potential or confirmed? Followed the rubric's own example and kept potential. v0.5 (D1): 7-class argmax analysis added (the ensemble output is Pout = argmax of the ensemble probabilities)."
+    "notes": "Model runs: potential_concern x3; threshold analysis created in 2 of 3 runs (multiclass metrics entered as thresholded). Gold has none. RUBRIC GAP: explicit label-using steps (feature selection, resampling) on the full data before the split - potential or confirmed? Followed the rubric's own example and kept potential. v0.5 (D1): 7-class argmax analysis added (the ensemble output is Pout = argmax of the ensemble probabilities). REVIEW 2026-12-03: D10 the '2023 cancer dataset' has different features (tumour morphometry vs gene expression), so it is not external validation of the primary model (C5)."
   },
   "label_evidence_location": {
     "validation_type": "methods",
@@ -37,57 +39,12 @@
     "audit_schema_version": "0.5",
     "source_scope": "full_text_methods",
     "no_model_performance_evaluation": false,
-    "development_tuning_quote": {
-      "section": "Material and methods > Supervised machine learning models",
-      "quote": "To find the best parameters, a method called grid search is used."
-    },
-    "development_tuning_method": "Grid search over hyperparameters of each model; the data used for scoring is not stated",
-    "external_not_performed_quote": null,
-    "evaluation_is_threshold_free": false,
-    "threshold_analyses": [
-      {
-        "kind": "argmax",
-        "analysis": "7-class leukemia subtype prediction: accuracy, precision, recall, F1 from the confusion matrix",
-        "supports_primary_results": true,
-        "criterion_quote": null,
-        "selection_data": "unstated",
-        "selection_data_quote": null,
-        "stated_purpose": "unstated",
-        "stated_purpose_quote": null,
-        "evidence": [
-          {
-            "section": "Material and methods > Description of dataset",
-            "quote": "There are seven classifications, 22,283 genes (features), and 281 samples in total."
-          },
-          {
-            "section": "Material and methods > Evaluation parameter",
-            "quote": "All these metrics were used in this study for the evaluation of the machine learning models based on the confusion matrix."
-          }
-        ]
-      }
-    ],
-    "leakage_procedure_summary": "SMOTE-Tomek resampling (281 -> 520 samples) and chi-square selection of 300 genes are applied to the whole dataset, and 'the preprocessed dataset is then divided' 85:15; test samples (including synthetic ones) therefore shaped the resampling and the label-based feature selection.",
-    "leakage_quotes": [
-      {
-        "section": "Material and methods > Data preprocessing",
-        "quote": "This includes data resampling for balancing the dataset using the SMOTE-Tomek technique, and generating data for minority classes, as detailed in Table 4."
-      },
-      {
-        "section": "Material and methods > Chi-square",
-        "quote": "The Chi-square method is then used for feature selection in order to reduce complexity."
-      },
-      {
-        "section": "Material and methods > Chi-square",
-        "quote": "The preprocessed dataset is then divided in an 85:15 ratio into training and testing sets given in Table 6."
-      }
-    ],
-    "leakage_reporting_gaps": [
-      "Grid search is said to evaluate 'how well the model works' without naming the data used."
-    ],
     "cohorts": [
       {
         "name": "Training set (85% of the resampled, feature-selected data)",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Material and methods > Chi-square",
@@ -112,7 +69,54 @@
         ]
       }
     ],
+    "development_tuning_quote": {
+      "section": "Material and methods > Supervised machine learning models",
+      "quote": "To find the best parameters, a method called grid search is used."
+    },
+    "development_tuning_method": "Grid search over hyperparameters of each model; the data used for scoring is not stated",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "7-class leukemia subtype prediction: accuracy, precision, recall, F1 from the confusion matrix",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Material and methods > Description of dataset",
+            "quote": "There are seven classifications, 22,283 genes (features), and 281 samples in total."
+          },
+          {
+            "section": "Material and methods > Evaluation parameter",
+            "quote": "All these metrics were used in this study for the evaluation of the machine learning models based on the confusion matrix."
+          }
+        ],
+        "kind": "argmax"
+      }
+    ],
     "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "SMOTE-Tomek resampling (281 -> 520 samples) and chi-square selection of 300 genes are applied to the whole dataset, and 'the preprocessed dataset is then divided' 85:15; test samples (including synthetic ones) therefore shaped the resampling and the label-based feature selection.",
+    "leakage_quotes": [
+      {
+        "section": "Material and methods > Data preprocessing",
+        "quote": "This includes data resampling for balancing the dataset using the SMOTE-Tomek technique, and generating data for minority classes, as detailed in Table 4."
+      },
+      {
+        "section": "Material and methods > Chi-square",
+        "quote": "The Chi-square method is then used for feature selection in order to reduce complexity."
+      },
+      {
+        "section": "Material and methods > Chi-square",
+        "quote": "The preprocessed dataset is then divided in an 85:15 ratio into training and testing sets given in Table 6."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Grid search is said to evaluate 'how well the model works' without naming the data used."
+    ],
     "leakage_uncertainties": "The order is explicit ('then'). Chi-square selection uses the labels, so this is more than unsupervised preprocessing; whether such an explicit, label-using step before the split should be 'confirmed_procedural_issue' is not decided by the rubric (its 2.4 example of full-dataset normalization is 'potential').",
     "external_independence_limitations": "No external validation; one GEO dataset (GSE28497) with a single random 85:15 split.",
     "assessment_note": "Seven-class leukemia subtype classification from microarray data; nine ML models plus a weighted-voting CNN ensemble (WVCNN). The output is an argmax over class probabilities and the metrics come from the confusion matrix: no threshold analysis (known argmax gap)."

@@ -1,0 +1,124 @@
+{
+  "paper_key": "d_external_only_37632077",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "external_only",
+  "pmid": "37632077",
+  "pmcid": "PMC10458613",
+  "title": "Clinical Validity of a Machine Learning Decision Support System for Early Detection of Hepatitis B Virus: A Binational External Validation Study.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10458613/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Development source (NIMR) is stated in Methods here, unlike c081. Threshold: the operating-point results are only in Results/Table 2, so threshold labels are main_text; Methods alone would read as AUC only. Criterion and selection data of the operating threshold are not stated -> insufficient_evidence. REVIEW 2026-12-03: D6 sensitivity and Table 2 measures in Results -> thresholded analysis kept (Claude)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:37632077",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "NIMR derivation cohort (original study)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > HepB LiveTest Model",
+            "quote": "The model was developed on the basis of 20 routine pathology attributes from 916 patients from the Nigerian Institute of Medical Research (NIMR) using cutting-edge algorithms, including an ensemble of interpretable decision trees to obtain decision thresholds to predict patient HBV infection status in real time."
+          }
+        ]
+      },
+      {
+        "name": "SNP Australian validation cohort",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Cohort Selection/External Validation Dataset",
+            "quote": "To assess the clinical validity and cross-site transportability of HepB LiveTest model, it was externally validated in independent Australian and Nigerian patient cohorts, with datasets collected from the Sullivan Nicolaides Pathology (SNP Taringa, Queensland, Australia) and the University of Ilorin Teaching Hospital (UITH, Kwara State, Nigeria), respectively, across two different time periods."
+          },
+          {
+            "section": "Methods > Cohort Selection/External Validation Dataset",
+            "quote": "Patient samples to produce the SNP validation dataset were collected between 1 June 2011 and 31 May 2012, and samples to produce the UITH validation dataset were collected between 1 April 2018 and July 2021."
+          },
+          {
+            "section": "Methods > HepB LiveTest Model",
+            "quote": "The model was developed on the basis of 20 routine pathology attributes from 916 patients from the Nigerian Institute of Medical Research (NIMR) using cutting-edge algorithms, including an ensemble of interpretable decision trees to obtain decision thresholds to predict patient HBV infection status in real time."
+          }
+        ]
+      },
+      {
+        "name": "UITH Nigerian validation cohort",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Cohort Selection/External Validation Dataset",
+            "quote": "To assess the clinical validity and cross-site transportability of HepB LiveTest model, it was externally validated in independent Australian and Nigerian patient cohorts, with datasets collected from the Sullivan Nicolaides Pathology (SNP Taringa, Queensland, Australia) and the University of Ilorin Teaching Hospital (UITH, Kwara State, Nigeria), respectively, across two different time periods."
+          },
+          {
+            "section": "Methods > Cohort Selection/External Validation Dataset",
+            "quote": "Patient samples to produce the SNP validation dataset were collected between 1 June 2011 and 31 May 2012, and samples to produce the UITH validation dataset were collected between 1 April 2018 and July 2021."
+          },
+          {
+            "section": "Methods > HepB LiveTest Model",
+            "quote": "The model was developed on the basis of 20 routine pathology attributes from 916 patients from the Nigerian Institute of Medical Research (NIMR) using cutting-edge algorithms, including an ensemble of interpretable decision trees to obtain decision thresholds to predict patient HBV infection status in real time."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "HepB LiveTest in the validation cohorts: sensitivity and other measures of Table 2 at the model's decisions",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Performance of HepB LiveTest on External Patient Cohorts",
+            "quote": "For the UITH-Nigerian patients, HepB LiveTest correctly identified at least 9 out of every 10 HBV patients."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "Both validation sites differ from the NIMR derivation site; UITH is in the same country as the derivation cohort.",
+    "assessment_note": "External validation of an existing model (HepB LiveTest); this paper does no development or tuning. Methods report AUC only; the Results add sensitivity and Table 2 measures at the model's own decisions, with no cut-off stated (the 'decision thresholds' in Methods are the trees' split points from development, not an operating threshold)."
+  }
+}

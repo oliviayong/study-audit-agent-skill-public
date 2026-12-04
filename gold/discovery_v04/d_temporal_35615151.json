@@ -1,0 +1,122 @@
+{
+  "paper_key": "d_temporal_35615151",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "temporal",
+  "pmid": "35615151",
+  "pmcid": "PMC9125761",
+  "title": "Contrast-Enhanced Spectral Mammography-Based Prediction of Non-Sentinel Lymph Node Metastasis and Axillary Tumor Burden in Patients With Breast Cancer.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9125761/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Youden cut-off: criterion stated, data not named -> selection_data unstated (guideline 3.3). Leakage: normalization/correlation/ANOVA data scope unstated is a reporting gap (R3a), not a concern; LASSO explicitly on the training set. Temporal cohort is same-source with explicit dates -> external (temporal) per R1. REVIEW 2026-12-03: D2 unknown fitting data of normalization/ANOVA is a reporting gap (R3a), not a concern."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:35615151",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "training set (2018-2020)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Study Participants",
+            "quote": "A total of 151 patients between 2018 and 2020 were split randomly into training and testing sets in a ratio of 8:2."
+          }
+        ]
+      },
+      {
+        "name": "testing set (2018-2020)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Study Participants",
+            "quote": "A total of 151 patients between 2018 and 2020 were split randomly into training and testing sets in a ratio of 8:2."
+          }
+        ]
+      },
+      {
+        "name": "temporal validation cohort (2021)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Study Participants",
+            "quote": "The temporal validation cohort contained 31 patients in 2021."
+          },
+          {
+            "section": "Methods > Study Participants",
+            "quote": "A total of 151 patients between 2018 and 2020 were split randomly into training and testing sets in a ratio of 8:2."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Feature Selection and Radiomics Score Development",
+      "quote": "The optimal LASSO alpha parameter was set by 10-fold cross-validation, and the features with non-zero coefficients were reserved."
+    },
+    "development_tuning_method": "LASSO alpha chosen by 10-fold cross-validation on the training set",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "NSLN metastasis models: accuracy, sensitivity, specificity, PPV, NPV at the Youden-optimal cut-off",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Construction and Validation of the Radiomics Model",
+          "quote": "The optimal threshold values (cutoff points) were determined by maximizing the Youden index, and the AUC, accuracy, sensitivity, specificity, positive predictive value (PPV), and negative predictive value (NPV) of different models were calculated."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Construction and Validation of the Radiomics Model",
+            "quote": "The optimal threshold values (cutoff points) were determined by maximizing the Youden index, and the AUC, accuracy, sensitivity, specificity, positive predictive value (PPV), and negative predictive value (NPV) of different models were calculated."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "The data used for Z-score normalization and the correlation filter (|r| > 0.85) are not stated; only LASSO is stated to be fit on the training set.",
+      "The data used for the ANOVA feature selection and for selecting clinical risk factors are not stated.",
+      "The data on which the Youden cut-off was determined are not stated."
+    ],
+    "leakage_uncertainties": "Feature-selection steps other than LASSO may have used all patients; the text does not say.",
+    "external_independence_limitations": "The temporal cohort is from the same hospital (2021 vs 2018-2020).",
+    "assessment_note": "Single hospital. Random 8:2 patient split of 2018-2020 plus a 2021 temporal cohort. The auxiliary U-Net segmentation model (5-fold CV on 197 patients, Results) is not the primary-task model. A second model for high axillary tumour burden uses the same cohorts."
+  }
+}

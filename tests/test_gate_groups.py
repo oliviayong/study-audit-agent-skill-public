@@ -86,7 +86,7 @@ def test_gate_passes_when_every_grouped_claim_is_supported_and_holds_otherwise()
 
 
 def test_negative_labels_get_checkable_claims_and_free_text_is_not_judged():
-    audit = gold_audit("gold/discovery_v04/d_threshold_rules_38858368.json")      # c027: threshold insufficient (revised gold)
+    audit = gold_audit("gold/discovery_v04/d_cv_only_38983780.json")             # c016: threshold insufficient, tuning reported
     units = ev.fact_claim_groups(audit)
     thr = [u for u in units if u["supports_field"] == "threshold_selection"]
     assert len(thr) == 1 and "yes/no decisions for a two-class outcome" in thr[0]["claim"] and "not stated" not in thr[0]["claim"]

@@ -1,0 +1,79 @@
+{
+  "paper_key": "d_cv_only_39669009",
+  "rubric_version": "0.5",
+  "split": "discovery",
+  "stratum": "cv_only",
+  "pmid": "39669009",
+  "pmcid": "PMC11633667",
+  "title": "Radiomics for differentiation of somatic &lt;i&gt;BAP1&lt;/i&gt; mutation on CT scans of patients with pleural mesothelioma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11633667/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Feature selection and SMOTE are inside the LOOCV training folds (explicit) -> no concern. Tuning: only 'empirically determined parameters' with no procedure or data, so no tuning is recorded (a reviewer might record it). Threshold-free: AUC only; the 0.2 segmentation threshold is auxiliary (C5). REVIEW 2026-12-03: D1 CV counts as internal validation. D2 unknown fitting data is a reporting gap (R3a), not a concern. D4 'empirically determined parameters' is not reported tuning."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:39669009",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "LOOCV left-out cases (149 patients)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning Model and Feature Selection",
+            "quote": "The performance of 18 separate33 calibrated machine learning models (Table 3) was evaluated using leave-one-out cross-validation (LOOCV), resulting in 149 iterations."
+          },
+          {
+            "section": "Methods > Machine Learning Model and Feature Selection",
+            "quote": "These four features were then extracted from the left-out test case, per iteration, for the classification task."
+          },
+          {
+            "section": "Methods > Patient Selection and Sample Collection",
+            "quote": "This study curated 149 patients diagnosed with PM from the University of Chicago Medicine (UCM) under a Health Insurance Portability and Accountability Act–compliant, Institutional Review Board–approved protocol from April 2016 to June 2022."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "The feature-selection parameters are 'empirically determined'; on which data is not stated."
+    ],
+    "leakage_uncertainties": "Images were resampled to the mean resolution of all scans (label-free). SMOTE-Tomek and all feature-selection steps are stated to run within each training fold.",
+    "external_independence_limitations": "-",
+    "assessment_note": "Single centre, 149 patients, LOOCV only (k-fold and seed analyses are sensitivity analyses; LOOCV was chosen a priori, Discussion). ROC AUC is the only performance metric. The 0.2 threshold on the segmentation CNN's probability map belongs to the auxiliary segmentation model, not the evaluated classifier."
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "paper_key": "d_nlp_omics_39777114",
+  "rubric_version": "0.5",
+  "split": "discovery",
+  "stratum": "nlp_omics",
+  "pmid": "39777114",
+  "pmcid": "PMC11703398",
+  "title": "Machine learning-guided differential gene expression analysis identifies a highly-connected seven-gene cluster in triple-negative breast cancer.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11703398/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Internal test set exists (Results Table 4: test and validation) but its construction is not described -> same_source, not_established. Leakage kept at no_concern: the ordering of feature selection vs the internal split is not stated (R3a gap), unlike c016. Threshold metrics only in Results -> threshold labels main_text. REVIEW 2026-12-03: D2 unknown order of feature selection vs split is a reporting gap (R3a). D6 internal test set and thresholded metrics are in the text (Results) -> Claude kept."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "main_text"
+  },
+  "facts": {
+    "paper_id": "PMID:39777114",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "merged GEO (12 datasets) + TCGA-BRCA training data",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data wrangling",
+            "quote": "We used 6 RNA gene expression GEO microarrays, namely GSE7904, GSE21653, GSE43358, GSE45827, GSE65194, and GSE76275, for differential gene expression analysis to find the most relevant genes."
+          },
+          {
+            "section": "Methods > AI-based feature selection",
+            "quote": "To achieve that, we extended samples with other GEO datasets, namely GSE83937, GSE95700, GSE103091, GSE135565, GSE157284, and GSE167213."
+          }
+        ]
+      },
+      {
+        "name": "internal test set (split not described)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Model validation",
+            "quote": "The tuned models were trained, tested, and evaluated for performance and further validated using unseen GEO dataset GSE61724."
+          }
+        ]
+      },
+      {
+        "name": "GSE61724 (unseen GEO dataset)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Model validation",
+            "quote": "The tuned models were trained, tested, and evaluated for performance and further validated using unseen GEO dataset GSE61724."
+          },
+          {
+            "section": "Main text > Model validation",
+            "quote": "For model validation, we utilized the unseen data from the GSE61724 dataset from the GEO repository."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > AI classifier model building",
+      "quote": "Each model was subjected to a hyperparameter optimization algorithm named Optuna that performs several suggested trials over a range of hyperparameter values and eventually selects the best values according to the tested model performance metrics specified [55]."
+    },
+    "development_tuning_method": "Optuna hyperparameter search for each classifier; RFECV (5-fold) in feature selection",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "TNBC vs non-TNBC: accuracy, precision, recall, F1 in test and validation",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > AI classifier model building",
+            "quote": "Then the optimized models were trained, and evaluated with several classification performance metrics, including accuracy, precision, recall, F1-score, and area under curve AUC [66]."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "How the internal test set was formed (split ratio, level) is not described.",
+      "Whether feature scaling, DEG selection and ML feature selection were fit before or after separating the internal test set is not stated.",
+      "The data on which Optuna's 'tested model performance metrics' were computed are not stated."
+    ],
+    "leakage_uncertainties": "If the internal test samples were part of the data used for DEG and ML feature selection, the internal test results are optimistic. GSE61724 is not among the datasets used for selection.",
+    "external_independence_limitations": "GSE61724 is a different GEO series; the text does not state the platform or patient population.",
+    "assessment_note": "TNBC vs non-TNBC from 27 genes; DEGs from 6 GEO series + TCGA, training data extended with 6 more GEO series. Methods state only that models were 'trained, tested' and validated on GSE61724; metrics are listed in Results."
+  }
+}

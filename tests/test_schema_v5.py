@@ -133,7 +133,10 @@ def test_discovery_gold_v05_changes_only_the_argmax_papers():
     g4 = {k: v for k, v in pilot_run.load_gold(gold_tools.gold_dir("discovery", "0.4")).items()}
     g5 = {k: v for k, v in pilot_run.load_gold(gold_tools.gold_dir("discovery", "0.5")).items()}
     changed = {k for k in g4 if {f: g5[k]["labels"][f] for f in pilot_run.LABEL_FIELDS} != g4[k]["labels"]}
-    assert changed == {"d_leakage_positive_34749641", "d_nlp_omics_38972881"}       # c078, c072: not_reported -> not_applicable
+    # c078, c072 and (batch 2) c061: argmax-only, not_reported -> not_applicable.
+    # c040, c042: segmentation Dice/HD is threshold-free in v0.5 gold only (owner decision 3, 2026-12-03; candidate D5)
+    assert changed == {"d_leakage_positive_34749641", "d_nlp_omics_38972881", "d_multiclass_argmax_39590742",
+                       "d_segmentation_38373289", "d_segmentation_39382818"}
     assert g5["d_multiclass_argmax_38887841"]["labels"]["threshold_decision_basis"] == "selected_threshold"   # c022 mixed
 
 

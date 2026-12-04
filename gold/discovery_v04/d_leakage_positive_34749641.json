@@ -12,12 +12,14 @@
     "quotes_redistributable": true
   },
   "annotation": {
-    "status": "draft",
+    "status": "reviewed",
     "annotators": [
-      "Claude (claude-opus-5-5): draft"
+      "Claude (claude-opus-5-5): draft",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
     ],
     "written_before_model_output": false,
-    "notes": "Leakage-positive stratum (Tampu et al. 2022, Table 1 ref 19: the Kermany v2 split has subject- and image-level overlap). That is outside knowledge and stays out of the facts. From this paper alone the leak is not visible: gold is no_concern_identified with a reporting gap, and model runs agree (x3). Consequence: this paper tests whether the Skill reports the gap and the image-level separation, not whether it 'finds the leak'."
+    "notes": "Leakage-positive stratum (Tampu et al. 2022, Table 1 ref 19: the Kermany v2 split has subject- and image-level overlap). That is outside knowledge and stays out of the facts. From this paper alone the leak is not visible: gold is no_concern_identified with a reporting gap, and model runs agree (x3). Consequence: this paper tests whether the Skill reports the gap and the image-level separation, not whether it 'finds the leak'. REVIEW 2026-12-03: Claude and Gemini agreed on all labels."
   },
   "label_evidence_location": {
     "validation_type": "methods",
@@ -36,20 +38,12 @@
     "audit_schema_version": "0.4",
     "source_scope": "full_text_methods",
     "no_model_performance_evaluation": false,
-    "development_tuning_quote": null,
-    "development_tuning_method": null,
-    "external_not_performed_quote": null,
-    "evaluation_is_threshold_free": false,
-    "threshold_analyses": [],
-    "leakage_procedure_summary": null,
-    "leakage_quotes": [],
-    "leakage_reporting_gaps": [
-      "The split is described at image level only; whether images of the same patient or eye can fall in both the training and testing sets is not stated."
-    ],
     "cohorts": [
       {
         "name": "Kermany training set (83,484 images)",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Methods > Collecting data and processing OCT images of AMD and DME",
@@ -78,7 +72,17 @@
         ]
       }
     ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [],
     "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "The split is described at image level only; whether images of the same patient or eye can fall in both the training and testing sets is not stated."
+    ],
     "leakage_uncertainties": "Separation is image-level as stated; patient-level separation is not established. The text gives no procedure or ordering that shows overlap, so this is a reporting gap, not a concern (rubric 2.4).",
     "external_independence_limitations": "No external validation; one public dataset with its provided train/test split.",
     "assessment_note": "Seven ImageNet-pretrained CNNs fine-tuned for 4-class OCT classification (CNV, DME, drusen, normal), five runs each. Results are accuracy, precision, recall, specificity, F1 from argmax decisions: no threshold analysis (known argmax gap). No tuning or validation set is described."

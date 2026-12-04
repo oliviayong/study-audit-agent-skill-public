@@ -1,0 +1,89 @@
+{
+  "paper_key": "d_survival_39600700",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "survival",
+  "pmid": "39600700",
+  "pmcid": "PMC11588685",
+  "title": "The established of a machine learning model for predicting the efficacy of adjuvant interferon alpha1b in patients with advanced melanoma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11588685/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Threshold-free: C-index, time-dependent AUC, calibration and DCA only; no risk groups (checked Results). Leakage: best-of-five model chosen on the validation cohort is a selection-optimism issue, recorded as an uncertainty, not a described leak; a reviewer could argue potential_concern. Separation: random split of the patient dataset, one row per patient -> patient_level. REVIEW 2026-12-03: Claude and Gemini agreed on all labels."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:39600700",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "training cohort (60%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine learning algorithms",
+            "quote": "The dataset was then randomly split into training and validation cohorts at 6:4 ratio."
+          }
+        ]
+      },
+      {
+        "name": "validation cohort (40%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine learning algorithms",
+            "quote": "The dataset was then randomly split into training and validation cohorts at 6:4 ratio."
+          },
+          {
+            "section": "Methods > Machine learning algorithms",
+            "quote": "Model performance was evaluated using the concordance index (C-index) and time-dependent receiver operating characteristic (ROC) curves."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Machine learning algorithms",
+      "quote": "Hyperparameter tuning was conducted using grid search with 5-fold cross-validation on the training set."
+    },
+    "development_tuning_method": "Grid search with 5-fold cross-validation on the training set",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "Preprocessing (scaling, encoding) and its fitting data are not described."
+    ],
+    "leakage_uncertainties": "Five algorithms are compared on the validation cohort and the best one (decision tree) is then analysed further (DCA, calibration) on the same cohort; its reported performance may be optimistic, but no development step is described as using the validation data.",
+    "external_independence_limitations": "-",
+    "assessment_note": "Single hospital, 113 patients, random 6:4 split of patients; one record per patient. Evaluation is C-index, time-dependent AUC, DCA and calibration only (threshold-free). Kaplan-Meier curves describe the cohort, not model risk groups."
+  }
+}

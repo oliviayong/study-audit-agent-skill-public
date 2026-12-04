@@ -1,0 +1,114 @@
+{
+  "paper_key": "d_nlp_omics_39512836",
+  "rubric_version": "0.4",
+  "split": "discovery",
+  "stratum": "nlp_omics",
+  "pmid": "39512836",
+  "pmcid": "PMC11540895",
+  "title": "Construction of the miRNA/Pyroptosis-Related Molecular Regulatory Axis in Abdominal Aortic Aneurysm: Evidence From Transcriptome Data Combined With Multiple Machine Learning Approaches Followed by Experiment Validation.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11540895/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Leakage: selection and evaluation on the same two GEO datasets, both stated in Methods -> confirmed_procedural_issue (evaluation data explicitly used in development). A reviewer could prefer potential_concern since there is no separate 'test set' to contaminate. Validation: the evaluation cohorts are the development data -> same_source, not_established; derived as internal validation. Threshold-free: AUC + DCA only for the diagnostic task. REVIEW 2026-12-03: D7 primary task is AAA vs normal; severity cohorts are secondary (C5) -> validation per Claude. Leakage downgraded to potential_concern (owner)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:39512836",
+    "audit_schema_version": "0.4",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "GSE7084 + GSE57691 (hub-gene selection and ANN training)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Discovery of Hub PRGs and Development of a PRG Classifier",
+            "quote": "To identify robust hub PRGs, machine learning techniques with fivefold cross-validation based on disease status were applied to the GSE7084 and GSE57691 datasets."
+          }
+        ]
+      },
+      {
+        "name": "GSE7084 (ROC, AAA vs normal)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Diagnostic Value, Risk Stratification, and Clinical Usefulness of PRG Classifier",
+            "quote": "Receiver operating characteristic (ROC) analysis was executed to examine the diagnostic capability of the PRG classifier with AAA as the endpoint in the GSE7084 and GSE57691 datasets."
+          },
+          {
+            "section": "Methods > Discovery of Hub PRGs and Development of a PRG Classifier",
+            "quote": "To identify robust hub PRGs, machine learning techniques with fivefold cross-validation based on disease status were applied to the GSE7084 and GSE57691 datasets."
+          }
+        ]
+      },
+      {
+        "name": "GSE57691 (ROC, AAA vs normal)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Diagnostic Value, Risk Stratification, and Clinical Usefulness of PRG Classifier",
+            "quote": "Receiver operating characteristic (ROC) analysis was executed to examine the diagnostic capability of the PRG classifier with AAA as the endpoint in the GSE7084 and GSE57691 datasets."
+          },
+          {
+            "section": "Methods > Discovery of Hub PRGs and Development of a PRG Classifier",
+            "quote": "To identify robust hub PRGs, machine learning techniques with fivefold cross-validation based on disease status were applied to the GSE7084 and GSE57691 datasets."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Discovery of Hub PRGs and Development of a PRG Classifier",
+      "quote": "To identify robust hub PRGs, machine learning techniques with fivefold cross-validation based on disease status were applied to the GSE7084 and GSE57691 datasets."
+    },
+    "development_tuning_method": "Hub genes chosen by LASSO, random forest and SVM with fivefold cross-validation on GSE7084 and GSE57691",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Hub genes were selected (LASSO, RF, SVM) on GSE7084 and GSE57691, and the classifier's diagnostic ROC is reported in the same two datasets; the Results call them the training cohort. No held-out samples are described for the AAA vs normal task.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Discovery of Hub PRGs and Development of a PRG Classifier",
+        "quote": "To identify robust hub PRGs, machine learning techniques with fivefold cross-validation based on disease status were applied to the GSE7084 and GSE57691 datasets."
+      },
+      {
+        "section": "Methods > Diagnostic Value, Risk Stratification, and Clinical Usefulness of PRG Classifier",
+        "quote": "Receiver operating characteristic (ROC) analysis was executed to examine the diagnostic capability of the PRG classifier with AAA as the endpoint in the GSE7084 and GSE57691 datasets."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data used to train the ANN weights are not stated in Methods (Results: the training cohort GSE7084 and GSE57691)."
+    ],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "-",
+    "assessment_note": "Primary task: AAA vs normal from eight pyroptosis genes (ANN-weighted score). Severity comparisons (GSE57691 small vs large, GSE98278 eAAA vs rAAA) and the 15-patient hospital cohort are secondary analyses. Evaluation is ROC/AUC and DCA; the median-score split in the hospital cohort is used for clinical correlation, not as a performance result."
+  }
+}

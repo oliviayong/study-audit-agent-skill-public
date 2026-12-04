@@ -1,0 +1,99 @@
+{
+  "paper_key": "d_segmentation_38373289",
+  "rubric_version": "0.5",
+  "split": "discovery",
+  "stratum": "segmentation",
+  "pmid": "38373289",
+  "pmcid": "PMC10929996",
+  "title": "A deep learning-based framework (Co-ReTr) for auto-segmentation of non-small cell-lung cancer in computed tomography images.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10929996/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before any model run on this paper and before seeing the second annotator",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
+    ],
+    "written_before_model_output": true,
+    "notes": "Segmentation network's default per-voxel decision: no threshold analysis recorded, following the c042 convention while D5 is open; this gives threshold not_reported. External: own clinical database vs two TCIA datasets -> different_source. The validation cohort's use for Co-ReTr itself is not stated; the only stated use is comparator tuning, so it is a development_tuning cohort. REVIEW 2026-12-03: D2 per-image normalization; not a concern. D3 (v0.5 gold only) segmentation Dice/HD with no stated cut-off -> threshold-free / not_applicable; v0.4 gold keeps the frozen definition. D4 comparator-only tuning is not reported tuning: validation cohort folded into the training cohort."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "leakage_concern": "methods",
+    "threshold_decision_basis": "methods"
+  },
+  "facts": {
+    "paper_id": "PMID:38373289",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "cohorts": [
+      {
+        "name": "TCIA training + validation cohorts (NSCLC-Radiomics + NSCLC-Radiogenomics)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Materials",
+            "quote": "The first two datasets (n = 563) were used for training and validation with random assignments between the two cohorts, and our clinical data (n = 113) were used for independent testing of the deep learning models."
+          },
+          {
+            "section": "Methods > Materials",
+            "quote": "The entire dataset comprised of three different sources; (1) NSCLC radiomics dataset 28 , 29 from The Cancer Imaging Archive (TCIA); (2) NSCLC radiogenomics dataset from TCIA 30 ; (3) Our clinical database (BC Cancer—Kelowna)."
+          },
+          {
+            "section": "Methods > System implementation and evaluation",
+            "quote": "For an unbiased comparison, the models proposed in the previous studies were retrained and the hyperparameters were tuned using our training and validation set, respectively."
+          }
+        ]
+      },
+      {
+        "name": "BC Cancer Kelowna test set (n = 113)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Materials",
+            "quote": "The first two datasets (n = 563) were used for training and validation with random assignments between the two cohorts, and our clinical data (n = 113) were used for independent testing of the deep learning models."
+          },
+          {
+            "section": "Methods > Materials",
+            "quote": "The entire dataset comprised of three different sources; (1) NSCLC radiomics dataset 28 , 29 from The Cancer Imaging Archive (TCIA); (2) NSCLC radiogenomics dataset from TCIA 30 ; (3) Our clinical database (BC Cancer—Kelowna)."
+          },
+          {
+            "section": "Methods > System implementation and evaluation",
+            "quote": "The test set composed of 113 CT images, which were selected from our clinical database based on the presence of GTV contours and a diagnosis of NSCLC."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "How the TCIA validation cohort was used for Co-ReTr (early stopping, model selection) is not stated."
+    ],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "The test centre is different from the training sources; scanners and tumour stages differ (mostly early-stage SABR patients).",
+    "assessment_note": "3D GTV segmentation evaluated with Dice and Hausdorff distance on an independent clinical test set. Min-max normalization after a fixed HU window is per image. No cut-off on the voxel probabilities is described; recorded like c042 (no threshold analysis, open D5 question)."
+  }
+}

@@ -12,12 +12,14 @@
     "quotes_redistributable": true
   },
   "annotation": {
-    "status": "draft",
+    "status": "reviewed",
     "annotators": [
-      "Claude (claude-opus-5-5): draft"
+      "Claude (claude-opus-5-5): draft",
+      "Gemini (Google, web app): independent blind annotation from the review packet",
+      "Project owner: adjudicated Claude/Gemini disagreements, 2026-12-03"
     ],
     "written_before_model_output": false,
-    "notes": "Model runs: potential_concern x3, all citing MICE on the original datasets; gold agrees. Stacking after validation-set evaluation is the second, weaker reason. Validation type derives as external_validation because temporal same-source counts as external under R1 and there is no random internal split."
+    "notes": "Model runs: potential_concern x3, all citing MICE on the original datasets; gold agrees. Stacking after validation-set evaluation is the second, weaker reason. Validation type derives as external_validation because temporal same-source counts as external under R1 and there is no random internal split. REVIEW 2026-12-03: Claude and Gemini agreed on all labels."
   },
   "label_evidence_location": {
     "validation_type": "methods",
@@ -36,42 +38,12 @@
     "audit_schema_version": "0.4",
     "source_scope": "full_text_methods",
     "no_model_performance_evaluation": false,
-    "development_tuning_quote": {
-      "section": "Methods > Model development and validation",
-      "quote": "For hyperparameter optimization, Bayesian optimization [26] in conjunction with a 5-fold cross-validation approach was employed within the training set."
-    },
-    "development_tuning_method": "Bayesian optimization with 5-fold CV inside the training set",
-    "external_not_performed_quote": null,
-    "evaluation_is_threshold_free": true,
-    "threshold_analyses": [],
-    "leakage_procedure_summary": "MICE imputation is applied to each original dataset, which includes the 2017-2019 validation years, and one imputed dataset is used for both modeling and validation. In addition, the four 'most efficacious' models are combined into the stacked ensemble after evaluation in the temporal validation set, so the validation set may have informed model selection.",
-    "leakage_quotes": [
-      {
-        "section": "Methods > Data extraction",
-        "quote": "In the PLAGH-ICU and MIMIC-IV original datasets, missing data were addressed using Multivariate Imputation by Chained Equations (MICE) [17]."
-      },
-      {
-        "section": "Methods > Data extraction",
-        "quote": "Following the completion of MICE imputation, each original dataset yielded five complete datasets, from which we selected one for modeling and validation."
-      },
-      {
-        "section": "Methods > Model development and validation",
-        "quote": "Post hyperparameter tuning, models were trained using training set data, followed by performance evaluation in the temporal validation set."
-      },
-      {
-        "section": "Methods > Model development and validation",
-        "quote": "A stacking methodology [27] was utilized to amalgamate the four most efficacious models, creating a robust ensemble model, which underwent further validation."
-      }
-    ],
-    "leakage_reporting_gaps": [
-      "Variables with >30% missing data were excluded; whether missingness was computed on all years or the training years only is not stated.",
-      "Feature selection (Spearman clustering, RF permutation importance, top 25) is 'executed within' each dataset; whether it used the training years only is not stated.",
-      "The data on which the four 'most efficacious' models were ranked, and the data used for the ensemble's 'further validation', are not stated."
-    ],
     "cohorts": [
       {
         "name": "Training set 2008-2016 (PLAGH-ICU and MIMIC-IV, separately)",
         "role": "training",
+        "source_relation": null,
+        "separation_level": null,
         "evidence": [
           {
             "section": "Methods > Study population and definitions",
@@ -108,7 +80,39 @@
         ]
       }
     ],
+    "development_tuning_quote": {
+      "section": "Methods > Model development and validation",
+      "quote": "For hyperparameter optimization, Bayesian optimization [26] in conjunction with a 5-fold cross-validation approach was employed within the training set."
+    },
+    "development_tuning_method": "Bayesian optimization with 5-fold CV inside the training set",
+    "external_not_performed_quote": null,
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
     "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "MICE imputation is applied to each original dataset, which includes the 2017-2019 validation years, and one imputed dataset is used for both modeling and validation. In addition, the four 'most efficacious' models are combined into the stacked ensemble after evaluation in the temporal validation set, so the validation set may have informed model selection.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Data extraction",
+        "quote": "In the PLAGH-ICU and MIMIC-IV original datasets, missing data were addressed using Multivariate Imputation by Chained Equations (MICE) [17]."
+      },
+      {
+        "section": "Methods > Data extraction",
+        "quote": "Following the completion of MICE imputation, each original dataset yielded five complete datasets, from which we selected one for modeling and validation."
+      },
+      {
+        "section": "Methods > Model development and validation",
+        "quote": "Post hyperparameter tuning, models were trained using training set data, followed by performance evaluation in the temporal validation set."
+      },
+      {
+        "section": "Methods > Model development and validation",
+        "quote": "A stacking methodology [27] was utilized to amalgamate the four most efficacious models, creating a robust ensemble model, which underwent further validation."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Variables with >30% missing data were excluded; whether missingness was computed on all years or the training years only is not stated.",
+      "Feature selection (Spearman clustering, RF permutation importance, top 25) is 'executed within' each dataset; whether it used the training years only is not stated.",
+      "The data on which the four 'most efficacious' models were ranked, and the data used for the ensemble's 'further validation', are not stated."
+    ],
     "leakage_uncertainties": "Imputation on the original datasets is stated; whether MICE used the outcome is not. The stacking order is implied by sentence order inside one procedure paragraph, not stated as selection on the validation set.",
     "external_independence_limitations": "Temporal validation is same-hospital (or same database). The cross-database external validation uses re-trained 15-feature models, not the main 25-feature models.",
     "assessment_note": "MDRO prediction in ICU. Separate models per database with temporal split; LR, KNN, SVC, RF, XGBoost, MLP and a stacked ensemble. Evaluation by AUROC, decision curves and calibration curves only."
