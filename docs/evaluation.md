@@ -10,7 +10,9 @@
 
 **One REAL article, Gulshan et al. 2016 (PMID 27898976):** v0.1 live call used 9,740 Methods characters; Pydantic and exact quotes passed, but reviewer found tuning vs internal validation confusion, omitted threshold details, and claim/citation gaps. Quote/context Judge: 5 claim–evidence pairs, 2 both supported, 2 context-only support, 1 unsupported under both. A six-point source-checked fact checklist exists at `gold/real_paper_gulshan_2016_anchors.json`, single reviewer, not expert adjudicated, incomplete supplement.
 
-**Not yet tested:** new v0.2.1 with real paid LLM inference and same-paper supplement fallback; no host-agent integration or baseline comparison, no staging E2E, no multi-paper integration, no expert-adjudicated 20–50 paper set. Do not report quality uplift or source-mixing elimination as measured production performance.
+**Same-paper fallback, discovery test (2026-12-03, frozen v0.4, 20 papers × 3 runs):** Methods only 474/600 fields correct; with fallback 461/600. The fallback recovered 2 of 75 main-text fields and lost 15 Methods-answerable ones. **The launch default is Methods only; the fallback stays off.** Details: `docs/discovery_B2_fallback_2026-12-03.md`. Development data, not a generalization estimate.
+
+**Not yet tested:** no host-agent integration or baseline comparison, no staging E2E, no multi-paper integration, no expert-adjudicated 20–50 paper set. Do not report quality uplift or source-mixing elimination as measured production performance.
 
 ## Reproduce offline tests (no API)
 
