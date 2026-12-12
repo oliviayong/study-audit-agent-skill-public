@@ -72,6 +72,22 @@ study-audit-paper --methods-file inputs/gulshan_methods.txt \
 
 Use `--schema-version 0.4` for the facts-based contract, and add `--strict-output --max-usd 0.5 --timeout 120` for API-enforced output, a cost cap and a timeout. For another paper, pass `--paper-id` and `--primary-source-url`. To enable the same-paper fallback, add `--same-paper-sections-file` (format: [`examples/same_paper_sections_example.json`](examples/same_paper_sections_example.json)).
 
+## Use from an MCP client (Claude Code, Claude Desktop)
+
+The audit is also an MCP server, so an AI assistant can call it as a tool. It does not fetch papers: the client passes the paper's own Methods text.
+
+```bash
+pip install -e ".[mcp]"          # adds the MCP SDK and the study-audit-mcp command
+claude mcp add study-audit -- /absolute/path/to/.venv/bin/study-audit-mcp
+```
+
+| Tool | What it does | Cost |
+|---|---|---|
+| `audit_methods(paper_id, methods_text, source_url?)` | Audits one paper from its Methods: 10 labels, each claim with verbatim quotes and the judge's verdict, the quality gate | OpenAI call, capped at $0.30 (`STUDY_AUDIT_MCP_MAX_USD`) |
+| `get_rubric()` | The rubric of the served version, to explain a label | Free |
+
+`status` is `passed_checks`, `needs_review`, `no_verdict` (Methods missing or too short; no model call) or `error`. It fails closed: a failed or missing judge verdict is `needs_review`, never `passed_checks`. The served rubric is the frozen v0.4 (`SERVED_VERSION` in `src/study_audit/mcp_server.py`). Nothing is written to disk.
+
 ## Evaluation so far
 
 | Evaluation | Scope | Result |

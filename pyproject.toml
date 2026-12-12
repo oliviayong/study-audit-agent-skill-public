@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+mcp = ["mcp>=2.3,<3"]
 
 [project.scripts]
 study-audit-paper = "study_audit.real_paper:main"
@@ -28,6 +29,7 @@ study-audit-candidates = "study_audit.candidates:main"
 study-audit-gold = "study_audit.gold_tools:main"
 study-audit-review = "study_audit.review:main"
 study-audit-rejudge = "study_audit.rejudge:main"
+study-audit-mcp = "study_audit.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
