@@ -2,6 +2,8 @@
 
 **Status: DRAFT, not registered.** It is registered when the owner approves it and commits it, **before** any holdout gold is written and before any model run on a holdout paper. After that commit it is not edited; any later change is an amendment, dated, with its reason, and reported with the results.
 
+> **Amendment 1 (2026-12-12, administrative).** Registered at commit `1d89e6a` (2026-12-12 18:03 −0500), before any holdout gold was written and before any model run on a holdout paper. The status line above still read "DRAFT, not registered" at that commit; no content was changed.
+
 ## 1. Question
 
 How accurate is the frozen v0.5 audit on papers that played no part in building it, and is it at least as good as the frozen v0.4?
