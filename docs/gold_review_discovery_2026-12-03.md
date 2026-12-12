@@ -28,6 +28,12 @@ All 20 records are now `status: reviewed`; each record's notes end with a `REVIE
 | 9 | c056 leakage | c056 | **potential_concern** (Claude) | 1 |
 | 10 | c072: is the "2023 cancer dataset" external validation? | c072 | **No**: different features (tumour morphometry vs gene expression), so not the primary model (C5) | 4 |
 
+> **Amendment 2026-12-11 (c042).** c042 reports no Dice or HD: its Methods says
+> overlap metrics cannot be used, and it compares face-detection probabilities
+> with rank tests. Its `threshold-free` gold stands, on a different reason: no
+> cut-off is chosen anywhere. See `docs/changelog_v05.md`, section "c042". c040
+> is unchanged and covered by rubric D5.
+
 ## Candidate rule changes for v0.5 (discovery evidence only)
 
 - **CV as internal validation (D1 above).** State in rubric §2.1 that the held-out folds of a cross-validation used to report performance are a `final_performance_evaluation` cohort. Two annotators read the same rubric differently, so the audited model may too.
