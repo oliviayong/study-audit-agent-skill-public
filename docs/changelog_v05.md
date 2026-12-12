@@ -175,3 +175,25 @@ a known gap.
 
 **Gold.** No file changes: `gold/discovery_v05/` already has c042 as threshold-free.
 `gold/discovery_v04/` keeps the frozen definition.
+
+## Freeze (2026-12-11)
+
+**v0.5 is frozen** with D1, D4 and D5. Planned use: primary version on the holdout set, with frozen v0.4 as the comparison arm. The holdout preregistration has to be updated first; until then `study-audit-pilot run --set holdout` still refuses v0.5.
+
+**Why now.** The three changes in scope are done and checked on all 20 discovery papers (see D5, "Check"): threshold-field errors 41 → 12 of 150, each target fixed in 3/3 runs, no binary classifier turned threshold-free, and the only losses are single-run flips in fields the changes do not touch. More rule changes on the same 20 papers would fit the rules to them.
+
+**What is pinned** (`tests/test_freeze_v05.py`):
+- `schema_v5.py` and `audit-rubric-v05.md` (sha256 `dcb7cd50…`, `e78f4aa0…`);
+- the exact prompt instructions for v0.4 and v0.5, and both JSON output schemas. The prompt text is built in `audit.py`, which no freeze test covered before: a prompt edit could have changed either holdout arm without touching a pinned file.
+
+A change to any of these is a new version (v0.6).
+
+**Known gaps carried to the holdout** (recorded, not fixed):
+
+| Gap | Evidence | Status |
+|---|---|---|
+| D2: one dataset under two names becomes two cohorts | c027, 3/3 runs | Not fixed |
+| D3: leakage boundary (unstated steps flagged as concerns; `not_assessable` overused) | Least stable field across runs | Not fixed |
+| Evaluations that compare model probabilities directly, with no cut-off | c042 only | Observed case; no rule from a single paper |
+| Segmentation paper with a stated or tuned cut-off | None in discovery | D5's boundary is untested; two segmentation papers are in the holdout |
+| Fallback (B2) | Worse than Methods only on discovery | Off by default; not run on the holdout |

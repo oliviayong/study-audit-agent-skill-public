@@ -1,6 +1,6 @@
 # Study Audit Rubric v0.5 — facts in, labels by code
 
-**Status:** draft (development). v0.4 is frozen (tag `rubric-v0.4-frozen`) and is the version scored on the holdout set; v0.5 must not be used on holdout papers before that run.
+**Status:** **frozen 2026-12-11** (D1, D4, D5; tag `rubric-v0.5-frozen`). Planned as the primary version on the holdout set, with frozen v0.4 as the comparison arm; until the holdout preregistration is updated, the code still refuses v0.5 on holdout papers. Known gaps carried to the holdout are listed in `docs/changelog_v05.md`, section "Freeze".
 
 **Changes from v0.4** (each from `docs/discovery_v04_run1.md`; output contract `AuditFactsV5`, code `schema_v5.py`):
 
