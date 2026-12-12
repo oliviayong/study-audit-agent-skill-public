@@ -15,7 +15,7 @@ from .schema import ValidationAudit
 from .schema_v2 import ValidationAuditV2
 from .schema_v3 import ValidationAuditV3
 from .schema_v4 import AuditFactsV4, derive_audit
-from .schema_v5 import AuditFactsV5, derive_audit as derive_audit_v5
+from .schema_v5 import D5_EXAMPLES, D5_SEGMENTATION, AuditFactsV5, derive_audit as derive_audit_v5
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root
 
@@ -111,8 +111,13 @@ _V05_FREE = ("is computed over all thresholds (ROC/AUC, time-dependent AUC, conc
              "or IBS, calibration curves, decision curves) with no single operating point or class decision OF THE "
              "MODEL; survival risk groups split at a cut-off (median, X-tile) are a selected_threshold, not threshold-free")
 assert _V04_PROMPT_HEAD.count(_V04_FREE) == 1
+# D5 goes after the complete threshold-free sentence, so it does not split it.
+_V04_FREE_END = "set evaluation_is_threshold_free=true and leave threshold_analyses empty.\n"
+assert _V04_PROMPT_HEAD.count(_V04_FREE_END) == 1
+_V05_FREE_END = _V04_FREE_END[:-1] + " " + D5_SEGMENTATION + " " + D5_EXAMPLES + "\n"
 _V05_PROMPT_HEAD = (_V04_PROMPT_HEAD.replace(_V04_ITEM4_START, _V05_ITEM4_START)
                     .replace(_V04_FREE, _V05_FREE)
+                    .replace(_V04_FREE_END, _V05_FREE_END)
                     .replace("(see rubric v0.4)", "(see rubric v0.5)"))
 
 

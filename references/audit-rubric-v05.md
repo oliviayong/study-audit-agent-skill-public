@@ -6,6 +6,7 @@
 
 | ID | Change | Why |
 |---|---|---|
+| D5 | When no cut-off on the probability map is stated anywhere, a pixel/voxel segmentation network's default output involves no chosen threshold, so its overlap metrics (Dice, IoU/Jaccard, Hausdorff and surface distances) are recorded as threshold-free. A stated or tuned cut-off, or a case-level decision derived from the mask, is a selected threshold. Classifiers are unchanged | Discovery gold review 2026-12-03, decision 3 (c040, c042): no cut-off was chosen, so there is no selection to audit. Before D5 the rubric was silent on this, and D4's "no class decision" wording pushed c042 to `selected_threshold` (0/3 runs) |
 | D4 | The threshold-free definition names the all-threshold metrics: concordance (C-index), time-dependent AUC, Brier score / IBS, calibration and decision curves. Survival risk groups split at a cut-off are a selected threshold | Discovery v0.5 run: a C-index/Brier-only survival paper (c034) was never recorded as threshold-free (0/3 runs) |
 | D1 | Each threshold analysis has a `kind`: `selected_threshold` or `argmax`. Multiclass top-1/top-k decisions are `argmax` analyses, not threshold analyses and not threshold-free. New derived label `threshold_decision_basis` | Discovery run 1: argmax metrics recorded as thresholds with an unstated selection caused 15 of 29 Methods-answerable errors (c078, c072); the pilot gap for Esteva |
 
@@ -63,7 +64,23 @@ One entry per **decision-making analysis** of the **evaluated model** (not a com
 
 For `argmax` analyses, `criterion_quote`, `selection_data_quote` and `stated_purpose_quote` are `null`, `selection_data` and `stated_purpose` are `unstated` (there is no selection to describe) [D1]. A paper can have both kinds, e.g. a binary screening model with a fixed specificity and a separate multiclass tissue-of-origin model: record each.
 
-Set `evaluation_is_threshold_free = true` and leave `threshold_analyses` empty when **every reported performance result of the evaluated model is threshold-free**: ROC or sensitivity–specificity curves, AUC, time-dependent AUC, the concordance index (C-index), Brier score or integrated Brier score, calibration curves or slopes, decision curves, or other metrics computed over all thresholds, with **no single operating point or class decision of the evaluated model** reported [D4]. Survival models that split patients into risk groups at a cut-off (median risk score, X-tile, a fixed score) have a **selected threshold**: record it as a `selected_threshold` analysis. The authors do not need to say "threshold-free". Operating points of comparators (e.g. clinicians plotted against the model's curve) do not count [C2, C7].
+Set `evaluation_is_threshold_free = true` and leave `threshold_analyses` empty when **every reported performance result of the evaluated model is threshold-free**: ROC or sensitivity–specificity curves, AUC, time-dependent AUC, the concordance index (C-index), Brier score or integrated Brier score, calibration curves or slopes, decision curves, or other metrics computed over all thresholds, with **no single operating point or class decision of the evaluated model** reported [D4].
+
+**Segmentation default output [D5].** **When no cut-off on the probability map is stated anywhere in the accessible text**, a pixel- or voxel-level segmentation network's default output involves no chosen threshold: each pixel simply takes its more probable class. Its overlap metrics (Dice, IoU/Jaccard, Hausdorff or surface distances) are then recorded as threshold-free. **The reason is that no cut-off was chosen, not that the metric is threshold-free: Dice itself depends on how the mask was made.** The exception does **not** apply when:
+- **the paper states or tunes a cut-off on the probability map** (e.g. "binarized at 0.5", "threshold tuned on the validation set") → a `selected_threshold` analysis, recording `selection_data` as stated;
+- **the mask is turned into a case-level decision** (e.g. "lesion present if volume > 1 mL", per-patient detection sensitivity) → record that decision as a `selected_threshold` analysis;
+- **the model is a classifier, not a segmentation network.** A binary classifier reported with accuracy, sensitivity or specificity and no stated cut-off is still a `selected_threshold` analysis with `selection_data: unstated`. Flagging this is a core purpose of the audit. A multiclass classifier follows D1 (`argmax`).
+
+Survival models that split patients into risk groups at a cut-off (median risk score, X-tile, a fixed score) have a **selected threshold**: record it as a `selected_threshold` analysis. The authors do not need to say "threshold-free". Operating points of comparators (e.g. clinicians plotted against the model's curve) do not count [C2, C7].
+
+**Examples [D5].**
+
+| Paper text | Record as | Why |
+|---|---|---|
+| "Kidneys were segmented with nnU-Net; test-set Dice was 0.91." (no cut-off mentioned anywhere) | `evaluation_is_threshold_free = true` | Default output; nobody chose a cut-off |
+| "The probability map threshold was tuned to 0.35 on the validation set, and Dice was computed on the resulting mask." | `selected_threshold`, `selection_data: development_data`, criterion quoted | A cut-off was chosen and its selection is stated |
+| "Masks were binarized at 0.5 before computing Dice." | `selected_threshold`, `selection_data: unstated` | A cut-off is stated; how it was chosen is not |
+| "A CNN classified radiographs as fracture / no fracture with 91% accuracy and 88% sensitivity." | `selected_threshold`, `selection_data: unstated` | Binary classifier, not segmentation: D5 does not apply |
 
 ### 2.4 Leakage (the one judgment the model still makes)
 

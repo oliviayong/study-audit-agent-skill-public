@@ -74,3 +74,37 @@ Remaining errors in the v0.5 run:
 Other differences between the D1 and D1+D4 runs are single-run leakage flips (c056 2/3, c081, c042, c027 1/3 each). These look like run-to-run variation, not D4.
 
 **Status.** D4 fixes its target (c034, 3/3) but shifts c042, and the net score on these 10 papers is lower than D1 alone. The c042 decision is open (candidate D5): is a segmentation network's default per-voxel decision (softmax argmax over background/foreground, no cut-off chosen) an `argmax` decision, or a threshold whose selection is unreported? Gold for c042 is not changed until this is decided.
+
+**Update 2026-12-11: D4 is kept.** The c042 conflict is resolved by D5 below, which takes segmentation default output out of D4's "no class decision" wording. To be confirmed by the next discovery rerun.
+
+## D5 — segmentation default output is threshold-free
+
+**Evidence.**
+- Discovery v0.5 D1+D4 run: c042 (CTA defacing nnU-Net, Dice) was recorded as `selected_threshold` with no stated selection in all 3 runs, where gold has no threshold to audit.
+- Discovery gold review 2026-12-03, owner decision 3 (`docs/gold_review_discovery_2026-12-03.md`): segmentation Dice/HD with no stated cut-off (c040, c042) is threshold-free. That decision went into `gold/discovery_v05/` only, while the v0.5 rubric and prompt said nothing about segmentation. **The gold was ahead of the rubric**: v0.5 was scored on a rule the model was never given. In the D1 run this showed up as a 3-field drop on c042 although the model's output was identical to v0.4's.
+
+**Why.** The threshold audit exists to catch cut-offs that someone chose, possibly on test data. A segmentation network's default per-pixel output takes the more probable class; nobody chooses a cut-off, so there is no selection to report or miss. This is the same reasoning as D1's `argmax`, but segmentation is binary per pixel, and D1 says a binary task is never `argmax`. D5 therefore records it as threshold-free, which matches the reviewed gold and needs no derivation change.
+
+**Change.** Definition only; the derivation is unchanged.
+
+| Where | What |
+|---|---|
+| Rubric `audit-rubric-v05.md` | Change table row; §2.3 paragraph "Segmentation default output [D5]"; examples table (two threshold-free / selected-threshold pairs plus a binary-classifier counterexample) |
+| Facts (`schema_v5.py`) | `D5_SEGMENTATION` appended to the `evaluation_is_threshold_free` description |
+| Prompt (`audit.py`, v0.5 only) | `D5_SEGMENTATION` + `D5_EXAMPLES` after the complete threshold-free sentence of item 4 |
+| Tests (`test_schema_v5.py`) | Same wording in prompt and schema; reason, tuned-cut-off example and classifier boundary present; v0.4 prompt and description contain no D5 text; v0.4 hashes unchanged; only the five known papers change labels between v0.4 and v0.5 gold |
+
+**Scope, stated in the rubric.**
+- The reason is that **no cut-off was chosen, not that Dice is threshold-free**: Dice depends on how the mask was made.
+- Not covered: a stated or tuned cut-off on the probability map (→ `selected_threshold`); a case-level decision derived from the mask (→ `selected_threshold`); any classifier. A binary classifier with accuracy or sensitivity and no stated cut-off stays `selected_threshold` with `selection_data: unstated`; flagging it is a core purpose of the audit.
+
+**Gold.** No change: `gold/discovery_v05/` already encodes the decision for c040 and c042, and `gold/discovery_v04/` keeps the frozen definition.
+
+**Check (not run yet).** Rerun all 20 discovery papers with v0.5 (D1 + D4 + D5), 3 runs each. Report per paper against v0.4, and specifically:
+1. c040, c042 threshold fields correct and stable;
+2. c034 stays threshold-free (D4's target);
+3. no segmentation paper with a stated cut-off becomes threshold-free;
+4. **no binary classifier becomes threshold-free** (the main risk);
+5. any other regression.
+
+Batch 2 has never been run with v0.5, so this is also its first v0.5 run.

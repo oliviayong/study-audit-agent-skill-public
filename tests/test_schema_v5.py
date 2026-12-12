@@ -134,10 +134,14 @@ def test_discovery_gold_v05_changes_only_the_argmax_papers():
     g5 = {k: v for k, v in pilot_run.load_gold(gold_tools.gold_dir("discovery", "0.5")).items()}
     changed = {k for k in g4 if {f: g5[k]["labels"][f] for f in pilot_run.LABEL_FIELDS} != g4[k]["labels"]}
     # c078, c072 and (batch 2) c061: argmax-only, not_reported -> not_applicable.
-    # c040, c042: segmentation Dice/HD is threshold-free in v0.5 gold only (owner decision 3, 2026-12-03; candidate D5)
+    # c040, c042: segmentation Dice/HD is threshold-free in v0.5 gold only (owner decision 3, 2026-12-03; rubric D5)
+    # Every other paper, including all binary classifiers, keeps its v0.4 labels.
     assert changed == {"d_leakage_positive_34749641", "d_nlp_omics_38972881", "d_multiclass_argmax_39590742",
                        "d_segmentation_38373289", "d_segmentation_39382818"}
     assert g5["d_multiclass_argmax_38887841"]["labels"]["threshold_decision_basis"] == "selected_threshold"   # c022 mixed
+    for k in ("d_segmentation_38373289", "d_segmentation_39382818"):   # D5
+        assert g5[k]["labels"]["threshold_decision_basis"] == "threshold_free", k
+        assert g4[k]["labels"]["threshold_selection_status"] == "not_reported_in_accessible_text", k   # v0.4 gold frozen
 
 
 def test_holdout_refuses_v05(monkeypatch):
@@ -162,3 +166,22 @@ def test_d4_threshold_free_definition_names_all_threshold_metrics():
 def test_d4_changes_no_derivation():
     rec = derive_v5(AuditFactsV5.model_validate(base(evaluation_is_threshold_free=True)))
     assert labels(rec) == ("not_applicable",) * 3 and rec.threshold_decision_basis == DecisionBasis.THRESHOLD_FREE
+
+
+def test_d5_segmentation_wording_in_prompt_and_schema_only_for_v05():
+    from study_audit.schema_v5 import D5_EXAMPLES, D5_SEGMENTATION
+    head5 = audit.build_prompt("PMID:1", {"Methods": "x"}, schema_version="0.5").split("JSON output schema")[0]
+    head4 = audit.build_prompt("PMID:1", {"Methods": "x"}, schema_version="0.4").split("JSON output schema")[0]
+    desc5 = AuditFactsV5.model_json_schema()["properties"]["evaluation_is_threshold_free"]["description"]
+    desc4 = AuditFactsV4.model_json_schema()["properties"]["evaluation_is_threshold_free"]["description"]
+    # same wording in both places the model reads
+    assert D5_SEGMENTATION in head5 and D5_SEGMENTATION in desc5 and D5_EXAMPLES in head5
+    # the reason, the tuned-cut-off counterexample and the classifier boundary are all stated
+    assert "Dice itself depends on how the mask was made" in D5_SEGMENTATION
+    assert "any classifier (binary or multiclass) is not covered" in D5_SEGMENTATION
+    assert "tuned to 0.35 on the validation set" in D5_EXAMPLES
+    # D5 follows the complete threshold-free sentence instead of splitting it
+    assert head5.index("leave threshold_analyses empty.") < head5.index("Segmentation (D5)")
+    # v0.4 stays frozen
+    for text in (head4, desc4):
+        assert "D5" not in text and "Dice" not in text

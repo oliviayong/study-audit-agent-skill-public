@@ -7,6 +7,12 @@ D4 (discovery v0.5 run): names the all-threshold metrics (C-index, Brier/IBS, ti
 calibration and decision curves) in the threshold-free definition; survival risk groups at a cut-off are a
 selected threshold. A definition change only: the derivation is unchanged.
 
+D5 (discovery gold review 2026-12-03, decision 3; c040, c042): when no cut-off on the probability map is
+stated, a pixel/voxel segmentation network's default output involves no chosen threshold, so its overlap
+metrics (Dice, IoU, Hausdorff) count as threshold-free. Without D5 the rubric was silent on this, and D4's
+"no class decision" wording pushed c042 to `selected_threshold`. Scope is narrow: a stated or tuned cut-off,
+a case-level decision from the mask, and every classifier are unchanged. A definition change only.
+
 D1 (discovery run 1, docs/discovery_v04_run1.md): v0.4 had two homes for an evaluation, "thresholded
 analysis" and "threshold-free". A multiclass model that outputs the most probable class (argmax / top-k)
 fits neither, so models recorded its accuracy/sensitivity as a threshold analysis with an unstated
@@ -66,6 +72,18 @@ class ThresholdFactsV5(ThresholdFacts):
 THRESHOLD_FREE_METRICS = ("ROC or sensitivity-specificity curves, AUC, time-dependent AUC, concordance index (C-index), "
                           "Brier score or integrated Brier score, calibration curves or slopes, decision curves")
 
+# D5: one wording, used verbatim in the field description and in the v0.5 prompt (test checks both).
+D5_SEGMENTATION = (
+    "Segmentation (D5): when no cut-off on the probability map is stated anywhere, a pixel/voxel segmentation "
+    "network's default output has no chosen threshold, so its Dice, IoU/Jaccard, Hausdorff or surface distances "
+    "count as threshold-free. The reason is that no cut-off was chosen; Dice itself depends on how the mask was "
+    "made. A stated or tuned cut-off, a case-level decision from the mask, or any classifier (binary or "
+    "multiclass) is not covered.")
+D5_EXAMPLES = (
+    "Example threshold-free: 'Kidneys were segmented with nnU-Net; test-set Dice was 0.91' (no cut-off mentioned). "
+    "Example selected_threshold: 'The probability map threshold was tuned to 0.35 on the validation set, and Dice "
+    "was computed on the resulting mask' (selection_data development_data).")
+
 
 class AuditFactsV5(AuditFactsV4):
     audit_schema_version: Literal["0.5"]  # type: ignore[assignment]
@@ -73,7 +91,7 @@ class AuditFactsV5(AuditFactsV4):
         "True if every reported result of the evaluated model is computed over all thresholds, with no single "
         f"operating point or class decision of the model: {THRESHOLD_FREE_METRICS} (D4). Survival risk groups split "
         "at a cut-off (median, X-tile, fixed score) are a selected threshold, not threshold-free. Comparator "
-        "operating points do not count; an explicit statement is not needed (C7)."))
+        "operating points do not count; an explicit statement is not needed (C7). " + D5_SEGMENTATION))
     threshold_analyses: list[ThresholdFactsV5]  # type: ignore[assignment]
 
     def selected(self) -> list[ThresholdFactsV5]:
