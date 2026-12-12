@@ -141,7 +141,7 @@ def _live_models() -> tuple[Callable | None, Callable | None, Callable[[], float
     tracker = CallTracker(model, max_usd=float(os.getenv("STUDY_AUDIT_MCP_MAX_USD", DEFAULT_MAX_USD)))
     generate = tracker.wrap(openai_generator(model, instructions=AUDIT_INSTRUCTIONS), "audit")
     judge = tracker.wrap(openai_generator(model, instructions=JUDGE_INSTRUCTIONS), "judge")
-    return generate, judge, tracker.spent_usd
+    return generate, judge, lambda: tracker.spent_usd   # spent_usd is a property: read it at report time
 
 
 server = MCPServer(

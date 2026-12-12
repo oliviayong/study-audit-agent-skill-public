@@ -110,3 +110,22 @@ def test_mcp_tool_call_with_short_methods_returns_no_verdict(monkeypatch):
             result = await client.call_tool("audit_methods", {"paper_id": "PMID:1", "methods_text": "too short"})
             assert result.structured_content["status"] == "no_verdict"
     asyncio.run(main())
+
+
+def test_live_wiring_reports_cost_and_enforces_the_cap(monkeypatch):
+    """audit_methods with the real tracker and a fake OpenAI client: the cost is reported, and the cap stops calls."""
+    def generator(model, *, instructions, **_):
+        def call(prompt):
+            call.last_usage = {"input_tokens": 4000, "output_tokens": 800}
+            return json.dumps(FACTS) if instructions.startswith("Audit ONLY") else SUPPORTS
+        call.last_usage = None
+        return call
+    monkeypatch.setattr(mcp_server, "load_dotenv", lambda *a, **k: None)
+    monkeypatch.setattr(mcp_server, "openai_generator", generator)
+    monkeypatch.setenv("OPENAI_API_KEY", "TEST_KEY_NEVER_SENT")
+    monkeypatch.setenv("OPENAI_MODEL", "gpt-6.1-terra")
+    out = mcp_server.audit_methods(PID, METHODS)
+    assert out["status"] == "passed_checks" and out["cost_usd"] > 0
+    monkeypatch.setenv("STUDY_AUDIT_MCP_MAX_USD", "0.001")      # below the first call's cost
+    capped = mcp_server.audit_methods(PID, METHODS)
+    assert capped["status"] in ("error", "needs_review") and capped["status"] != "passed_checks"
