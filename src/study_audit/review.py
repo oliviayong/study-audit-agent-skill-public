@@ -2,6 +2,13 @@
 
     study-audit-review packet  --set discovery --out ~/Desktop/learnwise/gold_review_packet
     study-audit-review compare --set discovery --other-dir ~/Desktop/learnwise/gold_review_packet/gemini_output
+    study-audit-review packet  --set holdout --out ~/Desktop/learnwise/holdout_review_packet [--papers k1,k2]
+
+Packet rules by set:
+- discovery: unchanged since the 2026-12-03 review (rubric v0.4 text, v0.4 threshold-free wording, D1 added
+  inline), so that review stays reproducible.
+- holdout: the FROZEN v0.5 rubric and the v0.5 facts schema exactly as the audited model gets them, so both
+  annotators and the model apply one rulebook (docs/holdout_preregistration.md §4).
 
 Protocol (docs/annotation_guideline_v04.md §7):
 - Annotator A (Claude) writes the gold facts in gold/discovery_v05/ (v0.4 gold is the same facts without
@@ -32,7 +39,8 @@ LOCATION_GROUPS = {
                   "threshold_decision_basis"),
     "leakage": ("leakage_concern",),
 }
-RUBRIC = ROOT / "references" / "audit-rubric-v04.md"
+RUBRIC = ROOT / "references" / "audit-rubric-v04.md"          # discovery packet (historical)
+RUBRIC_V05 = ROOT / "references" / "audit-rubric-v05.md"      # holdout packet (frozen)
 
 FIELD_ZH = {
     "validation_type": "验证方式（内部/外部/两者）",
@@ -67,15 +75,7 @@ from your facts. You work independently: you will not see anyone else's answer.
 4. **Section names in quotes:** `Methods > <subsection title>` for `[METHODS]` text,
    `Main text > <section title>` for other body sections, `Supplement > <title>` for supplement sections.
 5. **Not stated means null / unstated.** Do not infer facts from tables or numbers. Do not guess.
-6. Use the rubric below for every definition. One addition to it, for multiclass models (v0.5 D1):
-   every entry in `threshold_analyses` has `kind`:
-   - `selected_threshold`: a cut-off on a score or probability was chosen (whether or not the paper
-     says how). Binary tasks are always this kind.
-   - `argmax`: the prediction is the most probable of MORE THAN TWO classes (or top-k), and no cut-off
-     was chosen anywhere. A multiclass task reported with accuracy / sensitivity / F1 / a confusion
-     matrix and no cut-off is `argmax`. An `argmax` entry has `criterion_quote: null`,
-     `selection_data: "unstated"`, `selection_data_quote: null`, `stated_purpose: "unstated"`,
-     `stated_purpose_quote: null`.
+{rule6}
 7. Set `"audit_schema_version": "0.5"` and `"source_scope": "full_text_methods"`.
 
 ## Output
@@ -106,7 +106,7 @@ analyses, `leakage` the leakage judgment.
 {example}
 ```
 
-## Rubric v0.4 (the definitions to apply)
+## {rubric_title}
 
 {rubric}
 
@@ -117,6 +117,19 @@ analyses, `leakage` the leakage judgment.
 
 {paper}
 """
+
+# Rule 6 as the discovery packet had it (kept verbatim so that review stays reproducible).
+RULE6_DISCOVERY = """6. Use the rubric below for every definition. One addition to it, for multiclass models (v0.5 D1):
+   every entry in `threshold_analyses` has `kind`:
+   - `selected_threshold`: a cut-off on a score or probability was chosen (whether or not the paper
+     says how). Binary tasks are always this kind.
+   - `argmax`: the prediction is the most probable of MORE THAN TWO classes (or top-k), and no cut-off
+     was chosen anywhere. A multiclass task reported with accuracy / sensitivity / F1 / a confusion
+     matrix and no cut-off is `argmax`. An `argmax` entry has `criterion_quote: null`,
+     `selection_data: "unstated"`, `selection_data_quote: null`, `stated_purpose: "unstated"`,
+     `stated_purpose_quote: null`."""
+RULE6_HOLDOUT = ("6. Use the rubric below (v0.5, frozen) for every definition, including `kind` for each threshold "
+                 "analysis (D1), the threshold-free metrics (D4) and segmentation default output (D5).")
 
 EXAMPLE = {
     "paper_id": "PMID:1", "audit_schema_version": "0.5", "source_scope": "full_text_methods",
@@ -150,11 +163,19 @@ def packet_schema() -> dict[str, Any]:
     return schema
 
 
-def build_packet(paper: dict[str, str], full_text: str) -> str:
+def build_packet(paper: dict[str, str], full_text: str, set_name: str = "discovery") -> str:
+    if set_name == "holdout":
+        rule6, title = RULE6_HOLDOUT, "Rubric v0.5, frozen (the definitions to apply)"
+        schema, rubric = AuditFactsV5.model_json_schema(), RUBRIC_V05
+    else:
+        rule6, title = RULE6_DISCOVERY, "Rubric v0.4 (the definitions to apply)"
+        schema, rubric = packet_schema(), RUBRIC
     return (INSTRUCTIONS
-            .replace("{schema}", json.dumps(packet_schema(), indent=1))
+            .replace("{rule6}", rule6)
+            .replace("{rubric_title}", title)
+            .replace("{schema}", json.dumps(schema, indent=1))
             .replace("{example}", json.dumps(EXAMPLE, indent=1))
-            .replace("{rubric}", RUBRIC.read_text(encoding="utf-8"))
+            .replace("{rubric}", rubric.read_text(encoding="utf-8"))
             .replace("{paper_key}", paper["paper_key"])
             .replace("{title}", paper["title"])
             .replace("{paper}", full_text))
@@ -186,16 +207,18 @@ README_ZH = """\
 """
 
 
-def write_packet(set_name: str, out: Path, *, fetch=None) -> list[Path]:
+def write_packet(set_name: str, out: Path, *, fetch=None, only: list[str] | None = None) -> list[Path]:
     from .candidates import extract_full_text, fetch_jats
     fetch = fetch or fetch_jats
     (out / "papers").mkdir(parents=True, exist_ok=True)
     (out / "gemini_output").mkdir(exist_ok=True)
     written = []
-    papers = papers_in(set_name)
+    papers = [p for p in papers_in(set_name) if only is None or p["paper_key"] in only]
+    if only is not None and len(papers) != len(set(only)):
+        raise SystemExit(f"not in the {set_name} set: {sorted(set(only) - {p['paper_key'] for p in papers})}")
     for p in papers:
         path = out / "papers" / f"{p['paper_key']}.md"
-        path.write_text(build_packet(p, extract_full_text(fetch(p["pmcid"]))), encoding="utf-8")
+        path.write_text(build_packet(p, extract_full_text(fetch(p["pmcid"])), set_name), encoding="utf-8")
         written.append(path)
     listing = "\n".join(f"- `{p['paper_key']}` — {p['title']}" for p in papers)
     (out / "README_中文.md").write_text(README_ZH.replace("{n}", str(len(papers))).replace("{papers}", listing),
@@ -205,11 +228,27 @@ def write_packet(set_name: str, out: Path, *, fetch=None) -> list[Path]:
 
 # --- compare ----------------------------------------------------------------------------------
 
+# A web chat app may render a URL inside a quote as a Markdown link, "[url](url)". Only that exact form,
+# where the link text IS the URL, is turned back into the URL: the quote's words are never changed, so a
+# quote that does not match the paper still fails the verbatim check.
+_AUTOLINK = re.compile(r"\[(https?://[^\]\s]+)\]\(\1\)")
+
+
+def unwrap_autolinks(obj: Any) -> Any:
+    """Undo Markdown autolinks in every `quote` string of an annotator reply."""
+    if isinstance(obj, dict):
+        return {k: (_AUTOLINK.sub(r"\1", v) if k == "quote" and isinstance(v, str) else unwrap_autolinks(v))
+                for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [unwrap_autolinks(v) for v in obj]
+    return obj
+
+
 def parse_other(text: str) -> dict[str, Any]:
     """The annotator's reply: a JSON object, possibly wrapped in a ```json fence or surrounded by prose."""
     fenced = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
     body = fenced.group(1) if fenced else text[text.find("{"): text.rfind("}") + 1]
-    return json.loads(body)
+    return unwrap_autolinks(json.loads(body))
 
 
 def other_record(base: dict[str, Any], reply: dict[str, Any], name: str) -> dict[str, Any]:
@@ -335,10 +374,11 @@ def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("packet", help="write the blind annotation packet (fetches full text from PMC)")
-    p.add_argument("--set", choices=["discovery"], required=True)
+    p.add_argument("--set", choices=["discovery", "holdout"], required=True)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--papers", help="comma-separated paper keys (default: the whole set), for batches")
     c = sub.add_parser("compare", help="compare a second annotator's replies with the gold")
-    c.add_argument("--set", choices=["discovery"], required=True)
+    c.add_argument("--set", choices=["discovery", "holdout"], required=True)
     c.add_argument("--other-dir", type=Path, required=True)
     c.add_argument("--name", default="gemini")
     c.add_argument("--report", type=Path, help="markdown report path (default: <other-dir>/../disagreements.md)")
@@ -346,7 +386,7 @@ def main(argv=None) -> None:
     if args.command == "packet":
         if (ROOT in args.out.resolve().parents) or args.out.resolve() == ROOT:
             raise SystemExit("write the packet outside the repository: it contains full paper text")
-        written = write_packet(args.set, args.out)
+        written = write_packet(args.set, args.out, only=args.papers.split(",") if args.papers else None)
         print(f"{len(written)} packets -> {args.out / 'papers'}; replies go to {args.out / 'gemini_output'}")
         return
     rep = compare(args.set, args.other_dir, args.name)

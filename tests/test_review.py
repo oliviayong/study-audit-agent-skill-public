@@ -65,3 +65,36 @@ def test_non_verbatim_quote_is_sent_back_not_compared(tmp_path):
 def test_labels_of_drops_argmax_for_v04_labels():
     labels = review.labels_of(gold()["facts"])
     assert labels["threshold_decision_basis"] == "selected_threshold" and labels["threshold_selection_status"] == "reported"
+
+
+def test_discovery_packet_is_unchanged_since_its_review():
+    """The 2026-12-03 discovery review must stay reproducible: same rules, schema and rubric text."""
+    import hashlib
+    text = review.build_packet({"paper_key": "d_x", "title": "T", "pmcid": "PMC1"}, "PAPER TEXT")
+    assert hashlib.sha256(text.encode()).hexdigest()[:16] == "e42b60f5c23704bd"
+
+
+def test_holdout_packet_uses_the_frozen_v05_rulebook_and_stays_blind():
+    from study_audit.schema_v5 import AuditFactsV5, D5_SEGMENTATION
+    h = {"paper_key": "h_x", "title": "T", "pmcid": "PMC1", "set": "holdout"}
+    text = review.build_packet(h, "## [METHODS] Methods\n\nPAPER BODY", "holdout")
+    assert review.RUBRIC_V05.read_text() in text                      # the whole frozen v0.5 rubric
+    assert "Rubric v0.4" not in text and "Rubric v0.5, frozen" in text
+    assert json.dumps(AuditFactsV5.model_json_schema(), indent=1) in text   # the schema the model gets, untouched
+    assert json.dumps(D5_SEGMENTATION)[1:-1] in text                  # D5 reaches the annotator
+    assert "PAPER BODY" in text and "h_x" in text
+    g = gold()                                                        # no gold, notes or model output
+    assert g["annotation"]["notes"][:60] not in text and g["facts"]["leakage_procedure_summary"] not in text
+
+
+def test_markdown_autolinks_in_quotes_are_unwrapped_and_nothing_else():
+    reply = {"facts": {"cohorts": [{"evidence": [{"section": "Methods > Data", "quote":
+             "from the TCGA database ([https://portal.gdc.cancer.gov](https://portal.gdc.cancer.gov)), which"}]}],
+             "assessment_note": "see [https://x.org](https://x.org)"}}
+    out = review.parse_other("```json\n" + json.dumps(reply) + "\n```")
+    assert out["facts"]["cohorts"][0]["evidence"][0]["quote"] == "from the TCGA database (https://portal.gdc.cancer.gov), which"
+    assert out["facts"]["assessment_note"] == "see [https://x.org](https://x.org)"     # only quotes are touched
+    # a link whose text differs from its target is not an autolink: left alone, so the verbatim check still fails
+    other = {"quote": "see [the portal](https://portal.gdc.cancer.gov)"}
+    assert review.unwrap_autolinks(other) == other
+

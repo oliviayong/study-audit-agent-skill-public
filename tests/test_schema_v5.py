@@ -144,11 +144,15 @@ def test_discovery_gold_v05_changes_only_the_argmax_papers():
         assert g4[k]["labels"]["threshold_selection_status"] == "not_reported_in_accessible_text", k   # v0.4 gold frozen
 
 
-def test_holdout_refuses_v05(monkeypatch):
+def test_holdout_run_still_refuses_v05(monkeypatch):
+    # Runs: v0.5 is allowed on the holdout only after step 3 of docs/holdout_preregistration.md §9.
     with pytest.raises(SystemExit, match="frozen v0.4"):
         pilot_run.main(["run", "--set", "holdout", "--schema-version", "0.5", "--mode", "preview"])
-    with pytest.raises(SystemExit, match="v0.4 only"):
-        gold_tools.main(["check", "--set", "holdout", "--version", "0.5"])
+
+
+def test_holdout_gold_accepts_only_frozen_versions():
+    # Gold: the registered plan scores v0.5 (primary) and v0.4 (comparison), so both gold sets are written.
+    assert gold_tools.HOLDOUT_GOLD_VERSIONS == ("0.4", "0.5")
 
 
 def test_d4_threshold_free_definition_names_all_threshold_metrics():

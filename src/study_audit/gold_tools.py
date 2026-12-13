@@ -35,6 +35,8 @@ LABEL_FIELDS = (
     "threshold_selection_status", "threshold_selection_data_source", "threshold_role", "leakage_concern",
 )
 SETS = ("discovery", "holdout")
+# Frozen rubrics the holdout is scored with: v0.5 primary, v0.4 comparison (docs/holdout_preregistration.md §3-4).
+HOLDOUT_GOLD_VERSIONS = ("0.4", "0.5")
 VERSION_FIELDS = {"0.4": LABEL_FIELDS, "0.5": LABEL_FIELDS + ("threshold_decision_basis",)}
 
 
@@ -217,8 +219,9 @@ def main(argv=None) -> None:
     c.add_argument("--version", choices=sorted(VERSION_FIELDS), default="0.4")
     c.add_argument("--require-final", action="store_true", help="also require annotation.status == 'final'")
     args = parser.parse_args(argv)
-    if args.set == "holdout" and args.version != "0.4":
-        raise SystemExit("holdout gold is v0.4 only: the holdout set is scored once with the frozen rubric")
+    if args.set == "holdout" and args.version not in HOLDOUT_GOLD_VERSIONS:
+        raise SystemExit(f"holdout gold must use a frozen rubric: {', '.join(HOLDOUT_GOLD_VERSIONS)} "
+                         "(docs/holdout_preregistration.md §4)")
     if args.command == "template":
         written = write_templates(args.set, version=args.version)
         print(f"{len(written)} new draft gold files in {gold_dir(args.set, args.version)}")
