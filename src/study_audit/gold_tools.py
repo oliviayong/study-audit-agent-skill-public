@@ -3,6 +3,7 @@
     study-audit-gold template --set holdout     # one draft gold file per assigned paper (never overwrites)
     study-audit-gold check --set holdout        # validate every gold file; exit 1 on any error
     study-audit-gold check --set holdout --require-final   # also require annotation_status 'final'
+    study-audit-gold derive-v04 --set holdout   # v0.4 holdout gold from the v0.5 gold (differences: D1, D5 only)
 
 A gold file holds FACTS (`AuditFactsV4`, or `AuditFactsV5` for v0.5 development gold); labels are derived by the version's `derive_audit`, exactly
 as for the pipeline. `check` enforces what the annotation guideline (docs/annotation_guideline_v04.md)
@@ -191,6 +192,69 @@ def check_set(set_name: str, *, directory: Path | None = None, inputs: Path = IN
     return report
 
 
+# --- derive the v0.4 holdout gold from the v0.5 gold -------------------------------------------
+# docs/holdout_preregistration.md §4: the two gold sets may differ only where the frozen rubrics define a
+# label differently. Same method as the discovery set (docs/changelog_v05.md):
+#   D1: argmax analyses do not exist in v0.4 -> dropped (`schema_v5._as_v4`);
+#   D5: segmentation default output is threshold-free in v0.5 only -> listed paper by paper, with the reason, in
+#       gold/holdout_d5_only_in_v05.json (private with the rest of the holdout gold until the holdout is scored).
+D5_OVERRIDES = ROOT / "gold" / "holdout_d5_only_in_v05.json"
+
+
+def d5_only_in_v05(path: Path | None = None) -> dict[str, str]:
+    path = path or D5_OVERRIDES
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+DERIVED_MARK = "DERIVED v0.4 gold"
+
+
+def derive_v04_record(rec5: dict[str, Any], d5: dict[str, str] | None = None) -> dict[str, Any]:
+    """The v0.4 gold record for a v0.5 holdout gold record (facts converted, nothing re-annotated)."""
+    d5 = d5_only_in_v05() if d5 is None else d5
+    from .schema_v5 import AuditFactsV5, _as_v4
+    if rec5.get("rubric_version") != "0.5" or rec5.get("facts") is None:
+        raise ValueError(f"{rec5.get('paper_key')}: needs a filled v0.5 gold record")
+    key = rec5["paper_key"]
+    facts = _as_v4(AuditFactsV5.model_validate(rec5["facts"])).model_dump(mode="json")
+    changes = []
+    dropped = [a for a in rec5["facts"]["threshold_analyses"] if a["kind"] == "argmax"]
+    if dropped:
+        changes.append(f"D1: {len(dropped)} argmax analysis dropped (no argmax in v0.4)")
+    if key in d5:
+        if not facts["evaluation_is_threshold_free"]:
+            raise ValueError(f"{key}: listed as a D5 override but not threshold-free in the v0.5 gold")
+        facts["evaluation_is_threshold_free"] = False
+        changes.append("D5: " + d5[key])
+    ann = dict(rec5["annotation"])
+    ann["annotators"] = list(ann["annotators"]) + ["Code: study-audit-gold derive-v04, from gold/holdout_v05"]
+    ann["notes"] = (f"{DERIVED_MARK} from gold/holdout_v05/{key}.json; "
+                    f"{'; '.join(changes) if changes else 'facts identical'}. " + ann["notes"])
+    return {**{k: v for k, v in rec5.items() if k not in ("annotation", "label_evidence_location", "facts")},
+            "rubric_version": "0.4", "annotation": ann,
+            "label_evidence_location": {f: rec5["label_evidence_location"][f] for f in label_fields("0.4")},
+            "facts": facts}
+
+
+def write_derived_v04(set_name: str = "holdout") -> list[Path]:
+    """Write gold/<set>_v04 from gold/<set>_v05. Overwrites empty templates, unreviewed drafts and earlier derived
+    files; refuses a hand-written record that was reviewed or finalized."""
+    src, dst = gold_dir(set_name, "0.5"), gold_dir(set_name, "0.4")
+    written = []
+    for p in sorted(src.glob("*.json")):
+        out = dst / p.name
+        if out.exists():
+            old = json.loads(out.read_text(encoding="utf-8"))
+            ann = old.get("annotation") or {}
+            if (old.get("facts") is not None and ann.get("status") != "draft"
+                    and not ann.get("notes", "").startswith(DERIVED_MARK)):
+                raise SystemExit(f"{out} holds reviewed hand-written facts; not overwriting")
+        rec4 = derive_v04_record(json.loads(p.read_text(encoding="utf-8")))
+        out.write_text(json.dumps(rec4, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        written.append(out)
+    return written
+
+
 def _print_report(rep: dict[str, Any]) -> None:
     for key, r in rep["papers"].items():
         mark = "OK " if not r["errors"] else "ERR"
@@ -218,7 +282,13 @@ def main(argv=None) -> None:
     c.add_argument("--set", choices=SETS, required=True)
     c.add_argument("--version", choices=sorted(VERSION_FIELDS), default="0.4")
     c.add_argument("--require-final", action="store_true", help="also require annotation.status == 'final'")
+    d = sub.add_parser("derive-v04", help="write the v0.4 holdout gold from the v0.5 holdout gold (D1, D5 only)")
+    d.add_argument("--set", choices=("holdout",), default="holdout")
     args = parser.parse_args(argv)
+    if args.command == "derive-v04":
+        written = write_derived_v04(args.set)
+        print(f"{len(written)} v0.4 gold files derived in {gold_dir(args.set, '0.4')}")
+        return
     if args.set == "holdout" and args.version not in HOLDOUT_GOLD_VERSIONS:
         raise SystemExit(f"holdout gold must use a frozen rubric: {', '.join(HOLDOUT_GOLD_VERSIONS)} "
                          "(docs/holdout_preregistration.md §4)")
