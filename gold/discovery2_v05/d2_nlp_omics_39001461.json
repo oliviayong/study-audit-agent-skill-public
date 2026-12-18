@@ -1,0 +1,106 @@
+{
+  "paper_key": "d2_nlp_omics_39001461",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "39001461",
+  "pmcid": "PMC11240534",
+  "title": "Immunological Signatures for Early Detection of Human Head and Neck Squamous Cell Carcinoma through RNA Transcriptome Analysis of Blood Platelets.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11240534/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Binary classification with accuracy/sensitivity/specificity, threshold not stated -> selected_threshold unstated. Leakage: the variance filter is unsupervised and its data unstated -> gap, no concern. The TCGA analyses are expression comparisons, not evaluations of the classifier. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "GSE183635 platelet RNA-seq, HNSCC (101) and asymptomatic controls (143): 70% training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.6. Machine Learning",
+            "quote": "The dataset was split into training and testing sets, with 70% of the data used for training and 30% for testing."
+          }
+        ]
+      },
+      {
+        "name": "30% test set",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.6. Machine Learning",
+            "quote": "The model performance was evaluated on the test set, and key metrics such as accuracy, sensitivity, and specificity were calculated from the confusion matrix."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > 2.6. Machine Learning",
+      "quote": "For the SVM model, hyperparameter tuning was performed using a grid search approach with 10-fold cross-validation repeated 10 times (repeatedcv)."
+    },
+    "development_tuning_method": "Grid search with repeated 10-fold cross-validation on the training set",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "HNSCC vs control classification on the test set (accuracy, sensitivity, specificity from the confusion matrix)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.6. Machine Learning",
+            "quote": "The model performance was evaluated on the test set, and key metrics such as accuracy, sensitivity, and specificity were calculated from the confusion matrix."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether the top-500 variance filter was computed on the training set or on all samples is not stated (unsupervised).",
+      "Whether the DESeq2/WGCNA analyses used to prioritise genes overlap with the ML features is not stated."
+    ],
+    "leakage_uncertainties": "The ML features are the top-500 most variable genes, an unsupervised filter.",
+    "external_independence_limitations": "Single public dataset for the ML evaluation; TCGA/GTEx analyses compare expression only.",
+    "assessment_note": "Platelet RNA-seq (GSE183635) for HNSCC detection: DEG/WGCNA/pathway analyses, and MLSeq classifiers (SVM, NSC, PLDA, voom-based) on the top-500 variable genes with a 70/30 split and repeated 10-fold CV tuning; signature genes examined in TCGA.",
+    "paper_id": "PMID:39001461",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

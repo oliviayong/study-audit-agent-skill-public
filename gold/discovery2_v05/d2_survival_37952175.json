@@ -1,0 +1,101 @@
+{
+  "paper_key": "d2_survival_37952175",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "37952175",
+  "pmcid": "PMC10663986",
+  "title": "PiDeeL: metabolic pathway-informed deep learning model for survival analysis and pathological classification of gliomas.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10663986/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "The Methods section describes data and models only; the evaluation design (repeated 5-fold CV, validation fold, patient-disjoint folds) is in Results -> validation and leakage evidence main_text. Primary task survival with C-index -> threshold-free (D4). The classification task is in the supplement (not checked); the simulated-label external dataset is a simulation experiment (C5), not a cohort. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Strasbourg glioma HRMAS NMR spectra (384 patients), training folds",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1 Dataset",
+            "quote": "The resulting set of 384 HRMAS NMR spectra contains one sample per glioma patient and is composed of 299 (77.9%) aggressive and 85 (22.1%) benign tumors whose subtype and grade information are provided in Supplementary Table S1."
+          }
+        ]
+      },
+      {
+        "name": "Validation fold of each cross-validation iteration (hyperparameter selection, early stopping)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > 3 Results",
+            "quote": "During iteration i of the cross-validation setup, Cox-PH, CWGB, and RSF models were tested on the fold i, validated on fold (i+1)mod5 and trained on the remaining three folds."
+          }
+        ]
+      },
+      {
+        "name": "Test folds of 5-fold cross-validation repeated three times",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > 3 Results",
+            "quote": "Before each iteration, we shuffle and divide our dataset into training, validation, and test set such that no sample or patient is shared across folds."
+          },
+          {
+            "section": "Main text > 3 Results",
+            "quote": "The results discussed hereafter are with respect to the predictive capability of models on the test split."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Hyperparameter configuration selected on the validation fold (details in Supplementary S1.3); early stopping for deep models",
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether metabolite-quantification preprocessing was fit on all spectra is described only in the supplement."
+    ],
+    "leakage_uncertainties": "From Methods alone no evaluation design is described; the Results state patient-disjoint folds.",
+    "external_independence_limitations": "The 'independent' Firdous dataset has simulated survival labels (a simulation, not recorded as a cohort).",
+    "assessment_note": "Pathway-informed MLP (PiDeeL) vs Cox-PH, CWGB, RSF, DeepHit, PC-Hazard and DeepSurv for glioma survival from HRMAS NMR metabolite concentrations; repeated 5-fold CV with patient-disjoint train/validation/test folds; C-index. The pathological classification task is reported in the supplement.",
+    "paper_id": "PMID:37952175",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

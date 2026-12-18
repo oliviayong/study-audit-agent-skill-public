@@ -1,0 +1,120 @@
+{
+  "paper_key": "d2_external_only_39640208",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "external_only",
+  "pmid": "39640208",
+  "pmcid": "PMC11617751",
+  "title": "External validation of SpineNetV2 on a comprehensive set of radiological features for grading lumbosacral disc pathologies.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11617751/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Two decision kinds: multiclass gradings are argmax (D1); binary features reported with precision/recall/MCC have an unstated cut-off -> selected_threshold, selection unstated. Leakage: post-hoc exclusion of poorly performing images and AI-assisted reference grading recorded in uncertainties, not as leakage (R6: selection bias). Alternative: potential_concern for exclusion informed by test-set model output. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "SpineNetV2 training data: GENODISC and Oxford Whole Spine (original study)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > SpineNetV2",
+            "quote": "The training set of SpineNetV2 consists of MRIs sourced from patients participating in the GENODISC project [7], and from the Oxford Whole Spine (OWS) dataset."
+          }
+        ]
+      },
+      {
+        "name": "X-Ray Service s.r.l. clinic, 353 lumbar MRI scans / 1,747 discs (Sep 2021-Feb 2023)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Dataset",
+            "quote": "A total of 1,615 spine MRI scans, collected between September 2021 and February 2023 at X-Ray Service s.r.l clinic [31] are considered."
+          },
+          {
+            "section": "Methods > SpineNetV2",
+            "quote": "The SpineNetV2 project also provides publicly accessible Python code with pretrained model parameters and weights [26] which we exploit to process the spine MRI collection at X-Ray Service s.r.l. clinic."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "argmax",
+        "analysis": "Multiclass gradings (Pfirrmann 1-5, disc narrowing 1-4, central canal stenosis 1-4): accuracy, F1 and agreement",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > SpineNetV2",
+            "quote": "SpineNetV2 [30] is a state-of-the-art open-source AI model which leverages a deep convolutional neural networkarchitecture for simultaneous grading of lumbar intervertebral disc (IVD) radiological features through multitask multiclass training."
+          }
+        ]
+      },
+      {
+        "kind": "selected_threshold",
+        "analysis": "Binary features (spondylolisthesis, endplate defects, marrow change, foraminal stenosis, herniation): accuracy, precision, recall, F1, balanced accuracy, MCC",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Agreement and reliability metrics",
+            "quote": "This study employs the following metrics to evaluate the level of agreement and assess the model's performance:1.Accuracy: measures the overall correctness of predictions:Accuracy=NumberofCorrectPredictionsTotalNumberofPredictions;2.Precision: evaluates the proportion of true positives among all predicted positives:Precision=TPTP+FP;where TP are True Positives, and FP are False Positives."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "Images with a noticed performance drop (artifacts) were excluded from the validation set after the model was run, and the reference grades were made by radiologists who saw the model's predictions. Both bias the evaluation but are selection / reference-standard issues, not leakage (rubric R6).",
+    "external_independence_limitations": "Single clinic, one 0.3 T scanner.",
+    "assessment_note": "External validation of the open-source SpineNetV2 (pretrained weights, unchanged) for 11 lumbar disc features on a new clinic's MRIs, against AI-assisted radiologist grades.",
+    "paper_id": "PMID:39640208",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

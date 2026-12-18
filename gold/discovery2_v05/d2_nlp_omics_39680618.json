@@ -1,0 +1,127 @@
+{
+  "paper_key": "d2_nlp_omics_39680618",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "39680618",
+  "pmcid": "PMC11649138",
+  "title": "DFASGCNS: A prognostic model for ovarian cancer prediction based on dual fusion channels and stacked graph convolution.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11649138/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION (leakage): whole-cohort preprocessing is explicit ('calculated over all patients', unsupervised), label-using RLASSO has no stated training-only restriction, and no evaluation split is described -> potential_concern. Alternative: not_assessable. The GEO 'external validation' retrains per dataset -> recorded as same-source internal evaluations, not external. Threshold: ACC/F1 of a binary classifier, threshold unstated. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA-OV multi-omics, 325 patients (training)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data preprocessing",
+            "quote": "The first step is to intersect the samples of the mRNA expression, DNA methylation, miRNA expression and CNV data sets to obtain 325 common samples in the cross dataset."
+          }
+        ]
+      },
+      {
+        "name": "TCGA-OV evaluation (split not described in Methods)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Evaluation metrics",
+            "quote": "In this paper, the performance of DFASGCNS in predicting ovarian cancer prognosis was evaluated using the following evaluation metrics: accuracy (ACC), F1-score, and the area under the receiver operating characteristic curve (AUC)."
+          }
+        ]
+      },
+      {
+        "name": "Four GEO datasets, each split 70/30 ten times (model retrained per dataset)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "To ensure the objectivity and comparability of the experimental results, the GEO datasets were randomly divided into 70% training set and 30% testing set, and this process was repeated 10 times to ensure the independence and randomness of training and testing data."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Main text > Results",
+      "quote": "Its selection is determined through cross-validation on the training data."
+    },
+    "development_tuning_method": "Neighbourhood size k by cross-validation on the training data; K = 100 RF features and 5 graph layers chosen for best predictive performance",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "High vs low prognostic risk classification by the softmax classifier (accuracy, F1)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Evaluation metrics",
+            "quote": "In this paper, the performance of DFASGCNS in predicting ovarian cancer prognosis was evaluated using the following evaluation metrics: accuracy (ACC), F1-score, and the area under the receiver operating characteristic curve (AUC)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Preprocessing (median imputation, variance filtering 'calculated over all patients', z-scoring) is done on all 325 patients, and RLASSO feature selection uses the prognosis labels with no stated restriction to training samples; the k-nearest-neighbour patient graph is built over the samples, and no training/test split for TCGA is described in Methods.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Data preprocessing",
+        "quote": "Thirdly, due to the large number of omics data features, the variance threshold method was applied to select the features with variance, calculated over all patients, higher than the given threshold [32,33], the variance thresholds of mRNA, DNA methylation and CNV were initially determined to be 7, 0.02 and 0.1 respectively."
+      },
+      {
+        "section": "Methods > Feature selection method: RLASSO",
+        "quote": "To identify features highly correlated with ovarian cancer prognosis, this study introduces the use of a random forest and the RLASSO feature selection method."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The TCGA evaluation design (split or cross-validation) and the data used for RLASSO are not stated in Methods.",
+      "Whether test samples are nodes of the patient graph during training (transductive GCN) is not stated."
+    ],
+    "leakage_uncertainties": "The 'external validation' on GEO retrains the model within each dataset, so it is not an external test of the TCGA model.",
+    "external_independence_limitations": "No external test of the TCGA-trained model.",
+    "assessment_note": "DFASGCNS: attention-weighted multi-omics fusion with a stacked GCN on a fused patient graph to classify ovarian cancer prognosis (high/low risk) in TCGA-OV; RLASSO feature selection; GEO datasets re-split 70/30; median risk groups for log-rank tests (secondary).",
+    "paper_id": "PMID:39680618",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

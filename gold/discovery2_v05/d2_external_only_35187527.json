@@ -1,0 +1,121 @@
+{
+  "paper_key": "d2_external_only_35187527",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "external_only",
+  "pmid": "35187527",
+  "pmcid": "PMC8847784",
+  "title": "Integration and Validation of a Natural Language Processing Machine Learning Suicide Risk Prediction Model Based on Open-Ended Interview Language in the Emergency Department.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8847784/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Primary results AUC/Brier (threshold-free); the multi-threshold Table 3 is recorded as a secondary selected_threshold analysis with selection unstated, so threshold labels derive from it. Alternative: treat Table 3 as a sweep and the evaluation as threshold-free. LOSO CV recorded as an internal final-evaluation cohort at patient level. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "ACT and STM combined dataset, 440 interviews (training and tuning of the final model)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > External Validation",
+            "quote": "For external validation, a model was trained and tuned on the complete ACT and STM dataset (controls, suicidal, and mentally ill), and then used to predict suicidal risk from the language samples collected in this study."
+          }
+        ]
+      },
+      {
+        "name": "ACT and STM, leave-one-subject-out cross-validation (internal validation)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Internal Validation",
+            "quote": "For internal validation in this study, we performed a leave-one-subject-out cross-validation for the combined ACT and STM dataset comprised of 440 participant interviews using only linguistic data."
+          }
+        ]
+      },
+      {
+        "name": "This study: 70 interviews from two EDs",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Study Design",
+            "quote": "This case-control study sought to externally validate an NLP/ML model trained on data collected from the ACT and STM studies, and therefore aimed to keep procedures as consistent as possible between those studies."
+          },
+          {
+            "section": "Methods > Data Analysis",
+            "quote": "During model testing using data from this study, a participant's language was fed into the model, and a probability for belonging to the case group was returned."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Data Analysis",
+      "quote": "Scikit-learn's SelectKBest function was used to identify features with the highest ANOVA F-value, with the number of features selected as a tunable hyperparameter to optimize model performance, including 1024, 2048, 4096, and “all” features."
+    },
+    "development_tuning_method": "Number of SelectKBest features and SVM hyperparameters (C, kernel, gamma, class weight) tuned on the ACT and STM data; the tuning procedure is not stated",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Sensitivity, specificity, PPV and NPV at several probability thresholds (Table 3)",
+        "supports_primary_results": false,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Data Analysis",
+            "quote": "Additional classification metrics were calculated for different probability thresholds to classify a new interview as positive (suicidal)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether SelectKBest feature selection, scaling and hyperparameter tuning were refit inside each leave-one-subject-out fold of the internal validation is not stated."
+    ],
+    "leakage_uncertainties": "The external cohort was collected separately in a later study at two EDs; no step uses it in training.",
+    "external_independence_limitations": "Same interview protocol and research group as the development studies.",
+    "assessment_note": "NLP/SVM suicide-risk model trained on ACT+STM interviews, externally validated on 70 ED interviews. Primary metrics AUC and Brier; Table 3 gives sensitivity/specificity at several probability thresholds with no stated selection.",
+    "paper_id": "PMID:35187527",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "paper_key": "d2_temporal_32031645",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "32031645",
+  "pmcid": "PMC12068827",
+  "title": "Prospective and External Evaluation of a Machine Learning Model to Predict In-Hospital Mortality of Adults at Time of Admission.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12068827/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (test separation): random split of encounters, patients have repeat hospitalizations -> image_or_record_level and potential_concern. Alternative: no_concern with a reporting gap, since overlap is not documented. DECISION 2 (threshold): two secondary operating-point analyses; listed in text order, so the primary threshold fields derive from the 'various thresholds' table (insufficient_evidence). The 20%-PPV threshold has a stated criterion but the data it was set on are not stated; if it were taken as primary, status would be reported, data source unclear. | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> confirmed_procedural_issue (leakage rule L)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Hospital A 2014-2015, 75% of encounters (training)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Model Training and Development",
+            "quote": "We randomly selected 75% of encounters for model training and held out 25% for testing."
+          }
+        ]
+      },
+      {
+        "name": "Hospital A 2014-2015, 25% held-out encounters (test)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Model Training and Development",
+            "quote": "We randomly selected 75% of encounters for model training and held out 25% for testing."
+          },
+          {
+            "section": "Methods > Statistical Analysis",
+            "quote": "We obtained 95% confidence intervals for the AUROC, AUPRC, and calibration plot by bootstrapping the observations of the test data."
+          }
+        ]
+      },
+      {
+        "name": "Hospital A, Mar-Aug 2018 (retrospective temporal validation)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Retrospective Validations",
+            "quote": "A separate cohort of 16 122 hospitalizations representing 13 094 unique adult patients admitted to this same quaternary academic hospital (hospital A) from March 1, 2018, to August 31, 2018, was used to assess temporal generalizability."
+          }
+        ]
+      },
+      {
+        "name": "Hospitals B and C, Mar-Aug 2018 (external validation)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Retrospective Validations",
+            "quote": "Two separate cohorts from different community-based hospitals (hospital B and hospital C) were used to assess external generalizability."
+          }
+        ]
+      },
+      {
+        "name": "Hospital A, Feb-Apr 2019 (prospective silent validation)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Prospective Validation",
+            "quote": "The prospective cohort consisted of 5273 hospitalizations representing 4525 unique adult patients admitted between February 14, 2019, and April 15, 2019."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Model Training and Development",
+      "quote": "Initial tests demonstrated superior performance of gradient-boosting models compared with random forest and regression models, so we selected a gradient-boosting model using the Python programming language (Python Software Foundation) with the XGBoost package24,25 as our base model, with parameters chosen using cross-validation."
+    },
+    "development_tuning_method": "XGBoost parameters chosen by cross-validation and isotonic calibration with 10-fold CalibratedClassifierCV, within the training data",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Sensitivity, specificity, PPV and alarms per day at various risk thresholds",
+        "supports_primary_results": false,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical Analysis",
+            "quote": "Additionally, to assess performance in a manner that is meaningful to operational stakeholders, sensitivity, specificity, positive predictive value (PPV), and number of true and false alarms per day were generated for various risk thresholds."
+          }
+        ]
+      },
+      {
+        "kind": "selected_threshold",
+        "analysis": "Subpopulation sensitivity, specificity and PPV at the threshold giving 20% PPV overall",
+        "supports_primary_results": false,
+        "criterion_quote": {
+          "section": "Methods > Statistical Analysis",
+          "quote": "Sensitivity, specificity, and PPV were obtained for each subpopulation using a set risk threshold that resulted in a PPV of 20% across the entire population."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical Analysis",
+            "quote": "Sensitivity, specificity, and PPV were obtained for each subpopulation using a set risk threshold that resulted in a PPV of 20% across the entire population."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "confirmed_procedural_issue",
+    "leakage_procedure_summary": "The development data were randomly split by encounters rather than patients, and the authors explicitly confirm that patients with multiple encounters occurred in both training and validation sets. They quantify overlap between hospital A training patients and the hospital A, B, and C test sets and acknowledge potential bias from repeated predictions for the same patients.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Model Training and Development",
+        "quote": "We randomly selected 75% of encounters for model training and held out 25% for testing."
+      },
+      {
+        "section": "Main text > Limitations",
+        "quote": "Eighth, a small percentage of patients with multiple encounters were represented both in the training and validation sets."
+      },
+      {
+        "section": "Main text > Limitations",
+        "quote": "On further inspection, we found that of the patients in the hospital A training set, 4.5% were in the hospital A test set, 1.2% were in the hospital B test set, and 0.4% were in the hospital C test set."
+      },
+      {
+        "section": "Main text > Limitations",
+        "quote": "As a result, model performance in validation sets may be biased by multiple predictions of the same patient with multiple encounters."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data used for the initial model comparisons are not specified.",
+      "The text does not explicitly state that parameter cross-validation and isotonic calibration were restricted to the 75% training encounters."
+    ],
+    "leakage_uncertainties": "Patient overlap is explicit for the reported hospital A, B, and C test sets, but overlap with the prospective cohort is not quantified. The text documents shared patients rather than reuse of identical encounters, and the magnitude of any resulting performance bias is uncertain.",
+    "external_independence_limitations": "Hospitals B and C belong to the same health system and EHR.",
+    "assessment_note": "XGBoost in-hospital mortality model (Duke): random 75/25 encounter split, retrospective temporal and two-hospital external validation, prospective silent validation. AUROC/AUPRC primary; operating-point metrics at various thresholds and at a 20%-PPV threshold are secondary.",
+    "paper_id": "PMID:32031645",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

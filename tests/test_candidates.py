@@ -201,3 +201,20 @@ def test_full_text_marks_methods_and_drops_abstract_references_and_admin_section
     assert "## Supplement > Training details" in text and "## Supplement > Data Availability" in text
     for gone in ("Abstract with", "Other paper", "FFFF", "Click here"):
         assert gone not in text
+
+
+def test_largest_remainder_is_proportional_and_sums_to_total():
+    q = c.largest_remainder({"a": 27, "b": 14, "c": 10}, 30)
+    assert sum(q.values()) == 30 and q == {"a": 16, "b": 8, "c": 6}
+    with pytest.raises(ValueError):
+        c.largest_remainder({"a": 2}, 3)
+
+
+def test_assign_round2_skips_round1_papers_and_uses_every_eligible_paper():
+    rows = screened("alpha", 6) + screened("beta", 3) + screened("beta", 2, eligible="no")
+    out, quota = c.assign_round2(rows, config=CONFIG, seed=7, holdout_total=4, exclude_pmids={"alpha0"})
+    assert out == c.assign_round2(rows, config=CONFIG, seed=7, holdout_total=4, exclude_pmids={"alpha0"})[0]
+    assert "alpha0" not in {r["pmid"] for r in out} and len(out) == 8
+    assert quota == {"alpha": 3, "beta": 1, "manual_s": 0}
+    assert sum(r["set"] == "holdout2" for r in out) == 4
+    assert all(r["paper_key"].startswith(("h2_", "d2_")) for r in out)

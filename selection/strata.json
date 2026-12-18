@@ -93,5 +93,10 @@
         "holdout": 3
       }
     }
+  },
+  "round2": {
+    "seed": 20261215,
+    "holdout_total": 100,
+    "note": "Owner decision 2026-12-15: scale up. Pool = every eligible candidate not in assignment.csv (round-4 search + round-4 leakage_positive, 165 papers). holdout2 = 100, allocated to strata in proportion to eligible counts (largest remainder); every other pool paper goes to discovery2. Round 1 (assignment.csv, both sets) becomes development. Written to selection/assignment_r2.csv by `study-audit-candidates assign --round 2`."
   }
 }

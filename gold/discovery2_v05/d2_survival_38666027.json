@@ -1,0 +1,121 @@
+{
+  "paper_key": "d2_survival_38666027",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "38666027",
+  "pmcid": "PMC11044683",
+  "title": "Machine learning-based identification of a consensus immune-derived gene signature to improve head and neck squamous cell carcinoma therapy and outcome.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11044683/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (leakage): best of 85 combinations by highest C-index after applying them to all cohorts -> model selection on the validation cohorts -> confirmed_procedural_issue. Alternative: potential_concern, since the text does not say outright that validation C-indices drove the choice. DECISION 2: primary metrics are C-index/ROC; survminer risk groups are a secondary selected threshold (D4). | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA-HNSC (n = 519), training cohort",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine learning-derived CIDGS",
+            "quote": "(1) Kaplan-Meier analysis was applied to identify prognostic genes in the TCGA-HNSC cohort."
+          }
+        ]
+      },
+      {
+        "name": "GSE41613 (n = 97) and GSE42743 (n = 103), validation cohorts",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Review of datasets",
+            "quote": "We enrolled 719 patients from three cohorts: TCGA-HNSC (n = 519), GSE41613 (n = 97), and GSE42743 (n = 103)."
+          },
+          {
+            "section": "Methods > Machine learning-derived CIDGS",
+            "quote": "(3) A total of 85 algorithm combinations were applied to all included cohorts."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Machine learning-derived CIDGS",
+      "quote": "Moreover, a 10-fold cross-validation was used for a grid search on all pairs."
+    },
+    "development_tuning_method": "Per-algorithm tuning by 10-fold cross-validation (RSF grid, glmnet lambda/alpha, CoxBoost, plsRcox, SuperPC, GBM); final signature chosen as the combination with the highest C-index across cohorts",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "High/low CIDGS groups at the survminer optimal cut-off (Kaplan-Meier, group comparisons)",
+        "supports_primary_results": false,
+        "criterion_quote": {
+          "section": "Methods > Statistical analysis",
+          "quote": "R package “survminer” was used to identify the optimal cutoff value."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical analysis",
+            "quote": "R package “survminer” was used to identify the optimal cutoff value."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "confirmed_procedural_issue",
+    "leakage_procedure_summary": "The 85 algorithm combinations were applied to all cohorts, including the GEO validation cohorts, and the final signature was chosen as the one with the highest C-index, so the validation cohorts were used to select the model whose validation C-index is then reported.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Machine learning-derived CIDGS",
+        "quote": "(3) A total of 85 algorithm combinations were applied to all included cohorts."
+      },
+      {
+        "section": "Methods > Machine learning-derived CIDGS",
+        "quote": "The best signature was defined as that with the highest C-index."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The cohort on which the survminer cut-off was set is not stated."
+    ],
+    "leakage_uncertainties": "Which cohorts' C-indices enter the 'highest C-index' choice is not spelled out; 'all included cohorts' includes the validation cohorts.",
+    "external_independence_limitations": "Public GEO cohorts; IMvigor210 and GSE78220 test immunotherapy response in other cancers, a different task.",
+    "assessment_note": "Machine-learning-derived immune signature (CIDGS) for HNSCC prognosis: 10 algorithms / 85 combinations fit in TCGA-HNSC, evaluated in two GEO cohorts by C-index and ROC; survminer cut-off for high/low groups; immunotherapy cohorts as secondary validation.",
+    "paper_id": "PMID:38666027",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

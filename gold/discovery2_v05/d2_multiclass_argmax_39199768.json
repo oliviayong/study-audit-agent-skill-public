@@ -1,0 +1,120 @@
+{
+  "paper_key": "d2_multiclass_argmax_39199768",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "multiclass_argmax",
+  "pmid": "39199768",
+  "pmcid": "PMC11351641",
+  "title": "Enhancing Dermatological Diagnostics with EfficientNet: A Deep Learning Approach.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11351641/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Argmax six-class task (D1). Image-level split without patient information -> image_or_record_level separation and reporting gaps, not a concern (no described procedure implying overlap). Alternative: potential_concern if the shared 20% validation/test set is read as one set used for best-weight selection and testing. A four-class result is mentioned in the Discussion; also argmax. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Training set, 80% of 8222 images (authors' collection + ISIC 2019)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Description of the Training Dataset",
+            "quote": "The data were divided into training, validation, and testing sets, with the training set consisting of 80% of the data (6578 images) and the validation and test sets containing 20% (1644 images)."
+          }
+        ]
+      },
+      {
+        "name": "Validation set (learning-rate adjustment, best weights)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.4.1. Hyperparameters",
+            "quote": "A learning rate of 0.001 was initially chosen and adjusted during the training as a function of the validation accuracy and loss to facilitate model convergence."
+          }
+        ]
+      },
+      {
+        "name": "Test set (within the 20%, 1644 images)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Description of the Training Dataset",
+            "quote": "The data were divided into training, validation, and testing sets, with the training set consisting of 80% of the data (6578 images) and the validation and test sets containing 20% (1644 images)."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Learning rate reduction, early stopping and best-weight saving on validation accuracy/loss; hyperparameters in Table 2",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "argmax",
+        "analysis": "Six-class skin lesion classification (accuracy, per-class metrics)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Description of the Training Dataset",
+            "quote": "The dataset used in this study comprised 8222 images, covering six categories of dermatological lesions."
+          },
+          {
+            "section": "Methods > 2.4.1. Hyperparameters",
+            "quote": "The Categorical Cross-Entropy loss and Relu activation functions were employed for multi-class classification."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "The split is by image; whether images of the same lesion or patient are confined to one set is not stated.",
+      "The data used to compute the mean and standard deviation for standardisation are not stated.",
+      "Whether the validation and test sets are separate (they share the 20%, 1644 images) is not stated clearly."
+    ],
+    "leakage_uncertainties": "Augmentation is stated to balance the training set only.",
+    "external_independence_limitations": "No external set.",
+    "assessment_note": "EfficientNetB3 transfer learning for six skin-lesion classes on 8222 images (authors' collection + ISIC 2019), 80/20 image split into training and validation/test.",
+    "paper_id": "PMID:39199768",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

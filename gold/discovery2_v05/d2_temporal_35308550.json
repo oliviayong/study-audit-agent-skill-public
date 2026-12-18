@@ -1,0 +1,152 @@
+{
+  "paper_key": "d2_temporal_35308550",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "35308550",
+  "pmcid": "PMC8931475",
+  "title": "Prediction of Endometrial Carcinoma Using the Combination of Electronic Health Records and an Ensemble Machine Learning Method.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8931475/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (threshold data): 'training and validation cohorts' names the internal validation cohort, which is a final-evaluation cohort -> final_test_data (comparison_operating_point). Alternative: read 'validation' as the CV folds -> development_data, deployable_rule. DECISION 2 (leakage): LASSO and preprocessing are described before the split, but section order is not processing order (A3) -> reporting gaps, not a concern. Alternative: potential_concern if one reads the preprocessing section as applied to all enrolled patients. | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> potential_concern (leakage rule L)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TJH Nov 2012-Aug 2019, training cohort (80%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Model Development",
+            "quote": "The data from TJH obtained between November 2012 and August 2019 were randomly divided into two cohorts—the training and internal validation cohorts—at a ratio of 4:1, respectively."
+          }
+        ]
+      },
+      {
+        "name": "TJH Nov 2012-Aug 2019, internal validation cohort (20%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Model Development",
+            "quote": "The data from TJH obtained between November 2012 and August 2019 were randomly divided into two cohorts—the training and internal validation cohorts—at a ratio of 4:1, respectively."
+          },
+          {
+            "section": "Methods > Model Development",
+            "quote": "The well-fitted models were then tested using the test cohort."
+          }
+        ]
+      },
+      {
+        "name": "RHH cohort (external)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Model Development",
+            "quote": "The data from RHH and from TJH obtained between September 2019 and January 2021 were used as two external validation cohorts (termed here the RHH cohort and TJH2 cohort, respectively)."
+          }
+        ]
+      },
+      {
+        "name": "TJH2 cohort, TJH Sep 2019-Jan 2021 (temporal)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Model Development",
+            "quote": "The data from RHH and from TJH obtained between September 2019 and January 2021 were used as two external validation cohorts (termed here the RHH cohort and TJH2 cohort, respectively)."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Model Development",
+      "quote": "Five-fold cross-validation was applied to fine-tune the parameters of these models (Supplementary Figure 2)."
+    },
+    "development_tuning_method": "Five-fold cross-validation on the training cohort for model parameters; ensemble weights assigned manually",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "EC vs non-EC at probability 0.34 (accuracy, sensitivity, specificity, PPV, NPV, F1, kappa)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Model Development",
+          "quote": "We selected the threshold of 0.34 to assign the predicted incidence risk label by optimizing the F1 score for the training and validation cohorts."
+        },
+        "selection_data": "final_test_data",
+        "selection_data_quote": {
+          "section": "Methods > Model Development",
+          "quote": "We selected the threshold of 0.34 to assign the predicted incidence risk label by optimizing the F1 score for the training and validation cohorts."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Model Development",
+            "quote": "Probabilities of <0.34 were assigned to non-EC and otherwise to EC for all ML methods (Supplementary Figure 1)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The specific cohorts or cross-validation folds meant by 'training and validation cohorts' for threshold optimization are not enumerated.",
+      "The data used to fit predictive-mean-matching imputation, and whether imputation was fitted separately within training data or folds, are not stated.",
+      "The data on which LASSO feature selection was fitted relative to the cohort split are not stated.",
+      "The data used to estimate the mean and variance for StandardScaler are not stated.",
+      "The data used to rank the base models and assess the manually assigned ensemble weights are not stated."
+    ],
+    "leakage_uncertainties": "It is unclear whether threshold optimization used only development or cross-validation data, TJH1, or any external evaluation data; evaluation-cohort reuse is therefore a possibility rather than a documented fact. Section order alone was not used to infer that imputation, LASSO feature selection, or scaling occurred before the cohort split.",
+    "external_independence_limitations": "TJH2 is the same hospital, later period; RHH is an affiliated sub-centre.",
+    "assessment_note": "Ensemble (LR, RF, GBDT) for endometrial cancer from clinical, lab and ultrasound features; random 4:1 internal split, one external hospital and one temporal cohort. Threshold 0.34 by F1 on training and validation cohorts.",
+    "paper_id": "PMID:35308550",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "The 0.34 cutoff was selected by optimizing F1 for the 'training and validation cohorts', while operating-point performance is reported for cohorts called internal and external validation. The validation data entering threshold optimization are not enumerated, so reuse of an evaluation cohort cannot be excluded; the text does not explicitly state that RHH or TJH2 was used to choose the cutoff.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Model Development",
+        "quote": "We selected the threshold of 0.34 to assign the predicted incidence risk label by optimizing the F1 score for the training and validation cohorts."
+      },
+      {
+        "section": "Methods > Model Development",
+        "quote": "The data from RHH and from TJH obtained between September 2019 and January 2021 were used as two external validation cohorts (termed here the RHH cohort and TJH2 cohort, respectively)."
+      }
+    ]
+  }
+}

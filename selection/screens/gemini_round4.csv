@@ -1,0 +1,321 @@
+candidate_id,gemini_eligible,failed_criteria,reason
+c086,unsure,,The abstract describes external validation of FastVit_SA12 and ResNet18 models but does not clarify whether these models were previously developed elsewhere or trained as part of this study.
+c087,no,does_not_fit_stratum,The study develops new Light Gradient Boosting Machine models rather than exclusively performing external validation of an existing model.
+c088,yes,,"The study conducts an external validation on an independent outpatient cohort of a machine learning classifier previously developed for schizophrenia, with no new model development."
+c089,no,does_not_fit_stratum,"The study develops an automatic segmentation method in addition to externally validating an existing radiomics model, violating the requirement of no model development in the paper."
+c090,no,not_primary_ml_human_biomedical;does_not_fit_stratum;excluded_article_type,This is a commentary discussing machine learning evaluation steps rather than a primary research study performing external validation.
+c091,no,does_not_fit_stratum,"The study trains new random forest classifiers in addition to performing external validation, disqualifying it from the external_only stratum."
+c092,yes,,The study conducts an external validation of the existing SpineNetV2 deep learning model on a new human MRI dataset without training or developing a new model.
+c093,no,does_not_fit_stratum,The study develops a new deep learning system rather than solely performing an external validation of an existing model.
+c094,no,does_not_fit_stratum,"The study develops new machine learning models in addition to externally validating them, so it does not fit the external_only stratum."
+c095,no,does_not_fit_stratum,"The study develops new predictive models in addition to validating them, failing the external_only stratum requirement of having no model development."
+c096,no,does_not_fit_stratum,The study develops new machine-learning models rather than exclusively evaluating a previously existing model.
+c097,no,not_primary_ml_human_biomedical;excluded_article_type,"This is a corrigendum/erratum, not a primary research paper."
+c098,no,does_not_fit_stratum,The study trains new deep learning and logistic regression models on a cohort of 184 subjects rather than exclusively performing external validation of an existing model.
+c099,no,does_not_fit_stratum,"The study develops a new machine learning model in addition to performing external validation, which excludes it from the external_only stratum."
+c100,no,does_not_fit_stratum,"The study includes both the development and external validation of the deep learning model, disqualifying it from the external-validation-only stratum."
+c101,yes,,The study conducts an external validation of an existing machine learning model for predicting 90-day mortality after gastrectomy without developing a new model.
+c102,no,does_not_fit_stratum,"The study develops and trains new machine learning models in addition to validating them, failing the requirement of external validation only with no model development."
+c103,yes,,This is a primary research study externally validating a pre-existing ensemble deep-learning model (from the DREAM Challenge) on a new patient cohort without new model development.
+c104,yes,,"The study conducts an external validation of an existing, commercially available deep learning model for bone age assessment on real-world human data without developing a new model."
+c105,no,does_not_fit_stratum,The study develops new machine learning models in the paper rather than solely performing an external validation of an existing model.
+c106,yes,,The study conducts an external validation of an existing machine-learning model (Choi et al.'s CNN for IDH status prediction) on a new patient cohort without developing a new model.
+c107,no,does_not_fit_stratum,"The paper includes model development on a retrospective training cohort alongside validation on a prospective test set, failing the external_only stratum criterion of having no model development."
+c108,no,not_primary_ml_human_biomedical;excluded_article_type,"This is a discussion article without an abstract, not a primary research study evaluating a predictive machine learning model."
+c109,no,does_not_fit_stratum,"The study develops a new machine learning prediction algorithm and externally validates it, rather than performing an external validation of an existing model without development."
+c110,no,does_not_fit_stratum,"The study develops new machine learning models in addition to validating them, failing the requirement of the external_only stratum which excludes model development."
+c111,yes,,The study conducts an external validation of an existing machine-learning model (HSI) on a cohort of ICU patients without developing a new model.
+c112,no,does_not_fit_stratum,"The study develops and trains a model using MIMIC-CXR data in addition to performing external validation, disqualifying it from the external_only stratum."
+c113,unsure,,"The abstract describes an external validation of the BCN-MRI predictive model / BCN-RC 2 without developing a new model, but it does not specify whether the underlying model is machine learning or a conventional regression-based risk calculator."
+c114,no,does_not_fit_stratum,"The study develops new diagnostic machine-learning models (logistic regression, classification tree, random forest) rather than solely performing an external validation of an existing model."
+c115,no,does_not_fit_stratum,"The paper includes model development because it retrains, recalibrates, and updates the civilian model with new variables rather than performing external validation only."
+c116,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study develops and evaluates rule-based clinical code lists rather than a machine learning model, and it includes algorithm development rather than strictly external validation of an existing model."
+c117,unsure,,"It is unclear from the abstract whether the J-ACCESS model is considered a machine learning model rather than a traditional statistical risk score, and whether model updating/recalibration qualifies as development."
+c118,no,does_not_fit_stratum,The study involves retraining and model redevelopment rather than solely performing an external validation of an existing model without development.
+c119,no,not_primary_ml_human_biomedical,"The models evaluated (AVICH, ICH, and R2eD) are traditional clinical risk scores rather than machine learning models."
+c120,unsure,,"It is an external validation of an existing model, but it is unclear from the abstract whether the underlying Iowa regression algorithm qualifies as machine learning (especially as the authors call for future research to focus on machine learning)."
+c121,no,does_not_fit_stratum,"The study develops new predictive models on a training cohort before testing them, failing the requirement of external validation only without model development."
+c122,unsure,,"The study conducts an external validation of the existing Kidney Failure Risk Equation (KFRE), but it is unclear whether this standard Cox regression-based clinical equation is considered a machine-learning model."
+c123,yes,,The study conducts an external validation of three previously developed predictive logistic regression models on an independent cohort without developing new models.
+c124,unsure,,"The abstract describes external validation of four existing prediction models (Xie, Zhang, Allenbach) without specifying whether they are machine learning models or conventional regression-based clinical prediction rules."
+c125,unsure,,It is unclear from the abstract whether the previously derived mammographic texture feature (MMTEXT) constitutes a machine-learning model or a traditional handcrafted image marker.
+c126,unsure,,The abstract does not specify whether validation was performed using a temporal (later-period) split versus random split or cross-validation.
+c127,yes,,The study develops a deep learning model for large vessel occlusion detection on human CTA data and evaluates it on a time-independent (temporal) validation set.
+c128,yes,,"The study develops machine learning models on pediatric clinical data and performs temporal validation on an independent, later-period cohort."
+c129,unsure,,The abstract does not specify whether validation was conducted using a temporal (later-period) split or solely via geographic/multicenter cross-validation.
+c130,yes,,The study develops machine learning models on human clinical data and explicitly performs single-center temporal validation.
+c131,unsure,,"The abstract mentions evaluating predictive performance temporally to predict future outcomes, but it is unclear whether a true temporal (later-period) validation split was used."
+c132,yes,,The study develops an XGBoost machine learning model on human clinical data to predict in-hospital sepsis mortality and evaluates it using a temporal validation cohort from 2017 to 2019.
+c133,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study focuses on general protein function prediction rather than human biomedical data, and there is no mention of temporal (later-period) validation."
+c134,no,does_not_fit_stratum,The study evaluates models using ten-fold cross-validation rather than a temporal (later-period) validation split.
+c135,yes,,The study develops a LASSO-Cox predictive model on human neonatal data and evaluates it on a dedicated temporal validation set.
+c136,no,not_primary_ml_human_biomedical,The study develops QSAR models using chemical structures and in vitro bioassay data from ChEMBL rather than human subject or patient biomedical data.
+c137,yes,,The study develops and evaluates ML models for COVID-19 diagnosis and mortality risk using human blood tests specifically employing temporal validation to evaluate domain shift.
+c138,yes,,The study develops machine learning models on human behavioral/health data and explicitly evaluates them using temporal validation on a later-period test cohort (April 2018 to September 2019).
+c139,no,does_not_fit_stratum,The study assessed the models using 10-fold cross-validation rather than a temporal (later-period) validation design.
+c140,unsure,,"The abstract mentions internal and external validation across multiple pandemic waves, but does not explicitly specify whether the validation was temporal (later-period)."
+c141,no,does_not_fit_stratum,The study used a random split (8:2) into training and test sets rather than a temporal (later-period) validation design.
+c142,yes,,The study develops an XGBoost model on human EHR data to predict AKI non-recovery and evaluates it in a temporal validation cohort.
+c143,yes,,The study develops machine learning models on human COVID-19 clinical data and validates them on a temporally distinct later cohort (May-August 2020 vs March-April 2020).
+c144,no,not_primary_ml_human_biomedical;does_not_fit_stratum;excluded_article_type,This is a guidance and recommendations paper on mitigating bias in medical imaging AI rather than a primary research study developing or evaluating a predictive machine learning model.
+c145,unsure,,The abstract mentions two validation datasets but does not state whether the validation was temporal (collected from a later time period).
+c146,no,not_primary_ml_human_biomedical,The study focuses on cheminformatics and proteochemometric bioactivity prediction using molecular dynamics simulation and chemical assay data rather than human biomedical data.
+c147,no,does_not_fit_stratum,The study uses machine learning for cohort discovery and association testing rather than evaluating a predictive model with temporal (later-period) validation.
+c148,yes,,The study develops and evaluates machine learning models (random forests alongside regression) using human clinical data and validates them on a temporally split validation cohort.
+c149,unsure,,"The abstract describes unsupervised machine learning clustering validated on a 2021 cohort, but it is unclear whether a supervised predictive model was developed and evaluated."
+c150,yes,,The study develops and prospectively evaluates a clinical machine learning model using temporal and prospective real-time validation cohorts.
+c151,yes,,The study develops a machine learning model to predict short-term post-liver transplantation survival using human clinical data and evaluates it on a temporal validation set.
+c152,yes,,The study develops a predictive risk model for asthma exacerbation on human EHR data and explicitly performs temporal validation across distinct cohorts.
+c153,no,not_primary_ml_human_biomedical,"The study focuses on estimating energy access and clean cooking fuels using earth-observation, census, and survey data, which is not human biomedical data."
+c154,yes,,The study develops and temporally validates machine learning models to predict gestational diabetes treatment modality using a later-period cohort (2017 vs. 2007-2016).
+c155,yes,,"The study develops a machine learning model on human EHR data from 2014-2015 and evaluates it on distinct subsequent time periods (2018 and prospective 2019 cohorts), satisfying the temporal validation stratum."
+c156,no,not_primary_ml_human_biomedical,"The study applies machine learning to hydrological and remote sensing data to estimate groundwater withdrawal, not human biomedical data."
+c157,unsure,,"The abstract describes short-term COVID-19 incidence forecasting evaluated via the European Covid-19 Forecast Hub, but it does not detail the exact temporal validation design."
+c158,yes,,The study evaluates a previously developed NLP/ML suicide risk prediction model on human patients collected at a later time period.
+c159,unsure,,The abstract mentions internal and two external validation cohorts but does not specify whether validation was conducted on a later-period (temporal) cohort.
+c160,yes,,The study develops a machine-learning clinical score for COVID-19 progression using human data and evaluates it on a temporally distinct later-period cohort (2020-07-15 to 2021-02-16).
+c161,yes,,The study develops machine-learning models predicting COVID-19 risk metrics and performs a temporal validation by evaluating the models on subsequent data from September 2020.
+c162,yes,,The study develops machine learning models on human prostate MRI data and explicitly evaluates them on a temporally separated patient cohort.
+c163,no,not_primary_ml_human_biomedical;does_not_fit_stratum,The study evaluates the temporal accuracy of geospatial/GIS built environment datasets using Google Street View images and does not develop or evaluate a predictive machine-learning model on human biomedical data.
+c164,unsure,,"The abstract evaluates the model on the CAFA2 benchmark, which is historically a time-lagged evaluation, but the exact temporal validation design needs verification in the full text."
+c165,unsure,,The abstract mentions dividing patients into training and testing groups (7:3 ratio) but does not state whether the split was temporal (chronological).
+c166,unsure,,The abstract does not specify whether the machine learning model was evaluated using cross-validation only or an independent test set.
+c167,no,not_primary_ml_human_biomedical,The study focuses on cloud computing fault prediction using computer hardware data rather than human biomedical data.
+c168,no,does_not_fit_stratum,The study uses a separate dataset (GSE57065) as an external validation set rather than evaluating via cross-validation only.
+c169,yes,,The study develops a predictive machine learning model on human biomedical data using cross-validation for training and testing without a separate test set.
+c170,unsure,,"The abstract mentions both overall accuracy and cross-validation verification, but does not clarify whether an independent held-out test set was used alongside or in place of cross-validation."
+c171,no,does_not_fit_stratum,The study uses a 7:3 train-validation split rather than cross-validation only.
+c172,unsure,,"The abstract does not specify the validation scheme, so it is unclear whether cross-validation only was used without a separate test set."
+c173,yes,,The study develops machine learning models on human metabolomics data and evaluates them using 10-fold cross-validation without mentioning an independent test set.
+c174,unsure,,"The abstract does not report the validation strategy (e.g., whether cross-validation only was used without an independent test set)."
+c175,unsure,,The abstract mentions hyperparameter tuning using grid search but does not specify whether evaluation relied strictly on cross-validation without an independent test set.
+c176,unsure,,"The abstract does not specify the validation scheme, so it is unclear whether cross-validation only without an independent test set was used."
+c177,unsure,,"The abstract mentions both cross-validation on a training dataset and evaluation on a validation cohort, leaving it unclear whether there was a separate held-out test set or cross-validation only."
+c178,no,does_not_fit_stratum,"The study evaluates generalizability on an independent secondary dataset (HCUP Maryland SID), indicating an external validation or separate test set rather than cross-validation only."
+c179,unsure,,"The abstract does not state the validation scheme (e.g., whether cross-validation was used without a separate test set)."
+c180,unsure,,The abstract mentions using cross-validation processes on a small sample (n=63) but does not state whether a separate held-out test set was used.
+c181,unsure,,"The abstract mentions using machine learning algorithms to identify hub genes and reports AUCs, but does not specify whether validation relied strictly on cross-validation without a separate test set."
+c182,unsure,,"The abstract describes using 10-fold cross-validation to evaluate the models, but it does not specify whether a separate held-out test set was used."
+c183,unsure,,The abstract mentions evaluating models on a test dataset but does not specify whether validation relied solely on cross-validation or used a separate held-out test set.
+c184,unsure,,"The abstract does not mention the validation scheme, so it is unclear whether cross-validation only was used without a separate test set."
+c185,no,not_primary_ml_human_biomedical,The study evaluates machine learning models on preclinical mouse data rather than human biomedical data.
+c186,no,not_primary_ml_human_biomedical,The study focuses on network intrusion detection (cybersecurity) using the CICIDS2017 dataset rather than predictive modeling on human biomedical data.
+c187,unsure,,"The abstract does not specify the validation scheme (e.g., whether cross-validation only was used or if there was an independent test set)."
+c188,unsure,,The abstract mentions using machine learning for prediction but does not specify the validation scheme (whether cross-validation only was used without a separate test set).
+c189,unsure,,"The abstract does not specify the validation scheme, so it is unclear whether cross-validation only was used without an independent test set."
+c190,unsure,,"The abstract mentions using 10-fold cross-validation across the 537 cases, but it does not explicitly confirm whether an independent held-out test set was also utilized."
+c191,yes,,The study develops and evaluates machine learning models on human EEG data using k-fold and leave-one-subject-out cross-validation without an independent held-out test set.
+c192,unsure,,The abstract mentions cross-validated performance but does not specify whether an independent held-out test set was also used.
+c193,unsure,,The abstract does not specify whether validation was conducted using cross-validation only or a separate test set.
+c194,unsure,,"The abstract does not specify the validation scheme, so it is unclear whether cross-validation only without an independent test set was used."
+c195,no,does_not_fit_stratum,"The study evaluates performance using both a train-test split and k-fold cross-validation, meaning it does not use cross-validation only."
+c196,no,does_not_fit_stratum,"The study does not fit the cv_only stratum because it evaluated the model on a separate validation set (GSE43292, n = 64) rather than using cross-validation only."
+c197,unsure,,"The abstract does not report the validation strategy, so it is unclear whether cross-validation only without a separate test set was used."
+c198,unsure,,The abstract does not specify whether validation was performed using cross-validation only without a separate test set.
+c199,unsure,,The abstract does not specify whether model validation used cross-validation only or a separate held-out test set.
+c200,no,not_primary_ml_human_biomedical,The study focuses on tissue biomechanics and finite element modeling of corneas rather than the development or evaluation of a predictive machine-learning model.
+c201,no,does_not_fit_stratum,The abstract explicitly reports evaluation results on holdout samples and a test set rather than using cross-validation only.
+c202,unsure,,"The abstract does not specify the validation scheme (e.g., whether cross-validation was used exclusively without a separate test set)."
+c203,unsure,,"The abstract mentions evaluating the model using cross-validation, but it does not clarify whether a separate held-out test set was also used."
+c204,no,not_primary_ml_human_biomedical,The study focuses on a general machine-learning methodology evaluated on benchmark datasets and molecular/cheminformatics data (prediction of phospholipidosis positive molecules) rather than human biomedical data.
+c205,unsure,,"The abstract does not state the evaluation strategy, so it is unclear whether cross-validation only without a separate test set was used."
+c206,unsure,,"The abstract describes a 3-class classification task but reports one-vs-all metrics, leaving it unclear whether final decisions use standard multiclass argmax."
+c207,unsure,,It is unclear from the abstract whether the MemLoci-derived protein dataset consists specifically of human biomedical data or general eukaryotic sequences.
+c208,unsure,,"The study develops a multiclass deep learning model for medical specialty routing, but the abstract does not state the exact decision rule (e.g., standard top-1 argmax vs. threshold-based selection)."
+c209,no,not_primary_ml_human_biomedical,The study trains models on viral sequence data to predict virus-host associations across prokaryotic and eukaryotic hosts rather than using human biomedical data.
+c210,no,not_primary_ml_human_biomedical,"The study focuses on natural language processing for detecting online harassment in Bengali social media comments, which is not human biomedical data."
+c211,unsure,,"The abstract describes a 3-class lymphoma classification task using CNNs evaluated by accuracy, but does not explicitly confirm whether standard top-1/argmax decision rules without thresholding were used."
+c212,no,not_primary_ml_human_biomedical,The study focuses on the classification of plant/crop diseases rather than human biomedical data.
+c213,no,not_primary_ml_human_biomedical,The study focuses on agricultural weed recognition and does not use human biomedical data.
+c214,yes,,The study develops a multi-class deep learning ensemble model for classifying skin lesions using the HAM10000 dataset and reports overall accuracy using top-1 predictions.
+c215,unsure,,"The abstract does not specify whether the classification task is multiclass (e.g., CN vs. MCI vs. AD) or binary."
+c216,no,not_primary_ml_human_biomedical,The study focuses on Industrial Internet of Things (IIoT) cybersecurity and uses network traffic datasets rather than human biomedical data.
+c217,unsure,,"The abstract describes a 4-class deep learning classification model on human MRI data, but does not specify whether evaluation relied on standard top-1/argmax predictions or threshold selection."
+c218,yes,,"The study develops and evaluates deep CNN models for multiclass brain tumor classification (meningioma, glioma, pituitary) using human MRI data."
+c219,unsure,,"The abstract does not specify the classification targets (e.g., binary PD vs. control versus multiclass including other parkinsonian syndromes or stages) to determine if it fits the multiclass stratum."
+c220,yes,,"The study develops and evaluates multiclass ML and DL models (justified, potentially justified, unjustified) on human brain CT referral data using standard multiclass top-1 evaluation metrics (accuracy and macro F1)."
+c221,unsure,,"The study develops multiclass ML models on human EHR text, but the abstract does not explicitly specify whether classification decisions relied on standard argmax or tuned decision thresholds."
+c222,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study focuses on antimicrobial peptide efficacy against Escherichia coli rather than human biomedical data, and does not involve multiclass argmax classification."
+c223,yes,,The study develops a multiclass deep learning model for classifying skin lesions into 4 to 6 categories and evaluates performance via classification accuracy.
+c224,no,does_not_fit_stratum,"The machine learning model is a generative adversarial network for image segmentation, while WMH classification is performed via distance-based rules evaluated by segmentation overlap metrics rather than a multiclass argmax classifier."
+c225,yes,,The study develops and evaluates deep convolutional neural networks for 5-class multiclass tongue lesion classification using top-1 accuracy on human clinical images.
+c226,unsure,,The abstract does not clearly state whether the age prediction models are formulated as multiclass classification tasks evaluated via argmax or as regression/binary classification tasks.
+c227,no,not_primary_ml_human_biomedical,The study focuses on measuring construction worker productivity rather than a human biomedical or clinical application.
+c228,no,not_primary_ml_human_biomedical,"The study evaluates computer vision models on food images for food waste reduction and recipe suggestions, which is not human biomedical data."
+c229,unsure,,"The abstract does not specify whether the brain tumor classification task is multiclass or binary, nor does it state the decision rule."
+c230,unsure,,"The abstract does not specify whether the breast cancer classification task is multiclass or binary, leaving it unclear if it fits the multiclass_argmax stratum."
+c231,unsure,,The abstract does not specify whether the macrophage trajectory data is derived from human cells or animal/cell-line models.
+c232,yes,,The study develops a CNN for multiclass skin lesion classification on the human HAM10000 dataset evaluated using standard top-1 classification metrics.
+c233,yes,,"The study develops and evaluates an ensemble deep learning model for multiclass lung cancer classification on human CT data, evaluated using overall accuracy and per-class metrics."
+c234,yes,,"The study develops and evaluates an XGBoost model on human ear photographs using multiclass classification evaluated by accuracy, fitting the multiclass_argmax stratum."
+c235,yes,,The study develops and evaluates a ternary (multiclass) deep CNN for human optic disc image quality classification and reports overall and class-specific accuracy on test sets.
+c236,no,not_primary_ml_human_biomedical,"The study focuses on computer vision for sign language recognition, which is assistive technology/engineering rather than human biomedical predictive modeling."
+c237,no,not_primary_ml_human_biomedical,"The study focuses on audio-based spoken language identification, which is not biomedical research."
+c238,no,not_primary_ml_human_biomedical,The study evaluates machine learning models on wood samples (western hemlock) rather than human biomedical data.
+c239,no,not_primary_ml_human_biomedical,"The study focuses on identifying foreign fibers in seed cotton using hyperspectral imaging, which is agricultural engineering and not human biomedical data."
+c240,yes,,The study develops and evaluates multiclass (7-class) deep learning models on human multiplex IHC histopathological images using standard top-1 classification accuracy.
+c241,no,not_primary_ml_human_biomedical,The study focuses on general facial emotion recognition (computer vision/affective computing) rather than human biomedical or clinical applications.
+c242,no,not_primary_ml_human_biomedical,The study evaluates deep learning models on plant (soybean leaf) agricultural images rather than human biomedical data.
+c243,unsure,,The abstract does not clearly state whether the parasite microscopy dataset is derived from human clinical specimens or non-human/in vitro sources.
+c244,no,not_primary_ml_human_biomedical,The study focuses on IoT network intrusion detection using cybersecurity datasets rather than human biomedical data.
+c245,no,not_primary_ml_human_biomedical,"The study applies machine learning to non-destructive damage detection in metallic pipelines, which is engineering rather than human biomedical research."
+c246,yes,,The study develops and evaluates ML models on human MRI data to predict glioma recurrence and explicitly uses the Youden Index to select the decision threshold.
+c247,unsure,,"The abstract suggests a fixed sensitivity approach (identifying all confirmed cases) but does not explicitly describe the threshold optimization rule used (e.g., fixed sensitivity, Youden index, or guideline cut-off)."
+c248,unsure,,"The abstract does not specify whether an explicit threshold rule (such as the Youden index, guideline cut-off, or fixed sensitivity) was used to determine decision thresholds."
+c249,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study develops chemoinformatics models predicting chemical biotransformation of environmental pollutants rather than using human biomedical data, and does not involve explicit threshold rules."
+c250,unsure,,"The abstract mentions ROC analysis and reporting sensitivity and specificity, but does not state the threshold selection rule (e.g., Youden index, fixed sensitivity, or guideline cut-offs)."
+c251,unsure,,"The abstract mentions establishing cutoff values to achieve high specificity on a held-out test set, but does not explicitly name the rule used to determine the threshold."
+c252,unsure,,"The abstract describes predictive machine learning models on human data but does not mention how classification thresholds were selected, requiring review of the full methods for explicit threshold rules."
+c253,no,not_primary_ml_human_biomedical,"This is a standard clinical diagnostic marker study evaluating ultrasound measurements using ROC analysis and logistic regression, not a predictive machine-learning model."
+c254,unsure,,The abstract does not clearly state whether a machine learning predictive model was used or how classification thresholds were determined.
+c255,unsure,,"The abstract mentions an optimal cut-off for the TyG index but does not state the threshold rule (e.g., Youden index, fixed sensitivity) used for the machine-learning model predictions."
+c256,unsure,,"The abstract demonstrates primary ML research on human biomedical data, but it does not specify whether an explicit threshold rule (e.g., Youden index, fixed sensitivity, or guideline cut-offs) was used."
+c257,unsure,,"The abstract does not mention whether or how decision thresholds were selected (such as Youden index, guideline cut-offs, or fixed sensitivity)."
+c258,unsure,,"The abstract mentions decision curve analysis thresholds but does not state how a classification threshold rule (e.g., Youden index, fixed sensitivity, or guideline cut-off) was chosen."
+c259,unsure,,"The abstract does not specify whether human data was specifically used, nor does it state how the decision threshold was chosen (e.g., Youden index, fixed sensitivity, or guideline cut-offs)."
+c260,unsure,,"The abstract evaluates models using AUC but does not state whether or how decision thresholds were selected (e.g., via the Youden index or fixed sensitivity)."
+c261,unsure,,"The abstract reports sensitivity and specificity for the machine learning models but does not state the threshold selection rule (e.g., Youden index, fixed sensitivity, or guideline-based cut-off)."
+c262,no,does_not_fit_stratum,"The abstract focuses on an energy-harvesting wearable hardware module and ECG classification without any mention or application of explicit decision threshold rules such as the Youden index, guideline cut-offs, or fixed sensitivity."
+c263,unsure,,"The abstract mentions ROC analyses and stratifying patients into low- and high-risk cohorts, but does not explicitly describe how the decision thresholds were chosen (e.g., Youden index, fixed sensitivity)."
+c264,unsure,,"The abstract does not specify whether machine learning (rather than traditional statistical scoring) was used, nor how the decision thresholds were chosen (e.g., via Youden index or guideline cut-offs)."
+c265,unsure,,"The abstract does not state how the risk stratification threshold was chosen (e.g., whether Youden index, guideline cut-offs, or another explicit rule was used)."
+c266,unsure,,"The abstract mentions classification metrics and a threshold of 43 HU for descending aorta measurements, but does not specify how the decision threshold was selected (e.g., Youden index, guideline cutoff, or fixed sensitivity)."
+c267,unsure,,The abstract does not state whether or how a classification threshold rule (such as the Youden index or a fixed sensitivity cut-off) was defined.
+c268,yes,,The study develops a predictive machine learning model on human biomedical data and explicitly uses a fixed sensitivity threshold rule (0.9 sensitivity) during validation and testing.
+c269,unsure,,"The abstract does not specify the method used to select the decision threshold (e.g., Youden index, fixed sensitivity, or guideline cut-offs)."
+c270,unsure,,"The abstract demonstrates machine learning on human biomedical data but does not state how classification thresholds were selected, so whether explicit threshold rules were used cannot be verified."
+c271,unsure,,"The abstract reports sensitivity and specificity alongside AUC but does not specify how the operating threshold was chosen (e.g., Youden index, fixed sensitivity, or clinical cut-off)."
+c272,unsure,,"The abstract mentions applying optimal prediction thresholds and best-practice sum-score cut-offs, but does not explicitly state the specific decision rule used to select the ML threshold (e.g., Youden index, fixed sensitivity)."
+c273,unsure,,"The abstract reports very high sensitivity operating points (e.g., sensitivity > 0.99) but does not state the explicit threshold selection rule used (e.g., fixed sensitivity target vs. Youden index)."
+c274,yes,,The study develops and externally validates machine learning models on human biomedical data and explicitly evaluates models using the Youden index and best cut-off value for risk stratification.
+c275,unsure,,"The abstract does not specify whether an explicit threshold rule (such as the Youden index, fixed sensitivity, or guideline cut-off) was used to determine the classification threshold."
+c276,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study develops an expert/rule-based hierarchical fuzzy clinical decision support system rather than a machine learning model, and does not evaluate explicit decision threshold selection rules."
+c277,unsure,,"The abstract demonstrates machine learning on human biomedical data but does not state how the classification threshold was selected (e.g., Youden index, fixed sensitivity, or guideline cut-offs)."
+c278,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study evaluates chemical mixture toxicity using in vitro/computational mixtures and zebrafish embryo assays rather than human biomedical data, and does not mention explicit threshold-setting rules."
+c279,unsure,,"The abstract describes a logistic regression prediction model but does not state whether or how classification thresholds were chosen (e.g., Youden index, guideline cut-offs, or fixed sensitivity)."
+c280,no,excluded_article_type,This paper is a statistical analysis plan/protocol for an ongoing study rather than a primary research paper reporting model development and evaluation results.
+c281,unsure,,"The abstract dichotomizes patients into high- and low-MDLS groups but does not state the threshold selection method (e.g., Youden index, guideline cutoff, or fixed sensitivity)."
+c282,yes,,The study develops machine-learning models on human clinical data and explicitly optimizes the classification threshold by maximizing the sum of sensitivity and specificity (Youden index).
+c283,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study focuses on in silico drug screening and in vitro cell assays rather than predictive machine learning on human biomedical data, and does not evaluate explicit decision threshold rules."
+c284,unsure,,"The abstract develops ML models and reports sensitivity and accuracy, but does not explicitly state the classification threshold selection method (e.g., Youden index, fixed sensitivity, or clinical cut-off)."
+c285,unsure,,"The abstract describes machine learning models predicting splicing patterns from promoter TFBS data, but does not state whether or how classification thresholds were selected (e.g., Youden index, guideline cut-offs, or fixed sensitivity)."
+c286,yes,,"The study develops and evaluates time-to-event survival machine learning models (DeepSurv, RSF) on human SEER data using C-index."
+c287,no,does_not_fit_stratum,"The study develops binary classification models evaluated by AUROC and classification thresholds to predict Oncotype DX risk categories, rather than time-to-event survival models evaluated by C-index."
+c288,no,does_not_fit_stratum,The study develops and evaluates a supervised classifier predicting binary 1-year all-cause mortality rather than a time-to-event survival model.
+c289,yes,,The paper develops and evaluates a deep learning model for glioma survival analysis using the concordance index on human metabolomics data.
+c290,yes,,The study develops and evaluates a deep neural network pipeline and multivariable survival model (Cox regression) evaluated via concordance index without classification thresholds.
+c291,unsure,,"The abstract indicates machine learning was used to develop a prognostic signature, but does not detail the survival modeling framework or evaluation metrics (such as C-index without thresholding)."
+c292,yes,,The paper presents a deep learning framework for survival prediction evaluated with the C-index on human TCGA cancer datasets.
+c293,no,does_not_fit_stratum,The study develops binary classification/diagnostic models for preeclampsia rather than time-to-event (survival) models.
+c294,unsure,,"The abstract mentions developing survival models combining CNN-based histology and clinical features, but does not provide details on evaluation metrics (such as C-index) or the exact time-to-event modeling formulation."
+c295,yes,,The study develops and evaluates a machine learning survival model (Survival Gradient Boosting) on human heart failure data evaluated using the C-index.
+c296,yes,,"The study develops and validates time-to-event machine learning models (RSF, GBM, Cox) on human ESCC data and evaluates them using the concordance index."
+c297,no,not_primary_ml_human_biomedical;does_not_fit_stratum;excluded_article_type,This is a symposium summary report rather than a primary research study developing or evaluating a survival machine learning model.
+c298,unsure,,"The abstract mentions using both C-index and AUC with survival models (including random survival forest and Cox regression), but primarily reports AUC values, leaving it unclear whether the models are evaluated as time-to-event survival models without a classification threshold."
+c299,yes,,The study develops a multi-modal deep learning and Cox survival model on human HCC data and evaluates it using the C-index.
+c300,unsure,,"The abstract describes developing a machine learning-based prognostic risk score for patient survival, but does not state the specific survival evaluation metrics (e.g., C-index) or validation design."
+c301,yes,,The study develops a multimodal machine learning model evaluated on human biomedical data and assesses prognostic performance for PFS and OS using Harrell's C-index.
+c302,unsure,,"The abstract discusses survival machine learning models for biomarker selection, but does not specify the validation scheme or performance metrics (such as C-index) used on the human cancer dataset."
+c303,no,not_primary_ml_human_biomedical;excluded_article_type,This is a cross-sectional review assessing the methodological quality and risk of bias of published radiomics studies rather than primary research developing or evaluating a machine-learning model.
+c304,unsure,,"The abstract confirms a machine-learning-based prognostic model was constructed for survival, but does not state the evaluation metrics (e.g., C-index vs. dichotomized survival curves)."
+c305,yes,,The study develops and evaluates machine-learning survival models (random survival forests and survival neural networks) alongside Cox models on human clinical trial data to predict overall survival.
+c306,yes,,"The study develops and evaluates time-to-event machine learning models (e.g., random survival forest, regularised Cox) to predict biochemical recurrence-free survival on human prostate cancer data."
+c307,yes,,"The study develops and validates a random survival forest model on human clinical and MRI data to predict overall survival, evaluated using Harrell's C-index."
+c308,unsure,,"The abstract reports AUC rather than C-index for survival prognostication, leaving it unclear whether time-to-event survival modeling or binary classification was used."
+c309,yes,,"The study develops and validates a LASSO-Cox survival model (nomogram) to predict overall survival in early-stage HCC patients, evaluated using C-index."
+c310,no,does_not_fit_stratum,"The study evaluates standard classification algorithms for COPD diagnosis using metrics like accuracy and ROC, rather than survival or time-to-event models."
+c311,yes,,The study develops and evaluates multiple machine learning survival models on human biomedical radiomics data to predict progression-free survival using Harrell's C-index.
+c312,yes,,The study develops a machine learning-based prognostic signature for ovarian cancer survival and evaluates it using the C-index.
+c313,no,does_not_fit_stratum,"The study predicts neoadjuvant chemotherapy response using binary classification metrics (AUC, ROC) rather than modeling time-to-event/survival outcomes."
+c314,unsure,,"The abstract describes machine learning models for survival prediction and treatment recommendation (including DeepSurv and restricted mean survival time), but it is unclear whether the model evaluation fits the survival stratum criteria (e.g., standard time-to-event performance such as C-index without a classification threshold versus causal treatment recommendation metrics)."
+c315,unsure,,"The abstract demonstrates ML-based prognostic modeling across multiple cohorts but does not state the evaluation metrics, leaving it unclear whether time-to-event outcomes are assessed via discrimination metrics like the C-index without classification thresholds."
+c316,yes,,The study develops and validates a machine-learning survival model on human neuroblastoma cohorts evaluated using the C-index.
+c317,yes,,"The paper develops and validates a deep learning risk network for predicting overall and disease-free survival in gastric cancer patients, evaluated using the C-index."
+c318,yes,,"The study develops and evaluates dynamic machine learning survival models (Dynamic-DeepHit, LTRCforest) on human longitudinal cohort data evaluated with C-index."
+c319,no,not_primary_ml_human_biomedical;does_not_fit_stratum,The study uses cell line data to predict drug sensitivity rather than developing or evaluating a survival or time-to-event model on human biomedical data.
+c320,yes,,The study develops and evaluates machine learning-based survival/time-to-event prognostic models on human HNSCC patient cohorts using survival algorithms.
+c321,yes,,The study develops and validates a DeepSurv deep learning survival model on human melanoma data and evaluates it using C-index and time-dependent AUC.
+c322,unsure,,"The machine learning model appears to be a radiomics classifier predicting myeloid response (evaluated by AUC), but it is unclear from the abstract whether the survival nomogram is evaluated as a time-to-event model using the C-index."
+c323,unsure,,"The abstract mentions time-dependent ROC AUCs for survival prediction, but it is unclear whether discrimination is evaluated via C-index without a classification threshold."
+c324,no,does_not_fit_stratum,The paper primarily develops and evaluates models for fetal brain segmentation and gestational age estimation rather than survival or time-to-event modeling.
+c325,unsure,,"The abstract mentions developing an ITSG-based prognostic model using machine learning, but does not specify the time-to-event modeling metrics (e.g., C-index) or whether risk stratification involved a classification threshold."
+c326,unsure,,"The abstract evaluates an interactive Swin UNETR segmentation model using the Dice metric, but does not describe the thresholding method applied to pixel probabilities."
+c327,unsure,,"The abstract describes a segmentation model as part of a two-stage pipeline, but only reports classification accuracy metrics, leaving it unclear whether the segmentation model is evaluated using Dice with a threshold on pixel probabilities."
+c328,unsure,,"The abstract reports segmentation evaluation using the Dice coefficient, but does not state whether or how a threshold on pixel probabilities was applied."
+c329,unsure,,"The study conducts biomedical image segmentation evaluated by Dice, but the abstract does not specify whether or how a threshold on pixel probabilities was applied."
+c330,unsure,,"The abstract demonstrates machine-learning-based liver and tumour segmentation evaluated with Dice coefficients, but it does not specify whether or how thresholding on pixel probabilities was chosen or applied."
+c331,unsure,,"The study evaluates deep learning segmentation models using the Dice similarity coefficient, but the abstract does not specify whether a probability threshold was applied to convert pixel probabilities to binary segmentations."
+c332,unsure,,"The abstract demonstrates machine learning segmentation evaluated by Dice similarity coefficient, but does not state the details of how pixel probability thresholds were chosen or applied."
+c333,unsure,,"The abstract evaluates MRI glioblastoma segmentation models but does not explicitly mention the evaluation metric (e.g., Dice score) or whether thresholding on pixel probabilities was utilized."
+c334,unsure,,"The abstract describes deep learning-based segmentation of abdominal muscles in ultrasound, but does not explicitly state whether segmentation performance is evaluated using Dice score or whether pixel probability thresholding is used."
+c335,no,not_primary_ml_human_biomedical;does_not_fit_stratum,This is a dataset descriptor paper introducing the ARCADE benchmark rather than developing or evaluating a predictive machine-learning segmentation model.
+c336,unsure,,"The abstract demonstrates deep learning-based plaque segmentation evaluated with Dice, but does not detail how pixel probability thresholding was performed."
+c337,no,not_primary_ml_human_biomedical,The study focuses on macromolecular structural biology (segmenting secondary structures from cryo-EM density maps) rather than human biomedical data.
+c338,unsure,,"The study uses a U-Net evaluated by Dice score, but the abstract does not state whether or how a threshold was applied to pixel probabilities."
+c339,no,not_primary_ml_human_biomedical,The study develops and evaluates a deep-learning segmentation model exclusively on mouse kidney data rather than human biomedical data.
+c340,unsure,,"The abstract demonstrates deep learning segmentation evaluated by Dice coefficient, but does not provide details on how pixel probability thresholds were chosen or applied."
+c341,unsure,,The abstract evaluates skin lesion segmentation on ISIC datasets but does not specify whether the Dice metric and a threshold on pixel probabilities were used.
+c342,unsure,,"The abstract demonstrates U-Net segmentation evaluated with the Dice coefficient on human biomedical images, but does not provide details on whether or how a threshold on pixel probabilities was applied."
+c343,unsure,,The abstract mentions training a Patch U-Net to recognize urinary cells but does not state the evaluation metrics (such as Dice) or thresholding details on pixel probabilities.
+c344,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The study focuses on lane detection for autonomous vehicles using road imagery, which is non-biomedical engineering research."
+c345,unsure,,"The study evaluates vessel segmentation using Dice score, but the abstract does not specify whether or how a threshold on pixel probabilities was chosen."
+c346,unsure,,"The study performs deep learning-based biomedical image segmentation evaluated with the Dice score, but the abstract does not mention the specific thresholding method applied to pixel probabilities."
+c347,unsure,,"The abstract demonstrates deep learning segmentation evaluated by Dice Similarity Coefficient on human CT datasets, but does not provide details on how the pixel probability threshold was chosen."
+c348,unsure,,"The abstract describes a 3D medical image segmentation deep learning model evaluated on benchmark datasets (BraTS, ATLAS, ISLES), but does not explicitly mention the metric (Dice) or thresholding on pixel probabilities."
+c349,no,does_not_fit_stratum,The paper focuses on 3D microscopy image reconstruction rather than image segmentation evaluated with Dice and thresholding on pixel probabilities.
+c350,no,not_primary_ml_human_biomedical;does_not_fit_stratum;excluded_article_type,This is an editorial focusing on computer vision in agriculture rather than primary machine-learning research on human biomedical data.
+c351,unsure,,"The study focuses on template-based 3D mesh deformation for organ segmentation, so it is unclear from the abstract whether standard pixel/voxel probability thresholding evaluated by Dice score is used."
+c352,unsure,,"The study performs nuclei segmentation evaluated by Dice score, but the abstract does not state whether a threshold on pixel probabilities was applied or how it was chosen."
+c353,unsure,,"The abstract reports segmentation evaluation using the Dice similarity coefficient, but does not explicitly describe the thresholding procedure on pixel probabilities."
+c354,unsure,,"The study evaluates deep-learning segmentation models on brain MRIs reporting Dice scores, but the abstract does not specify whether a threshold on pixel probabilities was applied."
+c355,unsure,,"The study develops a machine learning model for brain tumor segmentation and evaluates it using Dice scores, but the abstract does not specify details regarding thresholding on pixel probabilities."
+c356,unsure,,"The abstract discusses medical image segmentation evaluated with Dice, but it does not specify whether segmentation masks were generated using a threshold on pixel probabilities."
+c357,no,excluded_article_type,This is a challenge overview paper comparing multiple participating teams' methods without developing or evaluating a specific single target model.
+c358,unsure,,"The abstract demonstrates machine-learning-based segmentation evaluated by Dice similarity coefficients, but does not detail how pixel probability thresholds were chosen or applied."
+c359,no,does_not_fit_stratum,The primary machine learning task is image-to-image translation (synthesizing non-contrast from contrast-enhanced MRI) rather than developing or evaluating a segmentation model evaluated via Dice.
+c360,unsure,,"The study evaluates a deep learning segmentation model using Dice similarity coefficients on human PET/CT images, but the abstract does not specify whether a threshold on pixel probabilities was applied."
+c361,unsure,,"The abstract demonstrates ML-based biomedical image segmentation evaluated by Dice, but does not provide details on whether/how pixel probability thresholding was applied."
+c362,no,not_primary_ml_human_biomedical;does_not_fit_stratum,"The paper focuses on computer vision for scene text detection rather than human biomedical data, and does not evaluate biomedical segmentation using Dice."
+c363,unsure,,"The abstract confirms deep learning segmentation evaluated by Dice similarity coefficient, but does not provide details on how the probability threshold was chosen or applied."
+c364,no,not_primary_ml_human_biomedical,The study focuses on fabric defect segmentation using industrial fabric datasets rather than human biomedical data.
+c365,unsure,,"The abstract reports an F1 score for area overlap (Dice), but does not state whether a threshold on pixel probabilities was applied or how it was chosen."
+c366,yes,,The study develops and evaluates an XGBoost predictive model utilizing NLP topic modeling on clinical notes combined with structured EHR data to assess frailty in human TAVR patients.
+c367,no,not_primary_ml_human_biomedical;does_not_fit_stratum,The study is a bioinformatics and molecular biology analysis using WGCNA and scRNA-seq rather than developing or evaluating a predictive machine-learning model.
+c368,no,not_primary_ml_human_biomedical,"The study uses regression models to analyze racial and ethnic differences in documentation within clinical notes prior to model training, rather than developing or evaluating a predictive machine-learning model."
+c369,yes,,The study develops and evaluates an Extra Tree Classifier using salivary transcriptomics data to identify/predict key hub genes in oral cancer versus healthy controls.
+c370,yes,,"The study is a primary research article developing and evaluating omics-based machine-learning models (LASSO and Random Forest) using human transcriptomic data for diagnosis, fitting the nlp_omics stratum."
+c371,no,does_not_fit_stratum,The study uses structured baseline clinical data rather than clinical notes NLP or omics data.
+c372,yes,,The study develops and evaluates machine learning classifiers (including LDA) using human blood DNA methylation microarray data for tuberculosis diagnosis.
+c373,no,not_primary_ml_human_biomedical;does_not_fit_stratum,This is a methodology tutorial using YouTube social media data for topic modeling and sentiment analysis rather than developing or evaluating a predictive machine-learning model on clinical notes or omics data.
+c374,yes,,"The study develops and evaluates deep learning models on human transcriptomic and clinical data from GEO to classify systemic lupus erythematosus, fitting the omics classifier stratum."
+c375,yes,,The study develops and evaluates an omics-based machine learning diagnostic model using transcriptomic data from human blood platelets and tumor samples for HNSCC classification.
+c376,yes,,
+c377,no,does_not_fit_stratum,The study focuses on drug combination synergy prediction using chemoinformatics data augmentation rather than clinical notes NLP or omics classifiers.
+c378,yes,,The study develops and evaluates machine learning classifiers on human transcriptomic (omics) data and tissue IHC scores to differentiate RCC subtypes.
+c379,yes,,The paper describes primary research developing and evaluating a stacked graph convolutional neural network on multi-omics human data for ovarian cancer prognosis prediction.
+c380,unsure,,"The abstract mentions representation learning in multi-omics datasets for drug repurposing and synergism prediction, but does not specify whether the models operate as omics classifiers on human biomedical data versus chemical/in vitro databases."
+c381,unsure,,"The abstract mentions developing a prognostic model using techniques such as univariate Cox regression, but it does not specify whether a machine learning method (e.g., LASSO-Cox) was used."
+c382,no,not_primary_ml_human_biomedical,The study applies a machine learning model to predict essential genes in the malaria vector mosquito Anopheles gambiae rather than evaluating a predictive model on human biomedical data.
+c383,yes,,The study develops a machine learning model using single-cell transcriptomic data to predict glioma progression stages and survival.
+c384,yes,,The study develops and evaluates an ensemble deep learning model for breast cancer prognosis prediction using multi-modal omics/clinical data from the METABRIC cohort.
+c385,yes,,The study develops and evaluates an explainable deep learning classifier using single-cell and bulk transcriptomic (omics) data for sepsis diagnosis.
+c386,yes,,The study uses machine learning algorithms (Random Forest and XGBoost) on human TCGA gene expression omics data for breast cancer staging and classification.
+c387,no,does_not_fit_stratum,"The study uses standard tabular clinical, anthropometric, and biochemical data rather than clinical notes NLP or high-throughput omics data."
+c388,unsure,,It is unclear whether the study develops or evaluates a specific target predictive machine learning classifier or if it is strictly a methodological comparison of hybrid ensemble feature selection strategies.
+c389,yes,,"The study develops and evaluates a random forest classifier using miRNA and mutation data to classify thyroid nodules, meeting the criteria for an omics classifier."
+c390,yes,,The study develops and evaluates an XGBoost machine-learning classifier (BreCML) to predict breast cancer cell subpopulations from scRNA-seq omics data.
+c391,yes,,The study develops and evaluates an omics-based predictive machine learning signature using human single-cell RNA sequencing and transcriptomic data for IPF prognosis.
+c392,yes,,"The study develops and evaluates deep learning NLP models (BiLSTM) on unstructured EHR clinical notes to identify autism spectrum disorders, meeting all inclusion criteria for the nlp_omics stratum."
+c393,yes,,The study develops and evaluates machine-learning and deep-learning classifiers on human gene expression data to distinguish systemic lupus erythematosus patients from healthy controls.
+c394,yes,,The study develops and evaluates an omics-based signature (MOMP.Sig) using machine learning models on human cancer transcriptomic data to predict immunotherapy outcomes.
+c395,yes,,The study develops and evaluates machine learning models based on host transcriptome omics data to predict 1- to 5-year survival in patients with lung adenocarcinoma.
+c396,yes,,"The study develops and evaluates machine learning models on human transcriptomic data to classify major depressive disorder vs. controls, fitting the omics classifier stratum."
+c397,unsure,,"The abstract describes clinical risk prediction models for delirium, sepsis, and AKI but does not specify whether the feature data rely on clinical notes NLP or omics rather than standard structured electronic health record data."
+c398,yes,,The study develops and evaluates an artificial neural network classifier model on human microarray omics data to diagnose endometriosis.
+c399,yes,,The study evaluates machine learning classifiers predicting lncRNA subcellular localization using human cell line omics data and provides a benchmark model.
+c400,yes,,The study develops and evaluates a self-supervised graph convolutional network model for cancer driver gene identification using biological network/omics data.
+c401,yes,,The study develops and evaluates machine learning models using stool proteomic (omics) data from human patients to classify active inflammatory bowel disease.
+c402,no,does_not_fit_stratum,The study focuses on predicting inmate suicidal behavior in prisons and does not involve clinical notes natural language processing or omics classifiers.
+c403,no,does_not_fit_stratum,The study uses tabular routine health checkup and standard biochemical data rather than clinical notes NLP or omics data.
+c404,unsure,,The abstract does not specify whether the benchmark and independent RNA modification datasets are derived from human or non-human sequences.
+c405,yes,,"The study develops and evaluates machine learning models (SVM, XGBoost, RF, ANN) on human transcriptomic data to predict ovarian cancer stage and clinical outcomes, fitting the omics classifier stratum."

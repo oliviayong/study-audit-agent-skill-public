@@ -1,0 +1,124 @@
+{
+  "paper_key": "d2_nlp_omics_38680421",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "38680421",
+  "pmcid": "PMC11048481",
+  "title": "Exploring TSPAN4 promoter methylation as a diagnostic biomarker for tuberculosis.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11048481/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Threshold: sensitivity/specificity on the external set appear only in Results, no threshold stated -> selected_threshold unstated (main_text). The qMSP AUC/sensitivity analyses are for single methylation markers, not the ML classifier (left out). Leakage: selection explicitly on the training set -> no concern. | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> potential_concern (leakage rule L)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Training set: lab methylation arrays (10 TB + 12 HC) + GSE118469 (12 TB + 10 HC); GSE83456 used for gene screening",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.2 Acquisition and processing of raw data",
+            "quote": "Firstly, we integrated 22 methylation microarray data from our laboratory (10TB + 12HC) with the methylation microarray data from GSE118469 (12TB + 10HC) to form the training set."
+          },
+          {
+            "section": "Methods > 2.2 Acquisition and processing of raw data",
+            "quote": "Secondly, This training set, together with the gene chip GSE83456, was employed to identify signature methylated positions."
+          }
+        ]
+      },
+      {
+        "name": "External test set GSE145714 (7 TB + 12 HC)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.2 Acquisition and processing of raw data",
+            "quote": "Finally, The training set was used to train machine learning models, and the methylation microarray data GSE145714 (7TB + 12HC) was utilized as an external test set to evaluate the generalization capability of the machine learning models."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > 2.5 Construction of diagnostic classifier",
+      "quote": "The optimal hyperparameters are identified through grid search, and the efficacy of the classifier is tested using the external test set GSE145714."
+    },
+    "development_tuning_method": "Grid search with four-fold cross-validation (ROC AUC) on the training set; LASSO and SVM-RFE feature screening on the training set",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Classifier sensitivity and specificity on the external test set",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "Results indicated that, except for the KNN and Bagging classifiers, the AUC of the remaining classifiers surpassed 0.7, with both specificity and sensitivity exceeding 0.7, except for the GaussianNB and Bagging classifiers (Figure 5B)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The Methods do not state whether signature-position selection was repeated within each cross-validation training fold.",
+      "The data used to fit batch-effect correction and other preprocessing, including whether GSE145714 was involved in those steps, are not specified.",
+      "The classifier preprocessing steps are not described sufficiently to determine whether any data-dependent transformations were fitted within cross-validation folds or using development data only."
+    ],
+    "leakage_uncertainties": "The explicit high-level analysis sequence creates a potential cross-validation leakage risk, but the fold-level implementation is not described and feature selection could have been nested within the folds. No explicit use of GSE145714 in development is documented; the scope of batch-effect correction and preprocessing remains unclear.",
+    "external_independence_limitations": "Small public external set (19 samples).",
+    "assessment_note": "Blood DNA methylation markers for tuberculosis: DMP/WGCNA/PPI screening, LASSO and SVM-RFE, eight ML classifiers with four-fold CV grid search, external GEO test set; pyrosequencing and qMSP validate individual markers (not the ML classifier).",
+    "paper_id": "PMID:38680421",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "The stated analysis sequence identifies signature methylated positions using the training set together with GSE83456, then uses all selected positions in classifiers assessed by four-fold cross-validation. If feature selection was not repeated within each training fold, the held-out validation folds contributed to feature selection, creating a risk of optimistic cross-validation estimates. The paper separately names GSE145714 for external efficacy testing and does not explicitly document its use in model development, so this is not a confirmed external-test leakage issue.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.2 Acquisition and processing of raw data",
+        "quote": "Secondly, This training set, together with the gene chip GSE83456, was employed to identify signature methylated positions."
+      },
+      {
+        "section": "Methods > 2.5 Construction of diagnostic classifier",
+        "quote": "All signature methylated positions selected are used to construct a classifier through various machine learning algorithms."
+      },
+      {
+        "section": "Methods > 2.5 Construction of diagnostic classifier",
+        "quote": "All methods are performed through four-fold cross-validation and evaluated using ROC_AUC."
+      }
+    ]
+  }
+}

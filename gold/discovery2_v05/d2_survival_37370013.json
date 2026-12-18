@@ -1,0 +1,108 @@
+{
+  "paper_key": "d2_survival_37370013",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "37370013",
+  "pmcid": "PMC10303834",
+  "title": "<sup>18</sup>F‑FDG PET/CT based radiomics features improve prediction of prognosis: multiple machine learning algorithms and multimodality applications for multiple myeloma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10303834/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Threshold-free: C-index, time-dependent ROC and DCA only; KM curves are for discontinuous variables, not model risk groups. Leakage: outcome-based feature selection with unstated data -> reporting gap, no concern (R3a, A3). Alternative: potential_concern if selection on all patients before bootstrapping is assumed. Bootstrap validation separation not_established. | ADJUDICATION 2026-12-16: validation facts taken from kimi for external_validation_status -> explicitly_not_performed (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "training groups",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical analysis",
+            "quote": "Due of the small dataset size, we created training and validation groups using the bootstrap resampling approach (iterative resampling with replacement for 1000 times)."
+          },
+          {
+            "section": "Methods > Statistical analysis",
+            "quote": "The models were constructed on the training groups and internally validated using 1000 bootstrap samples to avoid overfitting."
+          }
+        ]
+      },
+      {
+        "name": "validation groups",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Study population and clinical data",
+            "quote": "Patients with histopathologically proven MM who received a 18F-FDG PET/CT scan at our institution between February 2014 and October 2022 were involved in this retrospective analysis."
+          },
+          {
+            "section": "Methods > Statistical analysis",
+            "quote": "Due of the small dataset size, we created training and validation groups using the bootstrap resampling approach (iterative resampling with replacement for 1000 times)."
+          },
+          {
+            "section": "Methods > Evaluation of multiple machine learning algorithms and multimodality models",
+            "quote": "To evaluate the effectiveness of various ML approaches on the resampled training/validation groups, the Harrell concordance index (C-index) analysis with confidence interval (CI) was utilized."
+          },
+          {
+            "section": "Methods > Statistical analysis",
+            "quote": "The models were constructed on the training groups and internally validated using 1000 bootstrap samples to avoid overfitting."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Tunning of hyperparameters",
+      "quote": "For each ML technique, the parameters were chosen from the combination of parameters that gave the greatest performance using the fivefold cross validation on a training fold with a grid search method."
+    },
+    "development_tuning_method": "Grid search with fivefold cross-validation on training folds for ML hyperparameters; fivefold cross-validation was also used to select the LASSO penalty parameter λ.",
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "The data on which univariable Cox screening, LASSO and stepwise selection were run (all patients or each bootstrap training group) are not stated.",
+      "How bootstrap validation groups relate to training groups (out-of-bag or not) is not stated."
+    ],
+    "leakage_uncertainties": "Feature selection is described before model construction; section order is not processing order (A3).",
+    "external_independence_limitations": "External validation was absent. The reported validation was internal bootstrap resampling of the same single-center retrospective cohort, so neither source-level nor temporal independence is established, and patient-level separation between training and validation resamples is not described.",
+    "assessment_note": "PET/CT radiomics + clinical features for progression-free survival in multiple myeloma: six survival ML methods compared with bootstrap training/validation (1000 resamples); C-index, time-dependent ROC and DCA, all threshold-free.",
+    "paper_id": "PMID:37370013",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": {
+      "section": "Main text > Discussion",
+      "quote": "Secondly, owing to a relatively small patient population and absence of an external groups for validation, we employed the bootstrap technique for model assessment to circumvent the issue of limited sample population."
+    },
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

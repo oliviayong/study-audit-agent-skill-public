@@ -1,0 +1,121 @@
+{
+  "paper_key": "d2_survival_38728505",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "38728505",
+  "pmcid": "PMC11081612",
+  "title": "Identification of vitamin D-related signature for predicting the clinical outcome and immunotherapy response in hepatocellular carcinoma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11081612/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: model chosen by the highest average C-index over all cohorts (validation included) -> confirmed_procedural_issue, same decision as d2_survival_38666027. Threshold: primary C-index/ROC; survminer risk groups secondary (D4), data unstated. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA-LIHC (n = 329), training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.2. Integrative machine learning algorithms constructed an optimal VRS",
+            "quote": "The candidate genes in VRS and corresponding coefficient were firstly obtained in TCGA cohort."
+          }
+        ]
+      },
+      {
+        "name": "ICGC (n = 228), GSE14520 (n = 218), GSE72094 (n = 90): validation cohorts",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Data acquisition",
+            "quote": "Bulk RNA-seq datasets of HCC were obtained from the Cancer Genome Atlas (TCGA) (n = 329), ICGC (n = 228), GSE14520 (n = 218) and GSE72094 (n = 90) datasets."
+          },
+          {
+            "section": "Methods > 2.2. Integrative machine learning algorithms constructed an optimal VRS",
+            "quote": "The VRS score and C-index of HCC cases were then calculated in all cohorts."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > 2.2. Integrative machine learning algorithms constructed an optimal VRS",
+      "quote": "The prognostic signature with the highest average C-index was regarded as the optimal VRS."
+    },
+    "development_tuning_method": "Choice among 10-algorithm integrative combinations by the highest average C-index across all cohorts",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "High/low VRS groups at the survminer best cut-off",
+        "supports_primary_results": false,
+        "criterion_quote": {
+          "section": "Methods > 2.3. Assessment of VRS",
+          "quote": "Based on the best cutoff determining by the survminer R package, HCC cases were separated into groups."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.3. Assessment of VRS",
+            "quote": "Based on the best cutoff determining by the survminer R package, HCC cases were separated into groups."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "confirmed_procedural_issue",
+    "leakage_procedure_summary": "The VRS score and C-index were computed in all cohorts, including the validation cohorts, and the signature with the highest average C-index was chosen as the final model, so the validation cohorts were used for model selection.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.2. Integrative machine learning algorithms constructed an optimal VRS",
+        "quote": "The VRS score and C-index of HCC cases were then calculated in all cohorts."
+      },
+      {
+        "section": "Methods > 2.2. Integrative machine learning algorithms constructed an optimal VRS",
+        "quote": "The prognostic signature with the highest average C-index was regarded as the optimal VRS."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The cohort on which the survminer cut-off was set is not stated."
+    ],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "Public cohorts; IMvigor210 and GSE91061 test immunotherapy response, a different task.",
+    "assessment_note": "Vitamin D-related prognostic signature (VRS) for HCC from an integrative 10-algorithm pipeline fit in TCGA, evaluated in ICGC and two GEO cohorts by C-index/ROC; survminer cut-off groups; immune and drug analyses secondary.",
+    "paper_id": "PMID:38728505",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "paper_key": "d2_leakage_positive_41181843",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "leakage_positive",
+  "pmid": "41181843",
+  "pmcid": "PMC12573454",
+  "title": "Identification of critical brain regions for autism diagnosis from fMRI data using explainable AI: an observational analysis of the ABIDE dataset.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12573454/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: label-using SVM-RFE described in the feature-extraction stage, before the CV training/evaluation, without fold-wise refitting -> potential_concern (described pipeline order; the published critique is not used). Alternative: confirmed_procedural_issue if the pipeline order is read as explicit. Threshold: binary softmax with accuracy/sensitivity, threshold unstated. ROAR 'thresholds' are feature-removal proportions, not model cut-offs. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "ABIDE I (884 participants after FD filtering), training splits (64% per fold)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Training and evaluation",
+            "quote": "Within each fold, the data were split into 64% training, 16% validation, and 20% testing."
+          }
+        ]
+      },
+      {
+        "name": "Validation splits (16% per fold): loss monitoring and hyperparameter adjustment",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Training and evaluation",
+            "quote": "Additionally, we monitored training and validation losses to detect overfitting, providing insight into whether the model surmounts typical performance limitations reported in prior ASD classification work."
+          }
+        ]
+      },
+      {
+        "name": "Test splits (20% per fold) of stratified 5-fold cross-validation",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Training and evaluation",
+            "quote": "We used stratified 5-fold cross-validation to balance computational cost with variance reduction, given our dataset of 884 samples."
+          },
+          {
+            "section": "Methods > Training and evaluation",
+            "quote": "Within each fold, the data were split into 64% training, 16% validation, and 20% testing."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Validation split per fold for monitoring; hyperparameters adjusted to avoid overfitting (depth by hyperparameter tuning)",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "ASD vs typical development by the softmax classifier (accuracy, sensitivity, specificity, precision, F1)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Training and evaluation",
+            "quote": "We report accuracy, sensitivity, specificity, precision, and F1-scores, each averaged across the five folds and compare the results with literature (Table 2)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Supervised SVM-RFE feature selection (6670 to 1000 connectivity features) is described as part of feature extraction, before and outside the training/evaluation procedure, with no statement that it was refit within each cross-validation fold; the selected features then feed the model evaluated by 5-fold CV.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Feature extraction",
+        "quote": "We chose SVM-RFE over unsupervised methods like principal component analysis (PCA) for its task-specific feature selection and proven performance in similar studies,22 ultimately reducing the feature set from 6670 to 1000 features per sample."
+      },
+      {
+        "section": "Methods > Training and evaluation",
+        "quote": "We used stratified 5-fold cross-validation to balance computational cost with variance reduction, given our dataset of 884 samples."
+      }
+    ],
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "The text does not say outright that SVM-RFE used all samples; the pipeline description places it before cross-validation.",
+    "external_independence_limitations": "ABIDE I only; sites mixed across folds; no external set.",
+    "assessment_note": "Stacked sparse autoencoder + softmax for ASD vs typical development from ABIDE I rs-fMRI connectivity (four preprocessing pipelines), SVM-RFE feature selection, stratified 5-fold CV with per-fold validation; interpretability benchmark with ROAR.",
+    "paper_id": "PMID:41181843",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null
+  }
+}

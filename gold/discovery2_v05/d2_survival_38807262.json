@@ -1,0 +1,109 @@
+{
+  "paper_key": "d2_survival_38807262",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "38807262",
+  "pmcid": "PMC11133003",
+  "title": "SPIN: sex-specific and pathway-based interpretable neural network for sexual dimorphism analysis.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11133003/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "The Methods section contains only the network design; splits, external cohort and metrics are in Results -> all validation, threshold and leakage evidence main_text. Threshold-free: C-index and AUC; the asthma disease ratio by risk-score quintile is a calibration-style stratification by rank, not a chosen operating point (alternative: record it as a selected threshold at quintile cut-offs of the test set). | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA datasets (LIHC, STAD, LUAD/LUSC, GBM/LGG): training (80% of development)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "The development dataset was further split into training (80%) and validation (20%) datasets."
+          }
+        ]
+      },
+      {
+        "name": "TCGA validation splits (20% of development)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "The development dataset was further split into training (80%) and validation (20%) datasets."
+          }
+        ]
+      },
+      {
+        "name": "TCGA testing splits (20%, stratified by sex)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "We split each TCGA dataset into model development (80%) and testing (20%) datasets with stratified random sampling based on sex."
+          }
+        ]
+      },
+      {
+        "name": "OncoSG lung adenocarcinoma (169 patients), external",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "We applied SPIN and the other benchmark models, which were trained with the TCGA LUAD dataset, to the OncoSG dataset."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Validation split (20% of development data) used during training; details in the supplement",
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "How the asthma datasets were split is described only as repeated experiments."
+    ],
+    "leakage_uncertainties": "Validation and test sets are scaled with training-set statistics (stated).",
+    "external_independence_limitations": "One external cohort (OncoSG) for one cancer type.",
+    "assessment_note": "SPIN, a sex-specific pathway-informed neural network: survival analysis on four TCGA cancers (C-index, 80/20 split, OncoSG external) and asthma risk scores (AUC, disease ratio by risk quintile). The Methods section describes the architecture only; the evaluation design is in Results.",
+    "paper_id": "PMID:38807262",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

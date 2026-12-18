@@ -1,0 +1,119 @@
+{
+  "paper_key": "d2_leakage_positive_40394252",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "leakage_positive",
+  "pmid": "40394252",
+  "pmcid": "PMC12423162",
+  "title": "Detection of maxillary sinus pathologies using deep learning algorithms.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12423162/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: no split is described at all (only 'validation loss' and 'testing' are mentioned), with two sinuses per patient -> not_assessable. Segmentation overlap is threshold-free under D5, but the paper also reports detection recall/precision, a case-level decision from the mask (D5 exception) -> selected_threshold, unstated (Results). Methods-only reading of thresholds would be threshold-free. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Near East University CBCT scans (500 patients, 1000 maxillary sinuses): training data",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Dataset",
+            "quote": "A sample of 500 CBCT scans (1000 sinuses, 243 females and 257 males, mean age 50.82 years) from 2009 to 2016 with the same scanning parameters was collected."
+          }
+        ]
+      },
+      {
+        "name": "Validation data (best validation loss selects the model); split not described",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Implementation",
+            "quote": "The network was trained for 40 epochs, and the model with the best validation loss was selected for testing."
+          }
+        ]
+      },
+      {
+        "name": "Test data; split not described",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Implementation",
+            "quote": "The network was trained for 40 epochs, and the model with the best validation loss was selected for testing."
+          },
+          {
+            "section": "Main text > Results",
+            "quote": "The model achieved a test DSC of 0.923, indicating a high degree of overlap between the AI-generated segmentation masks and the manual ground truth segmentations produced by expert radiologists."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Model selected at the best validation loss",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Detection of sinus pathology from the segmentation (test recall/sensitivity and precision)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "In terms of detection performance, the model attained a test recall (sensitivity) of 0.979."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "not_assessable",
+    "leakage_reporting_gaps": [
+      "How the 500 scans / 1000 sinuses were divided into training, validation and test sets (proportions, unit, whether both sinuses of a patient stay together) is not stated anywhere.",
+      "How detection (pathology present) was derived from the masks is not stated."
+    ],
+    "leakage_uncertainties": "The two sinuses of each patient are separate units; without a described split, patient overlap across sets cannot be judged.",
+    "external_independence_limitations": "Single device and centre; no external set.",
+    "assessment_note": "U2-Net segmentation of maxillary sinus pathologies on CBCT (500 patients, 1000 sinuses), Dice and IoU against expert masks, plus detection recall/precision on a test set whose construction is not described.",
+    "paper_id": "PMID:40394252",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

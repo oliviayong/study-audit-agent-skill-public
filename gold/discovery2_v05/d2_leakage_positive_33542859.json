@@ -1,0 +1,127 @@
+{
+  "paper_key": "d2_leakage_positive_33542859",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "leakage_positive",
+  "pmid": "33542859",
+  "pmcid": "PMC7851059",
+  "title": "A Deep Convolutional Neural Network Method to Detect Seizures and Characteristic Frequencies Using Epileptic Electroencephalogram (EEG) Data.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7851059/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: segments of each recording are split at image level -> potential_concern (segment-split pattern; the critique is not used). From Methods alone the split is not described -> a Methods-only reader would say not_assessable; the decisive evidence is in the Experiments section (main_text). Binary cases -> selected_threshold unstated. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Bonn EEG sets A-E (100 single-channel 23.6-s segments each), cut into 1.47-s time-frequency images: 80% training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods",
+            "quote": "We segment the EEG signals into pieces of 1.47 seconds length and then performed signal-to-image conversion on each segment."
+          },
+          {
+            "section": "Main text > Experiments",
+            "quote": "The training dataset contains 80% of total images, the testing dataset contains 10% of total images and validation datasets contain 10% of the total images."
+          }
+        ]
+      },
+      {
+        "name": "10% validation images",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Main text > Experiments",
+            "quote": "The same training, validation, and test sets are used in all the proposed methods for training, validation, and testing the classifiers."
+          }
+        ]
+      },
+      {
+        "name": "10% test images",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Main text > Experiments",
+            "quote": "Once the production of the t-f images is completed, they are split into training, validation, and test sets."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Validation images used during training of all methods (details not given)",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Fifteen binary seizure vs non-seizure cases (accuracy, sensitivity, specificity)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Experiments",
+            "quote": "A total of fifteen binary cases are tested in order to classify seizures from normal EEG."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Each 23.6-s EEG recording is cut into 1.47-s segments converted to images, and the images are then split 80/10/10, so segments of the same recording (and the same few subjects) fall into training and test sets.",
+    "leakage_quotes": [
+      {
+        "section": "Methods",
+        "quote": "We segment the EEG signals into pieces of 1.47 seconds length and then performed signal-to-image conversion on each segment."
+      },
+      {
+        "section": "Main text > Experiments",
+        "quote": "Once the production of the t-f images is completed, they are split into training, validation, and test sets."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The Methods section does not describe any split; it is given in the Experiments section."
+    ],
+    "leakage_uncertainties": "Bonn sets come from five healthy subjects and five patients, so subject overlap across splits is unavoidable with an image-level split.",
+    "external_independence_limitations": "Public Bonn dataset only.",
+    "assessment_note": "EEG seizure classification on the Bonn dataset from STFT/CWT time-frequency images with a shallow CNN, transfer learning and fine-tuned VGG16/ResNet50; fifteen binary cases; image-level 80/10/10 split; SHAP explanations.",
+    "paper_id": "PMID:33542859",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null
+  }
+}

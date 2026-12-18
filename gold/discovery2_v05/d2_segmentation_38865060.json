@@ -1,0 +1,139 @@
+{
+  "paper_key": "d2_segmentation_38865060",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "38865060",
+  "pmcid": "PMC11588937",
+  "title": "Contraction assessment of abdominal muscles using automated segmentation designed for wearable ultrasound applications.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11588937/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Segmentation masks themselves have no stated probability cut-off (D5 would make them threshold-free), but the masks are turned into a case-level decision (contracted vs relaxed) with overlap thresholds -> selected_threshold (D5 exception). The thresholds were defined from manual reference segmentations; which data is unstated -> status reported, data unclear. | ADJUDICATION 2026-12-16: threshold facts taken from kimi for threshold_selection_data_source -> development_data (three AIs agree (owner rule)), threshold_role -> deployable_rule (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Three cross-validation groups (19 videos, 8 subjects): training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data",
+            "quote": "Three groups containing 19 videos from eight subjects were used in a cross-validation scheme for training and validation of the developed algorithms."
+          }
+        ]
+      },
+      {
+        "name": "Cross-validation validation folds (model selection by validation loss)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Segmentation algorithms",
+            "quote": "The final model was selected at the point during training were the validation loss reaches its minimum."
+          },
+          {
+            "section": "Methods > Data",
+            "quote": "During data splitting, it was assured that videos of the same subject are kept in the same group."
+          }
+        ]
+      },
+      {
+        "name": "Test group (7 videos, 3 subjects)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Data",
+            "quote": "The fourth group with seven videos from three subjects was used solely for testing."
+          },
+          {
+            "section": "Methods > Data",
+            "quote": "During data splitting, it was assured that videos of the same subject are kept in the same group."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Model selection at minimum validation loss within cross-validation; optical-flow parameters experimentally determined",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Binary muscle contraction-state classification in retrospective and simulated real-time evaluations using selected cut-offs on thickness and lateral center-of-mass distribution overlaps",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Main text > Results",
+          "quote": "Thresholds were set such that a maximum number of correctly classified muscles is achieved while maximizing the distance between the samples and both thresholds, resulting in \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$t_{\\textrm{th}} = 24.5$$\\end{document}tth=24.5 and \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$t_{\\textrm{com}} = 25.5$$\\end{document}tcom=25.5."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Main text > Results",
+          "quote": "First, thresholds for the distribution overlaps \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$\\delta _{\\textrm{th}}$$\\end{document}δth and \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$\\delta _{\\textrm{com}}$$\\end{document}δcom as well as the displacements \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$d_{\\textrm{th}}$$\\end{document}dth and \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$d_{\\textrm{com}}$$\\end{document}dcom were determined using the manual segmentations on the cross-validation data."
+        },
+        "stated_purpose": "intended_use",
+        "stated_purpose_quote": {
+          "section": "Main text > Introduction",
+          "quote": "Thresholds for both measures to separate contraction from non-contraction were defined based on manual reference segmentations."
+        },
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "Muscles with overlap values below one threshold were classified to be contracted."
+          },
+          {
+            "section": "Main text > Results",
+            "quote": "The defined thresholds were applied to distributions derived from segmentation masks generated by the three algorithms described in the “Segmentation algorithms” section."
+          },
+          {
+            "section": "Main text > Results",
+            "quote": "For real-time analysis, the same threshold and displacement values as for the retrospective approach were used."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Which videos' manual reference segmentations were used to define the contraction thresholds (validation or also test) is not stated."
+    ],
+    "leakage_uncertainties": "Subject-level grouping of videos is stated.",
+    "external_independence_limitations": "Eleven volunteers, one device; no external set.",
+    "assessment_note": "Segmentation of abdominal muscles in portable-ultrasound videos (2D DNN, DNN + optical flow, U-Net-LSTM) and contraction-state classification from mask-derived thickness and centre of mass; subject-grouped cross-validation plus a 3-subject test group.",
+    "paper_id": "PMID:38865060",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

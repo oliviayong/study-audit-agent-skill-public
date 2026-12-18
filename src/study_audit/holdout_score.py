@@ -293,7 +293,7 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--v05", type=Path, nargs="+", required=True, help="v0.5 results dir, then its retry dirs")
     ap.add_argument("--v04", type=Path, nargs="+", required=True, help="v0.4 results dir, then its retry dirs")
-    ap.add_argument("--set", choices=gold_tools.SETS, default="holdout")
+    ap.add_argument("--set", choices=("discovery", "holdout"), default="holdout")   # round 1 only
     ap.add_argument("--out", type=Path, default=None, help="output directory (default results/<set>_score)")
     args = ap.parse_args(argv)
     for d in args.v05 + args.v04:

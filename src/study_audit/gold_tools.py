@@ -35,15 +35,22 @@ LABEL_FIELDS = (
     "external_validation_status", "external_data_independence", "external_independence_scope",
     "threshold_selection_status", "threshold_selection_data_source", "threshold_role", "leakage_concern",
 )
-SETS = ("discovery", "holdout")
+SETS = ("discovery", "holdout", "discovery2", "holdout2")
+HOLDOUT_SETS = ("holdout", "holdout2")
+# Round 2 (docs/holdout2_preregistration.md): holdout2 gold is written only after v0.6 is frozen (§4, §9).
+HOLDOUT2_GOLD_VERSIONS: tuple[str, ...] = ("0.5", "0.6")   # v0.6 frozen 2026-12-17 (Amendment 1); v0.6 is the primary ruler
 # Frozen rubrics the holdout is scored with: v0.5 primary, v0.4 comparison (docs/holdout_preregistration.md §3-4).
 HOLDOUT_GOLD_VERSIONS = ("0.4", "0.5")
-VERSION_FIELDS = {"0.4": LABEL_FIELDS, "0.5": LABEL_FIELDS + ("threshold_decision_basis",)}
+# v0.6 keeps the v0.5 facts and label rules, so its runs are scored against v0.5 gold.
+GOLD_VERSION_FOR_RUN = {"0.6": "0.5"}
+VERSION_FIELDS = {"0.4": LABEL_FIELDS, "0.5": LABEL_FIELDS + ("threshold_decision_basis",),
+                  "0.6": LABEL_FIELDS + ("threshold_decision_basis",)}
 
 
 def label_fields(version: str) -> tuple[str, ...]:
     return VERSION_FIELDS[version]
 ASSIGNMENT_CSV = ROOT / "selection" / "assignment.csv"
+ASSIGNMENT_R2_CSV = ROOT / "selection" / "assignment_r2.csv"
 INPUTS = ROOT / "inputs"
 LOCATIONS = {"methods", "supplement", "main_text"}
 STATUSES = {"draft", "reviewed", "final"}
@@ -61,7 +68,9 @@ def read_assignment(path: Path = ASSIGNMENT_CSV) -> list[dict[str, str]]:
 
 
 def papers_in(set_name: str, assignment: list[dict[str, str]] | None = None) -> list[dict[str, str]]:
-    return [r for r in (assignment if assignment is not None else read_assignment()) if r["set"] == set_name]
+    if assignment is None:
+        assignment = read_assignment(ASSIGNMENT_R2_CSV if set_name.endswith("2") else ASSIGNMENT_CSV)
+    return [r for r in assignment if r["set"] == set_name]
 
 
 # --- template ---------------------------------------------------------------------------------
@@ -80,12 +89,12 @@ def template_record(paper: dict[str, str], version: str = "0.4") -> dict[str, An
         "source": {
             "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{paper['pmcid']}/",
             "license": paper.get("license") or "unknown",
-            "quotes_redistributable": licence.startswith("cc by"),
+            "quotes_redistributable": licence.startswith("cc by") and "-nd" not in licence,   # ND papers stay private
         },
         "annotation": {
             "status": "draft",
             "annotators": [],
-            "written_before_model_output": paper["set"] == "holdout",
+            "written_before_model_output": paper["set"] in HOLDOUT_SETS,
             "notes": "",
         },
         "label_evidence_location": {f: "methods" for f in label_fields(version)},
@@ -126,7 +135,7 @@ def check_record(rec: dict[str, Any], *, methods_text: str | None, require_final
         errors.append(f"annotation.status is {status!r}, not 'final'")
     if status in ("reviewed", "final") and not ann.get("annotators"):
         errors.append("annotation.annotators is empty")
-    if rec.get("split") == "holdout" and ann.get("written_before_model_output") is not True:
+    if rec.get("split") in HOLDOUT_SETS and ann.get("written_before_model_output") is not True:
         errors.append("holdout gold must be written before any model output is seen (written_before_model_output: true)")
     version = str(rec.get("rubric_version", "0.4"))
     if version not in FACT_VERSIONS:
@@ -289,6 +298,9 @@ def main(argv=None) -> None:
         written = write_derived_v04(args.set)
         print(f"{len(written)} v0.4 gold files derived in {gold_dir(args.set, '0.4')}")
         return
+    if args.set == "holdout2" and args.version not in HOLDOUT2_GOLD_VERSIONS:
+        raise SystemExit("holdout2 gold is written only after v0.6 is frozen, with the frozen rubrics "
+                         "(docs/holdout2_preregistration.md §4, §9)")
     if args.set == "holdout" and args.version not in HOLDOUT_GOLD_VERSIONS:
         raise SystemExit(f"holdout gold must use a frozen rubric: {', '.join(HOLDOUT_GOLD_VERSIONS)} "
                          "(docs/holdout_preregistration.md §4)")

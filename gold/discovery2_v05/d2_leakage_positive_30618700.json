@@ -1,0 +1,131 @@
+{
+  "paper_key": "d2_leakage_positive_30618700",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "leakage_positive",
+  "pmid": "30618700",
+  "pmcid": "PMC6295451",
+  "title": "Epileptic Seizure Detection Based on EEG Signals and CNN.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6295451/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: random epoch-level CV of continuous recordings -> potential_concern (the segment-split pattern; the critique itself is not used). Alternative: confirmed if 'randomly partitioned' epochs are taken as explicit evidence of overlap. Thresholds: binary problems -> selected_threshold unstated; three-class problem -> argmax. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Freiburg iEEG (21 patients) and CHB-MIT scalp EEG (23 children), 1-s epochs per patient: training folds",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Dataset Description",
+            "quote": "In this study, the differences were evaluated by applying the CNN to each patient, and the moving-window technique was employed to divide raw recordings into 1-s epochs."
+          }
+        ]
+      },
+      {
+        "name": "6-fold cross-validation test folds of epochs (within patient)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > CNN",
+            "quote": "The dataset was further randomly partitioned into training and independent testing sets via 6-fold cross validation to ensure that the results were valid and generalizable for making predictions from new data."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > CNN",
+      "quote": "Numerous trials were performed to test which of the internal architectures analyzed in our experiment provided the most reasonable and proper results until the mean squared error curve normalized, as shown in Figure 3."
+    },
+    "development_tuning_method": "Architecture chosen through numerous trials (data not stated)",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Binary problems (ictal vs interictal, preictal vs interictal): accuracy, sensitivity, specificity",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Prediction of Performance Indices",
+            "quote": "These three measures were used to evaluate the performance of the method to assess binary classification problems."
+          }
+        ]
+      },
+      {
+        "kind": "argmax",
+        "analysis": "Three-class problem (ictal, preictal, interictal): accuracy",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Prediction of Performance Indices",
+            "quote": "For three-class problems, only accuracy was considered."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Recordings are cut into 1-s epochs with a moving window and the epochs are randomly partitioned into 6 folds, so neighbouring epochs of the same recording and seizure fall into both training and test folds.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Dataset Description",
+        "quote": "In this study, the differences were evaluated by applying the CNN to each patient, and the moving-window technique was employed to divide raw recordings into 1-s epochs."
+      },
+      {
+        "section": "Methods > CNN",
+        "quote": "The dataset was further randomly partitioned into training and independent testing sets via 6-fold cross validation to ensure that the results were valid and generalizable for making predictions from new data."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Whether the moving windows overlap is not stated.",
+      "The data used to compare architectures in the 'numerous trials' are not stated."
+    ],
+    "leakage_uncertainties": "The text does not say explicitly that the folds mix epochs of the same seizure; it follows from a random partition of epochs.",
+    "external_independence_limitations": "Patient-specific models; no evaluation on unseen patients or recordings.",
+    "assessment_note": "Patient-specific CNN on time- or frequency-domain EEG for ictal/preictal/interictal classification (Freiburg iEEG, CHB-MIT), 1-s epochs, random 6-fold CV.",
+    "paper_id": "PMID:30618700",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

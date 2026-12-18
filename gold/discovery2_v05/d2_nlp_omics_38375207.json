@@ -1,0 +1,181 @@
+{
+  "paper_key": "d2_nlp_omics_38375207",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "38375207",
+  "pmcid": "PMC10876218",
+  "title": "Predictable regulation of survival by intratumoral microbe-immune crosstalk in patients with lung adenocarcinoma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10876218/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Evaluated model = the six ML survival classifiers, reported with C-index and AUC -> threshold-free. The Cox risk-score high/low split (univariate selection + multivariate Cox on all 478 patients) is a descriptive grouping for the microbiome analyses; alternative: treat it as an evaluated model, which would add a selected threshold (cut unstated) and a confirmed apparent-performance issue. | ADJUDICATION 2026-12-16: validation facts taken from kimi for external_validation_status -> explicitly_not_performed (three AIs agree (owner rule)); threshold facts taken from kimi for threshold_selection_status -> insufficient_evidence (three AIs agree (owner rule)), threshold_selection_data_source -> unclear (three AIs agree (owner rule)), threshold_role -> comparison_operating_point (three AIs agree (owner rule)), threshold_decision_basis -> selected_threshold (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA LUAD cohort (model development)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Main text > Pipeline of this study",
+            "quote": "The LUAD samples in TCGA consist of 478 RNA sequencing (RNA-seq) data from the primary tumor of 478 patients."
+          },
+          {
+            "section": "Main text > Immune cell marker genes show strong power in prediction of LUAD survival",
+            "quote": "Four of five group samples were used to train the model and the remaining one was used to test the model."
+          },
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "Multivariate COX regression analyses were then performed based on these survival-related genes."
+          }
+        ]
+      },
+      {
+        "name": "TCGA LUAD cross-validation test folds",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Main text > Pipeline of this study",
+            "quote": "The LUAD samples in TCGA consist of 478 RNA sequencing (RNA-seq) data from the primary tumor of 478 patients."
+          },
+          {
+            "section": "Main text > Immune cell marker genes show strong power in prediction of LUAD survival",
+            "quote": "Specifically, we classified all patients into five groups."
+          },
+          {
+            "section": "Main text > Immune cell marker genes show strong power in prediction of LUAD survival",
+            "quote": "Four of five group samples were used to train the model and the remaining one was used to test the model."
+          },
+          {
+            "section": "Main text > Immune cell marker genes show strong power in prediction of LUAD survival",
+            "quote": "After repeating this process five times, each group has been tested once and trained four times."
+          }
+        ]
+      },
+      {
+        "name": "TCGA LUAD cohort (risk-score survival analysis)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Main text > Pipeline of this study",
+            "quote": "The LUAD samples in TCGA consist of 478 RNA sequencing (RNA-seq) data from the primary tumor of 478 patients."
+          },
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "The regression coefficients of these prognostic genes were obtained and the risk score of each patient was calculated based on the expression levels and coefficients of each gene."
+          },
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "Figure 3A shows the survival curves of high-risk and low-risk."
+          },
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "A P-value of less than 0.001 indicates that these prognosis-related immune cell marker genes could significantly distinguish the survival time of patients (Figure 3A)."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "One- to five-year LUAD survival classification using immune cell marker genes; cross-validated prediction accuracy",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Survival time prediction method",
+            "quote": "Six machine learning models were used to predict the one to five-year survival of patients with LUAD."
+          },
+          {
+            "section": "Main text > Immune cell marker genes show strong power in prediction of LUAD survival",
+            "quote": "First, we dichotomized patients based on survival time of one to five years, respectively."
+          },
+          {
+            "section": "Main text > Immune cell marker genes show strong power in prediction of LUAD survival",
+            "quote": "Five-fold cross validation was implemented to verify the accuracy of the six machine learning algorithms."
+          }
+        ],
+        "kind": "selected_threshold"
+      },
+      {
+        "analysis": "Overall-survival Cox risk score dichotomized into high- and low-risk groups; Kaplan–Meier curves and log-rank survival separation",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "The regression coefficients of these prognostic genes were obtained and the risk score of each patient was calculated based on the expression levels and coefficients of each gene."
+          },
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "Figure 3A shows the survival curves of high-risk and low-risk."
+          },
+          {
+            "section": "Main text > Immune-related activities are associated with survival in LUAD patients",
+            "quote": "A P-value of less than 0.001 indicates that these prognosis-related immune cell marker genes could significantly distinguish the survival time of patients (Figure 3A)."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Preprocessing of the expression data (TPM conversion only is described) and any hyperparameter choice are not described."
+    ],
+    "leakage_uncertainties": "The ML inputs are 297 immune marker genes chosen from a database, not from the data. The separate Cox risk score (84 genes selected by univariate Cox, risk groups by KM) is fit and assessed on all patients but is a descriptive grouping, not the evaluated ML model.",
+    "external_independence_limitations": "Only TCGA LUAD is used. The cross-validation test folds are from the same source and do not establish external independence, and no temporal or different-source evaluation is reported. The authors explicitly state that the study lacked external independent verification.",
+    "assessment_note": "LUAD intratumoral microbiome and immune analysis: six ensemble ML classifiers predict 1-5-year survival from 297 database-derived immune marker genes (5-fold CV; C-index, ROC AUC); a Cox-based risk score splits patients into high/low risk for microbiome comparisons.",
+    "paper_id": "PMID:38375207",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": {
+      "section": "Main text > DISCUSSION",
+      "quote": "A major limitation was that our study on the interactions between intratumoral microbiota and immune cells were only based on a single TCGA dataset, and lacked external independent verification."
+    },
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

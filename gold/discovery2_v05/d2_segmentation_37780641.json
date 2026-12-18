@@ -1,0 +1,131 @@
+{
+  "paper_key": "d2_segmentation_37780641",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "37780641",
+  "pmcid": "PMC10540615",
+  "title": "AI in the Loop: functionalizing fold performance disagreement to monitor automated medical image segmentation workflows.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10540615/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Segmentation output itself has no chosen cut-off (D5), but the paper's evaluated decision is the flag (Interfold Dice < published interobserver value) -> selected_threshold set on an external standard -> deployable_rule. The algorithm section is outside the Methods file, so threshold and tuning evidence are main_text; cohorts and test sets are in Methods. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Internal MR (300) and CT (300) kidney tumour images, nnU-Net fivefold cross-validation training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > MR kidney tumor dataset",
+            "quote": "As part of a previously published study, 350 T2-weighted images with fat-saturation, coronal, abdominal/pelvis MR images were randomly sampled from a dataset of 501 patients, where 313 of the patients had undergone partial nephrectomy, and 188 of the patients had undergone radical nephrectomy between 1997 and 2014 (18)."
+          },
+          {
+            "section": "Main text > Algorithm",
+            "quote": "Following nnU-Net's public GitHub RRID:SCR_00263 (23), a standard fivefold cross-validation process was utilized using the 3d_fullres configuration."
+          }
+        ]
+      },
+      {
+        "name": "Internal test sets: 50 MR and 50 CT images",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > MR kidney tumor dataset",
+            "quote": "A total of 50 images were randomly selected from this dataset to comprise a test set that will be used to evaluate the model."
+          },
+          {
+            "section": "Methods > CT kidney tumor dataset",
+            "quote": "A total of 50 images were randomly selected from this dataset to comprise a test set that will be used to evaluate the model."
+          }
+        ]
+      },
+      {
+        "name": "KiTS21 open dataset (out-of-distribution test)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Dataset",
+            "quote": "In addition, the open-sourced KiTS21 dataset as described in the publication by Heller et al. (8) was used to demonstrate the out-of-distribution task data."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "nnU-Net default configuration; fivefold cross-validation sub-models ensembled",
+    "development_tuning_quote": {
+      "section": "Main text > Algorithm",
+      "quote": "Following nnU-Net's public GitHub RRID:SCR_00263 (23), a standard fivefold cross-validation process was utilized using the 3d_fullres configuration."
+    },
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Flagging of segmentations whose summarized Interfold Dice falls below a human interobserver threshold (0.825 MR, 0.90 CT); confusion matrices of flagged vs poor segmentations",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Main text > Algorithm",
+          "quote": "We used a threshold of 0.825 for the MR kidney tumor task based on the work of Muller et al. (25)."
+        },
+        "selection_data": "external_standard",
+        "selection_data_quote": {
+          "section": "Main text > Algorithm",
+          "quote": "We compared the summarized Interfold Dices with previously published human interobserver thresholds to evaluate whether disagreement between the folds was within the expected variance of a task or indicative of a lack of representative training data."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Algorithm",
+            "quote": "We compared the summarized Interfold Dices with previously published human interobserver thresholds to evaluate whether disagreement between the folds was within the expected variance of a task or indicative of a lack of representative training data."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether several images of one patient could be in both training and test sets is not stated (images were randomly sampled)."
+    ],
+    "leakage_uncertainties": "Flagging thresholds come from published interobserver values, not from the test data; extra thresholds on KiTS21 are a sensitivity analysis.",
+    "external_independence_limitations": "KiTS21 is used to show out-of-distribution behaviour.",
+    "assessment_note": "nnU-Net kidney/tumour segmentation (internal MR and CT, KiTS21) with an 'AI in the loop' quality flag: disagreement between the five cross-validation sub-models (Interfold Dice) compared with published human interobserver thresholds. The Methods section holds only the datasets; the algorithm and evaluation are in the 'Algorithm' section.",
+    "paper_id": "PMID:37780641",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

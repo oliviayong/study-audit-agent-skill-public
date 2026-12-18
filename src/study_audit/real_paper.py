@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from .audit import FALLBACK_VERSIONS, SCHEMA_VERSIONS, ROOT, audit_paper, output_model, rubric_path
 from .budget import CallTracker
 from .structured_output import strict_json_schema
-from .entailment_eval import openai_generator
+from .entailment_eval import openai_generator, reasoning_effort
 from .evidence import claim_units, judge_unit
 from .gate import assess_evidence_quality
 from .scope import load_same_paper_sections, methods_evidence_gaps, select_relevant_sections
@@ -147,6 +147,7 @@ def main(argv=None):
         'scientific_ground_truth_status':'unverified; compare with human-reviewed anchors',
         'run_controls':{'strict_output': args.strict_output, 'timeout_s': args.timeout, 'max_usd': args.max_usd,
                         'max_attempts': args.max_attempts, 'fallback_max_attempts': args.fallback_max_attempts,
+                        'reasoning_effort': reasoning_effort(),
                         'trace_file': args.out.with_suffix('.trace.jsonl').name},
         'usage':None,
     }

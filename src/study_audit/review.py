@@ -7,6 +7,9 @@
 Packet rules by set:
 - discovery: unchanged since the 2026-12-03 review (rubric v0.4 text, v0.4 threshold-free wording, D1 added
   inline), so that review stays reproducible.
+- discovery2 (round 2 development): the same packet as holdout, frozen v0.5 rubric: the launched version is the
+  starting point for v0.6.
+- holdout2: the frozen v0.6 rubric and schema (v0.6 frozen 2026-12-17).
 - holdout: the FROZEN v0.5 rubric and the v0.5 facts schema exactly as the audited model gets them, so both
   annotators and the model apply one rulebook (docs/holdout_preregistration.md §4).
 
@@ -31,6 +34,7 @@ from .audit import ROOT
 from .gold_tools import INPUTS, LABEL_FIELDS, check_record, gold_dir, papers_in
 from .schema_v4 import AuditFactsV4, derive_audit as derive_v4
 from .schema_v5 import AuditFactsV5, _as_v4, derive_audit as derive_v5
+from .schema_v6 import AuditFactsV6
 
 FIELDS = LABEL_FIELDS + ("threshold_decision_basis",)
 LOCATION_GROUPS = {
@@ -41,6 +45,7 @@ LOCATION_GROUPS = {
 }
 RUBRIC = ROOT / "references" / "audit-rubric-v04.md"          # discovery packet (historical)
 RUBRIC_V05 = ROOT / "references" / "audit-rubric-v05.md"      # holdout packet (frozen)
+RUBRIC_V06 = ROOT / "references" / "audit-rubric-v06.md"      # holdout2 packet (frozen 2026-12-17)
 
 FIELD_ZH = {
     "validation_type": "验证方式（内部/外部/两者）",
@@ -76,7 +81,7 @@ from your facts. You work independently: you will not see anyone else's answer.
    `Main text > <section title>` for other body sections, `Supplement > <title>` for supplement sections.
 5. **Not stated means null / unstated.** Do not infer facts from tables or numbers. Do not guess.
 {rule6}
-7. Set `"audit_schema_version": "0.5"` and `"source_scope": "full_text_methods"`.
+7. Set `"audit_schema_version": "{facts_version}"` and `"source_scope": "full_text_methods"`.
 
 ## Output
 Return ONLY one JSON object (no prose before or after), in this shape:
@@ -131,6 +136,10 @@ RULE6_DISCOVERY = """6. Use the rubric below for every definition. One addition 
 RULE6_HOLDOUT = ("6. Use the rubric below (v0.5, frozen) for every definition, including `kind` for each threshold "
                  "analysis (D1), the threshold-free metrics (D4) and segmentation default output (D5).")
 
+RULE6_HOLDOUT2 = ("6. Use the rubric below (v0.6, frozen) for every definition, including `kind` for each threshold "
+                  "analysis, the leakage levels L1-L4 and the rules V, T, E, C, S and N1. "
+                  "Set `audit_schema_version` to \"0.6\".")
+
 EXAMPLE = {
     "paper_id": "PMID:1", "audit_schema_version": "0.5", "source_scope": "full_text_methods",
     "no_model_performance_evaluation": False,
@@ -164,17 +173,21 @@ def packet_schema() -> dict[str, Any]:
 
 
 def build_packet(paper: dict[str, str], full_text: str, set_name: str = "discovery") -> str:
-    if set_name == "holdout":
+    if set_name == "holdout2":                        # v0.6 frozen 2026-12-17 (prereg Amendment 1)
+        rule6, title = RULE6_HOLDOUT2, "Rubric v0.6, frozen (the definitions to apply)"
+        schema, rubric, version = AuditFactsV6.model_json_schema(), RUBRIC_V06, "0.6"
+    elif set_name in ("holdout", "discovery2"):
         rule6, title = RULE6_HOLDOUT, "Rubric v0.5, frozen (the definitions to apply)"
-        schema, rubric = AuditFactsV5.model_json_schema(), RUBRIC_V05
+        schema, rubric, version = AuditFactsV5.model_json_schema(), RUBRIC_V05, "0.5"
     else:
         rule6, title = RULE6_DISCOVERY, "Rubric v0.4 (the definitions to apply)"
-        schema, rubric = packet_schema(), RUBRIC
+        schema, rubric, version = packet_schema(), RUBRIC, "0.5"
     return (INSTRUCTIONS
             .replace("{rule6}", rule6)
+            .replace("{facts_version}", version)
             .replace("{rubric_title}", title)
             .replace("{schema}", json.dumps(schema, indent=1))
-            .replace("{example}", json.dumps(EXAMPLE, indent=1))
+            .replace("{example}", json.dumps({**EXAMPLE, "audit_schema_version": version}, indent=1))
             .replace("{rubric}", rubric.read_text(encoding="utf-8"))
             .replace("{paper_key}", paper["paper_key"])
             .replace("{title}", paper["title"])
@@ -256,14 +269,17 @@ def other_record(base: dict[str, Any], reply: dict[str, Any], name: str) -> dict
     groups = reply.get("evidence_location") or {}
     location = {f: groups.get(g, "methods") for g, fields in LOCATION_GROUPS.items() for f in fields}
     return {**{k: v for k, v in base.items() if k not in ("facts", "annotation", "label_evidence_location")},
-            "rubric_version": "0.5",
+            "rubric_version": base.get("rubric_version", "0.5"),
             "annotation": {"status": "draft", "annotators": [name], "written_before_model_output": True,
                            "notes": reply.get("notes", "")},
             "label_evidence_location": location, "facts": reply.get("facts")}
 
 
 def labels_of(facts_v5: dict[str, Any]) -> dict[str, str]:
-    """All 11 labels from v0.5 facts: the 10 v0.4 labels (argmax analyses dropped) plus the decision basis."""
+    """All 11 labels from v0.5 facts: the 10 v0.4 labels (argmax analyses dropped) plus the decision basis.
+    v0.6 facts are v0.5 facts with another version tag and the same label code, so they are read the same way."""
+    if facts_v5.get("audit_schema_version") == "0.6":
+        facts_v5 = {**facts_v5, "audit_schema_version": "0.5"}
     f5 = AuditFactsV5.model_validate(facts_v5)
     v4 = derive_v4(_as_v4(f5)).model_dump(mode="json")
     v5 = derive_v5(f5).model_dump(mode="json")
@@ -374,11 +390,11 @@ def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("packet", help="write the blind annotation packet (fetches full text from PMC)")
-    p.add_argument("--set", choices=["discovery", "holdout"], required=True)
+    p.add_argument("--set", choices=["discovery", "holdout", "discovery2"], required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--papers", help="comma-separated paper keys (default: the whole set), for batches")
     c = sub.add_parser("compare", help="compare a second annotator's replies with the gold")
-    c.add_argument("--set", choices=["discovery", "holdout"], required=True)
+    c.add_argument("--set", choices=["discovery", "holdout", "discovery2"], required=True)
     c.add_argument("--other-dir", type=Path, required=True)
     c.add_argument("--name", default="gemini")
     c.add_argument("--report", type=Path, help="markdown report path (default: <other-dir>/../disagreements.md)")

@@ -1,0 +1,113 @@
+{
+  "paper_key": "d2_segmentation_39353137",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "39353137",
+  "pmcid": "PMC11656288",
+  "title": "Adaptive wavelet-VNet for single-sample test time adaptation in medical image segmentation.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11656288/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Datasets, splits and metrics are in the Experiments/Results sections -> validation and threshold evidence main_text. Segmentation with no probability cut-off stated anywhere -> threshold-free (D5). CHAOS cross-sequence targets: same dataset, separation not established (alternative: different_source by sequence, which the rubric does not support). Unsupervised TTA on target images is the method, not leakage. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Source-domain training images (CHAOS: 15 of 20 per source sequence; prostate: MSD 22)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Main text > EXPERIMENTS",
+            "quote": "For source domain model training, we used 15 randomly selected images from the source domain data for training and the remaining 5 for validation."
+          },
+          {
+            "section": "Methods > Algorithm implementation",
+            "quote": "During the training phase, the adaptive WaVNet and the Refine model were trained using supervised losses within the source domain."
+          }
+        ]
+      },
+      {
+        "name": "Source-domain validation images (CHAOS 5; MSD 7)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Main text > EXPERIMENTS",
+            "quote": "We used one dataset (MSD, 22 images for training and 7 for validation) as the source domain, while the other six, unseen clinical sites (A–F: 30/30/19/13/12/12 images) were used as the target domains."
+          }
+        ]
+      },
+      {
+        "name": "CHAOS target domains: other MR sequences of the same dataset (IP, OP, T2 SPIR)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Main text > EXPERIMENTS",
+            "quote": "The three‐domain data were arranged into six comparison groups (IP (source) to OP (target), OP to IP, IP to T2, OP to T2, T2 to IP, and T2 to OP)."
+          }
+        ]
+      },
+      {
+        "name": "Prostate target domains: six unseen clinical sites (A-F)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Main text > EXPERIMENTS",
+            "quote": "We used one dataset (MSD, 22 images for training and 7 for validation) as the source domain, while the other six, unseen clinical sites (A–F: 30/30/19/13/12/12 images) were used as the target domains."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Source-domain validation split during training; loss weights 'empirically determined'",
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "How the loss weights (0.5, 1) were 'empirically determined', and whether target-domain results informed them or the loss design (ablation on target sites), is not stated."
+    ],
+    "leakage_uncertainties": "Test-time adaptation uses unlabeled target images only, by design; that is not leakage of labels.",
+    "external_independence_limitations": "CHAOS 'domains' are different sequences within one dataset (likely the same patients); prostate target sites are independent.",
+    "assessment_note": "Single-sample test-time adaptation (adaptive wavelet V-Net with entropy, shape-aware and Refine losses) for MR liver (CHAOS, cross-sequence) and prostate (six unseen sites) segmentation; Dice and HD95. Datasets and splits are described in the Experiments section, not Methods.",
+    "paper_id": "PMID:39353137",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

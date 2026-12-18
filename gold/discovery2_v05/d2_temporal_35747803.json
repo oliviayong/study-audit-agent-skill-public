@@ -1,0 +1,157 @@
+{
+  "paper_key": "d2_temporal_35747803",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "35747803",
+  "pmcid": "PMC9209707",
+  "title": "A Dual-Energy CT Radiomics of the Regional Largest Short-Axis Lymph Node Can Improve the Prediction of Lymph Node Metastasis in Patients With Rectal Cancer.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9209707/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Youden 'in each ROC curve': the threshold appears to be chosen separately on each curve, including the testing group's, but the text does not say so -> selection_data unstated (status reported via criterion, data unclear). Alternative: final_test_data if each curve's own Youden point is read as chosen on that data. | ADJUDICATION 2026-12-16: threshold facts taken from kimi for threshold_selection_data_source -> final_validation_data (rule T)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Training group (earlier 70% by DECT examination time, 99 patients)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Patients",
+            "quote": "According to the examination time of DECT, the patients were assigned to the training and testing groups using a ratio of 7:3."
+          },
+          {
+            "section": "Methods > Selection of Radiomics Features and Establishment of the Models",
+            "quote": "All models were built based on the same training group, and all features were standardized to a standard normal distribution using Z-score to reduce the difference in the range of feature values."
+          }
+        ]
+      },
+      {
+        "name": "Testing group (later 30% by examination time)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Patients",
+            "quote": "According to the examination time of DECT, the patients were assigned to the training and testing groups using a ratio of 7:3."
+          },
+          {
+            "section": "Methods > Patients",
+            "quote": "Splitting patients by examination time is called temporal validation, which is recommended by many experts (19, 20)."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Selection of Radiomics Features and Establishment of the Models",
+      "quote": "Then 10-fold cross-validation was used to select the best model based on the means of AUCs."
+    },
+    "development_tuning_method": "PCC filtering, RFE feature selection and model choice by 10-fold cross-validation (mean AUC) in the training group",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Binary lymph node metastasis prediction with Rad-signature120kVp, with sensitivity, specificity and accuracy reported at the optimal ROC cut-off.",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Statistical Analysis",
+          "quote": "The point with the largest Youden index in each ROC curve was selected as the optimal threshold of the model."
+        },
+        "selection_data": "final_test_data",
+        "selection_data_quote": {
+          "section": "Main text > Radiomics Models and Their Diagnostic Power in Predicting Lymph Node Metastasis",
+          "quote": "The cut-offs with the highest Youden index, sensitivities, specificities and IDI values of two radiomics signatures in the testing group are listed in Table 5."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical Analysis",
+            "quote": "The Youden index, sensitivity, specificity, and accuracy were calculated."
+          },
+          {
+            "section": "Main text > Radiomics Models and Their Diagnostic Power in Predicting Lymph Node Metastasis",
+            "quote": "The AUC of signatures in the training group and the testing group were 0.916 [95%CI: 0.861-0.963] and 0.922 [95%CI: 0.825-0.990], respectively (Figure 5)."
+          },
+          {
+            "section": "Main text > Radiomics Models and Their Diagnostic Power in Predicting Lymph Node Metastasis",
+            "quote": "The cut-offs with the highest Youden index, sensitivities, specificities and IDI values of two radiomics signatures in the testing group are listed in Table 5."
+          }
+        ],
+        "kind": "selected_threshold"
+      },
+      {
+        "analysis": "Binary lymph node metastasis prediction with Rad-signatureImap, with sensitivity, specificity and accuracy reported at the optimal ROC cut-off.",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Statistical Analysis",
+          "quote": "The point with the largest Youden index in each ROC curve was selected as the optimal threshold of the model."
+        },
+        "selection_data": "final_test_data",
+        "selection_data_quote": {
+          "section": "Main text > Radiomics Models and Their Diagnostic Power in Predicting Lymph Node Metastasis",
+          "quote": "The cut-offs with the highest Youden index, sensitivities, specificities and IDI values of two radiomics signatures in the testing group are listed in Table 5."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical Analysis",
+            "quote": "The Youden index, sensitivity, specificity, and accuracy were calculated."
+          },
+          {
+            "section": "Main text > Radiomics Models and Their Diagnostic Power in Predicting Lymph Node Metastasis",
+            "quote": "The AUC of signature in the training group was 0.949 [95%CI: 0.901-0.980], and the AUC in the testing group was 0.866 [95%CI: 0.742-0.961]."
+          },
+          {
+            "section": "Main text > Radiomics Models and Their Diagnostic Power in Predicting Lymph Node Metastasis",
+            "quote": "The cut-offs with the highest Youden index, sensitivities, specificities and IDI values of two radiomics signatures in the testing group are listed in Table 5."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether the ICC reproducibility filter used cases from the testing group is not stated (it does not use labels)."
+    ],
+    "leakage_uncertainties": "Feature standardisation, selection and model fitting are stated to use the training group.",
+    "external_independence_limitations": "Single centre; temporal split only.",
+    "assessment_note": "DECT radiomics (lasso logistic regression) for lymph-node metastasis in rectal cancer, 141 patients split 7:3 by examination time. Youden operating points from each ROC curve, data not stated.",
+    "paper_id": "PMID:35747803",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

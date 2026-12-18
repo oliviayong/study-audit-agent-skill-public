@@ -1,0 +1,125 @@
+{
+  "paper_key": "d2_survival_36292654",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "36292654",
+  "pmcid": "PMC9601633",
+  "title": "Integrative Histology-Genomic Analysis Predicts Hepatocellular Carcinoma Prognosis Using Deep Learning.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9601633/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION (leakage): outcome-based LASSO selection of gene modules with no stated restriction to training patients, and an integrated Cox model whose fitting data are not stated -> potential_concern. Alternative: no_concern with reporting gaps (selection data simply unstated, R3a). Threshold: primary C-index / time AUC; risk groups secondary with unstated cut. | ADJUDICATION 2026-12-16: threshold facts taken from kimi for threshold_selection_status -> reported (three AIs agree (owner rule)), threshold_selection_data_source -> final_validation_data (rule T)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA-LIHC patients (346), training set (2/3)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.5. Pathology Model Training",
+            "quote": "Therefore, we divide the patient dataset into a training set and a test set with a ratio of 2:1 based on experience."
+          }
+        ]
+      },
+      {
+        "name": "TCGA-LIHC test set (1/3)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.5. Pathology Model Training",
+            "quote": "Then, we selected the optimal model according to the evaluation scores and tested it on the test set."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > 2.5. Pathology Model Training",
+      "quote": "We split the training set into 5 groups randomly."
+    },
+    "development_tuning_method": "5-fold cross-validation within the training set to select the pathology model; LASSO to select gene-module factors; K-means cluster number by controlled experiments",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Test-set overall-survival stratification into high-risk and low-risk groups for the pathology, gene, and multi-modality Cox models using each model's median predicted risk score, evaluated with Kaplan-Meier curves and log-rank tests.",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Main text > 3.3. Survival Prediction by Multi-Modality Model",
+          "quote": "To further assess the model in the test set, we divided the patients into high-risk and low-risk groups according to the median value of the predicted risk score by each model."
+        },
+        "selection_data": "final_test_data",
+        "selection_data_quote": {
+          "section": "Main text > 3.3. Survival Prediction by Multi-Modality Model",
+          "quote": "To further assess the model in the test set, we divided the patients into high-risk and low-risk groups according to the median value of the predicted risk score by each model."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.8. Statistical Analysis and Model Assessment",
+            "quote": "Kaplan-Meier (KM) survival curves of high-risk and low-risk groups were plotted, and the log-rank test was used to test the difference between the two groups (p-value < 0.05 is considered statistically significant)."
+          },
+          {
+            "section": "Main text > 3.3. Survival Prediction by Multi-Modality Model",
+            "quote": "To further assess the model in the test set, we divided the patients into high-risk and low-risk groups according to the median value of the predicted risk score by each model."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "The training/test split is described only for the pathology model; WGCNA module construction and LASSO selection of survival-related gene modules (using outcomes) are described for the mRNA data of the patients without restriction to the training set, and the data used to fit the integrated Cox model are not stated.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.6. Gene Coexpression Analysis",
+        "quote": "To avoid the final integrated model overfitting, we performed the least absolute shrinkage and selection operator (LASSO) to select an informative subset of factors."
+      },
+      {
+        "section": "Methods > 2.6. Gene Coexpression Analysis",
+        "quote": "For the collected mRNA-seq data in our study, firstly, the missing values were removed, and then the top 5000 genes with the most obvious variance were picked out based on the median absolute deviation for downstream analysis."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data used to fit the integrated Cox model and to evaluate it are not stated.",
+      "Augmentation of patches is per patient (not a split issue)."
+    ],
+    "leakage_uncertainties": "Whether the gene analysis used only training patients may be in the supplement.",
+    "external_independence_limitations": "TCGA only; no external set.",
+    "assessment_note": "Multimodal HCC prognosis (TCGA-LIHC): attention-based MIL deep model on WSIs (2:1 patient split, 5-fold CV), WGCNA/LASSO hub genes and clinical factors combined in a Cox model; C-index and time-dependent AUC primary; KM risk groups secondary.",
+    "paper_id": "PMID:36292654",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

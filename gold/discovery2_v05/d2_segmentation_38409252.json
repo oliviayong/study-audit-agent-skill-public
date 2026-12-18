@@ -1,0 +1,145 @@
+{
+  "paper_key": "d2_segmentation_38409252",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "38409252",
+  "pmcid": "PMC10967337",
+  "title": "Fully automated deep learning based auto-contouring of liver segments and spleen on contrast-enhanced CT images.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10967337/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION (leakage): the perturbation set is explicitly drawn from training patients -> confirmed_procedural_issue for that reported evaluation; the primary test cohorts are clean. Alternative: potential_concern, treating the perturbation set as a robustness check that the authors label honestly. Threshold-free: segmentation with nnU-Net default output, no stated cut-off (D5). | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> potential_concern (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Radiotherapy cohort CRT, training (160 CECT scans)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Training, validation and test set for model creation",
+            "quote": "CRT datasets were split into training (N = 160), and validation (N = 40) by randomizing planning and 3 month follow up images of patients."
+          }
+        ]
+      },
+      {
+        "name": "CRT validation (40 scans): model selection",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Training, validation and test set for model creation",
+            "quote": "CRT datasets were split into training (N = 160), and validation (N = 40) by randomizing planning and 3 month follow up images of patients."
+          },
+          {
+            "section": "Methods",
+            "quote": "After the optimal model was selected, all models were evaluated on all test sets to determine if the optimal model ranking was held in the test environment."
+          }
+        ]
+      },
+      {
+        "name": "Internal test cohorts: liver surgery CLS (33) and portal vein embolization CPVE (20)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Assessment of the final model on the liver surgery patients",
+            "quote": "To assess the accuracy of the models in clinical practice, we retrospectively obtained 33 CT scans of patients for whom the segment volume was assessed to determine the eligibility of the patient for liver surgery."
+          },
+          {
+            "section": "Methods",
+            "quote": "This test set was developed by obtaining 20 patients who received Portal vein embolization at our institution."
+          }
+        ]
+      },
+      {
+        "name": "External data group: challenge datasets CCH (25 CT per cohort)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Datasets patient population",
+            "quote": "The study included two major data group, namely, an internal data group (IDG) and external data group (EDG)."
+          }
+        ]
+      },
+      {
+        "name": "Perturbation set: non-contrast CT of 20 training patients",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods",
+            "quote": "We randomly selected CECT images of 20 patients used in training and then obtained their corresponding pre-contrast CT (i.e., non-CECT) images from the same four-phase liver CT protocol examination."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Architecture and training-feature variants (vessels, spleen) compared on the CRT validation set; nnU-Net self-configuration; five-fold cross-validation ensembles",
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "The development CRT data were split by randomizing planning and 3-month follow-up images into 160 training and 40 validation images, and the validation partition was used for best-model selection. Patient-level assignment is not stated, so paired images from the same patient could cross the training and tuning partitions, although actual overlap is not documented. Separately, the non-contrast perturbation analysis deliberately uses newly obtained pre-contrast images from training patients; this is a declared sensitivity analysis on different images, not evidence that the primary CLS, CPVE, or CCH test images entered development.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Training, validation and test set for model creation",
+        "quote": "CRT datasets were split into training (N = 160), and validation (N = 40) by randomizing planning and 3 month follow up images of patients."
+      },
+      {
+        "section": "Methods > Training, validation and test set for model creation",
+        "quote": "While the main purpose of validation set was to select the best model, the assessment of models on test set was used to further establish the discrimination among the model performance."
+      },
+      {
+        "section": "Methods > Perturbation analysis of the model using non-contrast images",
+        "quote": "We randomly selected CECT images of 20 patients used in training and then obtained their corresponding pre-contrast CT (i.e., non-CECT) images from the same four-phase liver CT protocol examination."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Patient-level assignments and non-overlap for the CRT training/validation split are not reported; the text describes randomization of planning and follow-up images.",
+      "For CLS and CPVE, patient withholding is stated through the general assessment heading, but cohort-specific patient deduplication against CRTTrain and CRTVal is not otherwise detailed.",
+      "The fitting data for any preprocessing statistics are not stated; nnU-Net preprocessing is described only as automatic.",
+      "Patient deduplication across the four external challenge sources is not reported."
+    ],
+    "leakage_uncertainties": "It is unknown whether planning and follow-up images from any individual CRT patient were actually assigned to different development partitions. The non-contrast perturbation images were not themselves training images, but they came from training patients. The accessible text does not explicitly document CLS, CPVE, or CCH test images being used for training or tuning.",
+    "external_independence_limitations": "Challenge cohorts are public datasets contoured by the authors' radiologist.",
+    "assessment_note": "Liver segment (Couinaud) segmentation with an attention 3D U-Net vs nnU-Net, plus vessel/spleen-augmented training; CRT train/validation, internal surgery and PVE test cohorts, public challenge cohorts and a non-contrast perturbation set; DSC, HD and Likert ratings.",
+    "paper_id": "PMID:38409252",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null
+  }
+}

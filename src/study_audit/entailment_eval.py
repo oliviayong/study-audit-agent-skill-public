@@ -20,6 +20,26 @@ from .evidence import JudgeFailed, judge_pair, verify_quote_in_methods
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root
 
+# Sampling (checked 2026-12-16 on gpt-6.1-terra): temperature 1.0 and top_p 0.98 are fixed by the provider and
+# cannot be set (a temperature parameter is rejected). The one setting we control is reasoning effort, so it is
+# sent explicitly instead of relying on the provider's default, and every call records what the API reports.
+DEFAULT_REASONING_EFFORT = "medium"
+
+
+def reasoning_effort() -> str | None:
+    """Configured effort: OPENAI_REASONING_EFFORT, else medium. 'none' sends no reasoning setting
+    (for models that do not accept one)."""
+    value = (os.getenv("OPENAI_REASONING_EFFORT") or DEFAULT_REASONING_EFFORT).strip().lower()
+    return None if value in ("", "none") else value
+
+
+def response_settings(response: Any) -> dict[str, Any]:
+    """The sampling settings the API reports for one response (None where it reports nothing)."""
+    reasoning = getattr(response, "reasoning", None)
+    return {"model": getattr(response, "model", None), "temperature": getattr(response, "temperature", None),
+            "top_p": getattr(response, "top_p", None),
+            "reasoning_effort": getattr(reasoning, "effort", None) if reasoning is not None else None}
+
 
 def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -37,6 +57,7 @@ def openai_generator(
     timeout: float = 120.0,
     json_schema: dict | None = None,
     schema_name: str = "study_audit_output",
+    effort: str | None = "default",
 ):
     """Return generate(prompt) -> JSON text.
 
@@ -45,11 +66,15 @@ def openai_generator(
       the API enforces it with Structured Outputs (types, enums, required keys). Cross-field rules
       are still checked by Pydantic after the call.
     - generate.last_usage holds {'input_tokens', 'output_tokens'} of the latest call (for budgets).
+    - effort: reasoning effort sent with every call; "default" = reasoning_effort(), None = send none.
+    - generate.last_settings holds the model, temperature, top_p and reasoning effort the API reported.
     """
     from openai import OpenAI
     client = OpenAI(timeout=timeout, max_retries=2)
     text_format = ({"type": "json_schema", "name": schema_name, "schema": json_schema, "strict": True}
                    if json_schema is not None else {"type": "json_object"})
+    effort = reasoning_effort() if effort == "default" else effort
+    extra = {"reasoning": {"effort": effort}} if effort else {}
 
     def generate(prompt: str) -> str:
         response = client.responses.create(
@@ -58,7 +83,9 @@ def openai_generator(
             input=prompt,
             text={"format": text_format},
             store=False,
+            **extra,
         )
+        generate.last_settings = response_settings(response)
         usage = getattr(response, "usage", None)
         generate.last_usage = ({"input_tokens": getattr(usage, "input_tokens", None),
                                 "output_tokens": getattr(usage, "output_tokens", None)} if usage else None)
@@ -66,6 +93,8 @@ def openai_generator(
             raise RuntimeError("Model returned no output_text")
         return response.output_text
     generate.last_usage = None
+    generate.last_settings = None
+    generate.effort = effort
     return generate
 
 

@@ -1,0 +1,136 @@
+{
+  "paper_key": "d2_temporal_33875798",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "33875798",
+  "pmcid": "PMC8055695",
+  "title": "Interpretable survival prediction for colorectal cancer using deep learning.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8055695/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Primary results are threshold-free (HR of continuous score, c-index, 5-year AUC); the KM risk groups split at tune-set percentiles are a selected threshold on development data (D4: risk groups at a cut-off are a selected threshold), recorded as secondary, so threshold labels derive from it: reported / development_data / deployable_rule. The tumour model's ROI threshold t is an auxiliary-model threshold (C5), left out. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Graz 1984-2007 cases, training set (2 of 4 parts)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data cohorts",
+            "quote": "All cases from 1984 to 2007 were assigned to the first cohort, which was randomly subdivided into a training set, a tuning set, and the first validation set in a 2:1:1 ratio."
+          }
+        ]
+      },
+      {
+        "name": "Graz 1984-2007 cases, tuning set (1 of 4 parts)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Data cohorts",
+            "quote": "All cases from 1984 to 2007 were assigned to the first cohort, which was randomly subdivided into a training set, a tuning set, and the first validation set in a 2:1:1 ratio."
+          },
+          {
+            "section": "Methods > Prognostic model evaluation procedure",
+            "quote": "The best checkpoints for five models that achieved the highest c-index on the tuning set were ensembled to form the final prognostic model."
+          }
+        ]
+      },
+      {
+        "name": "Validation set 1: Graz 1984-2007 cases (1 of 4 parts, 1239 cases)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Data cohorts",
+            "quote": "The validation set 1 contains 1239 cases with 9340 slides while validation set 2 contains 738 cases with 7140 slides (Table 1)."
+          }
+        ]
+      },
+      {
+        "name": "Validation set 2: Graz 2008-2013 cases (738 cases, temporal)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Data cohorts",
+            "quote": "To further evaluate the performance of the model and assess temporal generalizability, all cases from 2008 to 2013 were assigned to the second validation set."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Architecture, ROI threshold/dilation, optimizer and other hyperparameters by random search (100 configurations), checkpoint selection and 5-model ensembling by c-index on the tuning set; Cox models for combined c-index fit on the tuning set",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Kaplan-Meier low/high-risk groups at the 25th and 75th percentiles of tune-set risk scores",
+        "supports_primary_results": false,
+        "criterion_quote": {
+          "section": "Methods > Evaluating DLS performance",
+          "quote": "The low-risk threshold is the 25th percentile of the tune set risk scores, while the high-risk threshold is the 75th percentile of the tune set risk scores."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Evaluating DLS performance",
+          "quote": "For Kaplan–Meier analysis, cases were stratified into low- and high-risk groups using thresholds determined using cases from 2002 to 2007 on the tune set, to account for the temporal shift in case characteristics shown in Supplementary Table 1."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Evaluating DLS performance",
+            "quote": "For Kaplan–Meier analysis, cases were stratified into low- and high-risk groups using thresholds determined using cases from 2002 to 2007 on the tune set, to account for the temporal shift in case characteristics shown in Supplementary Table 1."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether slides of one case could be split across sets is not stated explicitly (cases, not slides, were assigned)."
+    ],
+    "leakage_uncertainties": "Pre-specified analyses and splits; tuning-set-only model selection and threshold choice. Exploratory clustering analyses (one also fitting centroids on validation set 2) do not affect the reported prognostic performance.",
+    "external_independence_limitations": "Single institution; validation set 2 is temporal only.",
+    "assessment_note": "Weakly supervised deep-learning prognostic model (DSS) for stage II/III colorectal cancer, Graz archive. Primary analyses: multivariable hazard ratios of the continuous score; c-index and 5-year AUC; KM risk groups at tune-set percentile cut-offs are secondary. The tumour segmentation model (and its probability threshold t) is an auxiliary model and is not recorded (C5).",
+    "paper_id": "PMID:33875798",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

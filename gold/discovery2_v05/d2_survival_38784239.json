@@ -1,0 +1,108 @@
+{
+  "paper_key": "d2_survival_38784239",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "38784239",
+  "pmcid": "PMC11111908",
+  "title": "Individualized survival prediction and surgery recommendation for patients with glioblastoma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11111908/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Survival prediction metrics (C-index, IBS) are threshold-free, but the treatment recommendation is a decision rule (ITE > 0) applied to the model output, evaluated as Rec. vs Anti-rec. groups -> recorded as a selected_threshold with the rule as criterion and no stated selection data. Alternative: treat the ITE sign as a natural comparison with no chosen threshold (then threshold labels would follow survival metrics only: threshold-free). | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "SEER 18 GBM patients 2005-2015, 80% training set",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Model development and treatment recommendation",
+            "quote": "All patients were randomly allocated to a training set of 80% of the samples that were used for building the models and a testing set of 20% of the samples to evaluate the model performance and the effect of the models’ recommendation."
+          }
+        ]
+      },
+      {
+        "name": "20% testing set",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Model development and treatment recommendation",
+            "quote": "All patients were randomly allocated to a training set of 80% of the samples that were used for building the models and a testing set of 20% of the samples to evaluate the model performance and the effect of the models’ recommendation."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Model development and treatment recommendation",
+      "quote": "During the training period, we used fivefold cross-validation to tune the model hyperparameters; for each time, the model was trained on four-fifths of the training set and validated on the remaining one-fifth of the training set."
+    },
+    "development_tuning_method": "Fivefold cross-validation on the training set for hyperparameters, with early stopping on validation loss",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Treatment recommendation: SpTR recommended when the predicted ITE > 0 (recommended vs anti-recommended groups, dRMST, HR)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Individual treatment effect",
+          "quote": "An ITE with higher values indicates a better survival outcome (e.g., an ITE greater than zero indicates patients are likely to achieve better BCSS with SpTR compared to GTR) and, thus, will be recommended by the model."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Model development and treatment recommendation",
+            "quote": "To explore the effects of the recommendations, we divided the patients into the recommended (Rec.) and anti-recommended (Anti-rec.) groups, based on whether the actual treatment they received was consistent with the model recommendations."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Preprocessing (encoding, scaling) fit data are not stated."
+    ],
+    "leakage_uncertainties": "Repeated admissions were excluded, so the random split is at patient level.",
+    "external_independence_limitations": "SEER registry only; no external set.",
+    "assessment_note": "Deep survival / causal models (BITES, modified BDE, DeepSurv, CPH, RSF) on SEER GBM patients to predict cancer-specific survival and recommend GTR vs SpTR by individual treatment effect; random 80/20 split with fivefold CV tuning; C-index and IBS plus recommendation effectiveness.",
+    "paper_id": "PMID:38784239",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

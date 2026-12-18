@@ -1,0 +1,120 @@
+{
+  "paper_key": "d2_cv_only_39337322",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "cv_only",
+  "pmid": "39337322",
+  "pmcid": "PMC11432727",
+  "title": "Renal Cell Carcinoma Discrimination through Attenuated Total Reflection Fourier Transform Infrared Spectroscopy of Dried Human Urine and Machine Learning Techniques.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11432727/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Methods describe only per-spectrum preprocessing and LOOCV (Methods-only reading: no concern, no tuning). The Results add that SVM parameters were grid-searched for accuracy with the same LOOCV -> development tuning reported and leakage potential_concern, both main_text. Alternative: no_concern if tuning-on-CV is seen as optimism rather than leakage. Binary classification, no threshold stated. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "88 urine samples (49 male RCC patients, 39 healthy volunteers), training sets of leave-one-out CV",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 4.2. Cohort of Patient Samples and Urine Collection",
+            "quote": "To minimize sample variability, this study focused on data from 49 male patients with RCC, confirmed through post-surgery histopathological examination."
+          },
+          {
+            "section": "Methods > 4.2. Cohort of Patient Samples and Urine Collection",
+            "quote": "This study also included 39 samples from apparently healthy volunteers, who had provided informed written consent and visited the hospital for routine check-ups without any history of kidney diseases, attempting to match the age distribution of the patient samples."
+          }
+        ]
+      },
+      {
+        "name": "Leave-one-out (88-segment) cross-validation, one sample per person",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 4.5. Multivariate Analysis",
+            "quote": "The cross-validation method used was an 88-segment cross-validation, which is equivalent to an LOOCV."
+          },
+          {
+            "section": "Methods > 4.5. Multivariate Analysis",
+            "quote": "Sequentially, one sample was tested using the classifier trained on the remaining 87 subsets, thus preventing overfitting."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Main text > 2. Results and Discussion",
+      "quote": "For optimizing the parameter, in the sense of increasing the discrimination accuracy, a coarse grid search was initially conducted, followed by a more detailed fine grid search."
+    },
+    "development_tuning_method": "SVM parameters by coarse then fine grid search for accuracy, evaluated with the same leave-one-out cross-validation (main text); number of PCs for PCA-LDA examined against accuracy",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "RCC vs control classification by PCA-LDA and SVM (accuracy, confusion matrices)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 4.5. Multivariate Analysis",
+            "quote": "A similar approach was used for the validation of the model in the case of SVM."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "SVM parameters were tuned by grid search to increase discrimination accuracy, with the same leave-one-out cross-validation that reports the validation accuracy; no nested loop is described.",
+    "leakage_quotes": [
+      {
+        "section": "Main text > 2. Results and Discussion",
+        "quote": "For optimizing the parameter, in the sense of increasing the discrimination accuracy, a coarse grid search was initially conducted, followed by a more detailed fine grid search."
+      },
+      {
+        "section": "Main text > 2. Results and Discussion",
+        "quote": "The cross-validation method used was an 88-segment cross-validation, equivalent to leave-one-out cross-validation (LOOCV)."
+      }
+    ],
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "From Methods alone, only per-spectrum preprocessing and LOOCV are described, which raise no concern; the tuning-on-LOOCV ordering is in the Results.",
+    "external_independence_limitations": "Single centre, small sample, no held-out or external set.",
+    "assessment_note": "ATR-FTIR spectra of dried urine to discriminate renal cell carcinoma from controls (PCA-LDA, SVM), leave-one-out cross-validation on 88 samples.",
+    "paper_id": "PMID:39337322",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

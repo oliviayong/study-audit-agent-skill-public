@@ -1,0 +1,110 @@
+{
+  "paper_key": "d2_nlp_omics_39377750",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "39377750",
+  "pmcid": "PMC11460023",
+  "title": "Identification of diagnostic candidate genes in COVID-19 patients with sepsis.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11460023/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Following the hub-gene precedent (h_cv_only_39618481, d_nlp_omics_39512836) but the ROC dataset is unstated -> potential_concern rather than confirmed. Alternative: confirmed_procedural_issue, assuming the ROC uses the selection dataset. ROC/AUC only -> threshold-free; 'AUC > 0.9' is a judgement rule on AUC, not a cut-off on model output. GSE28750 is not a performance-evaluation cohort. | ADJUDICATION 2026-12-16: validation facts taken from grok for validation_type -> unclear (Grok: GSE28750 compares expression only), internal_validation_status -> not_reported_in_accessible_text (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "COVID‐19 data set GSE171110",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data source",
+            "quote": "We downloaded two datasets from the GEO (https://www.ncbi.nlm.nih.gov/geo/) database: the COVID‐19 data set GSE171110 and the sepsis data set GSE57065."
+          },
+          {
+            "section": "Main text > Identification of differentially expressed genes",
+            "quote": "A total of 3,438 DEGs were identified in the COVID‐19 data set using the Limma method, with 1,872 were upregulated and 1,566 downregulated DEGs."
+          }
+        ]
+      },
+      {
+        "name": "sepsis data set GSE57065",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data source",
+            "quote": "We downloaded two datasets from the GEO (https://www.ncbi.nlm.nih.gov/geo/) database: the COVID‐19 data set GSE171110 and the sepsis data set GSE57065."
+          },
+          {
+            "section": "Methods > Weighted gene co‐expression key gene and module selection",
+            "quote": "To identify potential genes associated with sepsis, we employed WGCNA to investigate gene associations in 82 peripheral blood samples from sepsis patients and 25 peripheral blood samples from healthy controls."
+          },
+          {
+            "section": "Methods > Machine learning",
+            "quote": "The intersection of genes identified by both LASSO and RF approaches were considered as potential hub genes in sepsis diagnosis."
+          },
+          {
+            "section": "Main text > Analysis of the functional enrichment of sepsis",
+            "quote": "To assess the relevance of the GSE57065 data set in representing sepsis, we conducted functional enrichment analysis by intersecting genes identified through LIMMA and WGCNA module genes."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Hub genes are selected with label-using steps (limma DEGs, WGCNA trait modules, LASSO and RF) on the GEO datasets, and their diagnostic ROC is then computed without any described held-out set; GSE28750 is used only to compare expression levels, not to evaluate diagnostic performance.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Machine learning",
+        "quote": "The intersection of genes identified by both LASSO and RF approaches were considered as potential hub genes in sepsis diagnosis."
+      },
+      {
+        "section": "Methods > Receiver operating characteristic evaluation",
+        "quote": "We utilized the R package pROC (version 1.17.0.1) to establish the ROC for evaluating the diagnostic efficacy of candidate genes, and quantitatively measured its value by calculating the area under the curve (AUC) along with its 95% confidence interval (CI)."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The dataset on which the ROC curves were computed is not stated."
+    ],
+    "leakage_uncertainties": "The precedent for GEO hub-gene papers (selection and ROC on the same stated dataset) is confirmed_procedural_issue; here the ROC dataset is not named, so the issue is implied rather than documented.",
+    "external_independence_limitations": "No held-out cohort is identified for predictive-performance metrics. GSE28750 is a separate GEO sepsis dataset used only to compare hub-gene expression by Wilcoxon test, not to report AUC or other predictive metrics; the authors state that this validation cohort was specific to sepsis and not COVID-19, and that there is no dataset of COVID-19 patients who progressed to sepsis versus those who did not.",
+    "assessment_note": "Bioinformatic hub-gene discovery for sepsis in COVID-19 (GSE171110, GSE57065): DEGs, WGCNA, PPI, LASSO and RF select genes whose diagnostic value is assessed by ROC/AUC; GSE28750 for expression validation.",
+    "paper_id": "PMID:39377750",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null
+  }
+}

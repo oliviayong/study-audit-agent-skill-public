@@ -1,0 +1,191 @@
+{
+  "paper_key": "d2_temporal_35348909",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "35348909",
+  "pmcid": "PMC8960704",
+  "title": "Domain Shifts in Machine Learning Based Covid-19 Diagnosis From Blood Tests.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8960704/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Two primary tasks (diagnosis, mortality); final-evaluation cohorts of both listed. Threshold: thresholds set on the validation set for an intended NPV -> development_data, deployable_rule; 'intended NPV' is the criterion, no separate purpose sentence. The expected-vs-actual credibility experiment is left out of cohorts (simulation, C5). | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> potential_concern (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Training sets (60% random, or 2019 + 2020 data before November; COVID-19 diagnosis and mortality tasks)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Experiments for Model Performance under Domain Shift",
+            "quote": "The training and validation sets include the 2019 cohort and the 2020 cohort before November (80% training, 20% validation)."
+          }
+        ]
+      },
+      {
+        "name": "Validation sets (hyperparameters and NPV thresholds)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning Methods and Model Selection",
+            "quote": "The hyperparameters are selected via grid-search on a validation set or via nested cross-validation to avoid a hyperparameter selection bias (Table S2)."
+          },
+          {
+            "section": "Methods > Machine Learning Methods and Model Selection",
+            "quote": "The training, validation and test splits are conducted on patient level, such that one patient only occurs in one of the sets and the dataset is Z-score normalized based on the mean and standard deviation of the training set."
+          }
+        ]
+      },
+      {
+        "name": "Diagnosis (i)/(ii): random 20% test sets (all patients, or 2020 cohort)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Experiments for Model Performance under Domain Shift",
+            "quote": "The test set comprises the remaining samples (20%) of the 2020 cohort."
+          },
+          {
+            "section": "Methods > Machine Learning Methods and Model Selection",
+            "quote": "The training, validation and test splits are conducted on patient level, such that one patient only occurs in one of the sets and the dataset is Z-score normalized based on the mean and standard deviation of the training set."
+          }
+        ]
+      },
+      {
+        "name": "Diagnosis (iii): November-December 2020 (temporal test)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Experiments for Model Performance under Domain Shift",
+            "quote": "A prospective performance estimation is conducted for the test set with all samples from November and December 2020."
+          }
+        ]
+      },
+      {
+        "name": "Mortality (iv): five-fold nested cross-validation test folds (positives cohort)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Experiments for Model Performance under Domain Shift",
+            "quote": "Due to the limited number of samples, predictive performance is estimated with five-fold nested cross validation."
+          }
+        ]
+      },
+      {
+        "name": "Mortality (v): November-December 2020 positive cases (temporal test)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Experiments for Model Performance under Domain Shift",
+            "quote": "The test set comprises the cases from November and December."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Hyperparameters by grid search on a validation set or by nested cross-validation (Table S2)",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "NPV, PPV, balanced accuracy, accuracy, sensitivity, specificity and F1 at thresholds set for an intended NPV",
+        "supports_primary_results": false,
+        "criterion_quote": {
+          "section": "Methods > Machine Learning Methods and Model Selection",
+          "quote": "We additionally report the thresholds, which are determined on the validation set to achieve the intended NPV."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Machine Learning Methods and Model Selection",
+          "quote": "We additionally report the thresholds, which are determined on the validation set to achieve the intended NPV."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning Methods and Model Selection",
+            "quote": "Further, we report the area under the precision recall curve (PR AUC) [65] and we also calculate threshold-dependent metrics, where the classes are separated into positives and negatives, instead of probability estimates."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The data used to calculate the median-imputation values are not stated.",
+      "It is not stated whether the 100-feature frequency selection was performed once on the full named cohorts or recomputed using training data only within each split or cross-validation fold.",
+      "The precise placement of feature selection and imputation within the nested cross-validation procedure is not described."
+    ],
+    "leakage_uncertainties": "The cohort-wide feature-selection wording implies a leakage risk, but the paper does not explicitly say that test samples were used to calculate feature frequencies, nor does it give enough processing-order detail to confirm that interpretation. Training-only refitting remains possible. Median-imputation fitting data are also unknown, which is a reporting gap rather than an independently established concern.",
+    "external_independence_limitations": "Single hospital; the temporal tests are the only separation beyond random patient splits.",
+    "assessment_note": "Blood-test ML models (SNN, KNN, LR, SVM, RF, XGB) for COVID-19 diagnosis and mortality at Kepler University Hospital, comparing random, nested-CV and temporal assessments to show domain shift. ROC AUC primary; threshold metrics at validation-set NPV thresholds secondary. The month-by-month credibility experiment is a secondary simulation.",
+    "paper_id": "PMID:35348909",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "Cohort-wide feature-frequency selection may include validation or test samples: diagnosis features are selected from the 2019 cohort and mortality features from the positives cohort, while those cohorts also supply training, validation and test sets. The exact processing order and whether selection was recomputed using training data only are not stated. Patient-level splitting and Z-score normalization using training-set statistics are explicitly reported.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Dataset",
+        "quote": "For the prediction of the COVID-19 diagnosis, the 100 most frequent features in the 2019 cohort are selected as the feature set."
+      },
+      {
+        "section": "Methods > Dataset",
+        "quote": "For the mortality task these 100 most frequent features are selected based on the positives cohort."
+      },
+      {
+        "section": "Methods > COVID-19 Diagnosis Prediction",
+        "quote": "All patients are randomly shuffled and split regardless of the patient cohorts (60% training, 20% validation, 20% testing)."
+      },
+      {
+        "section": "Methods > Mortality Prediction",
+        "quote": "The training (60%), validation (20%) and test (20%) sets comprise the positives cohort, which are the positive cases from the 2020 cohort."
+      },
+      {
+        "section": "Methods > Dataset",
+        "quote": "The missing values are filled by median imputation."
+      },
+      {
+        "section": "Methods > Machine Learning Methods and Model Selection",
+        "quote": "The training, validation and test splits are conducted on patient level, such that one patient only occurs in one of the sets and the dataset is Z-score normalized based on the mean and standard deviation of the training set."
+      }
+    ]
+  }
+}

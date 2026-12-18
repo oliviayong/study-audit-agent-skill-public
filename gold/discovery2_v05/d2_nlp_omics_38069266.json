@@ -1,0 +1,111 @@
+{
+  "paper_key": "d2_nlp_omics_38069266",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "38069266",
+  "pmcid": "PMC10706905",
+  "title": "Identifying Explainable Machine Learning Models and a Novel SFRP2<sup>+</sup> Fibroblast Signature as Predictors for Precision Medicine in Ovarian Cancer.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10706905/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION (leakage): label-based DEG selection and SMOTE on 'the data' with no described evaluation split -> potential_concern. Alternative: not_assessable (evaluation design missing) or confirmed for the gene ROC on the selection dataset. Threshold: binary staging with confusion-matrix metrics, threshold unstated. The TP53 network is a secondary model, not recorded. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "GSE9891 ovarian cancer arrays (with GSE26193 for DEG screening): staging models",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 4.2. Screening and Analysis of Overlapping DEGs",
+            "quote": "The expression data of these common genes in GSE9891 were collected, and each sample was matched with its pathological stage."
+          }
+        ]
+      },
+      {
+        "name": "Evaluation of the staging models (data and split not described)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > 4.4. Explainable Machine Learning",
+            "quote": "The performance of the machine learning models was comprehensively evaluated based on the confusion matrices, accuracy (ACC), recall (REC), F1 score, and the area under the curve (AUC) of the highest ROC curve."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Stage I vs stage II-IV classification by SVM, XGBoost and RF (confusion matrices, accuracy, recall, F1)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 4.4. Explainable Machine Learning",
+            "quote": "The performance of the machine learning models was comprehensively evaluated based on the confusion matrices, accuracy (ACC), recall (REC), F1 score, and the area under the curve (AUC) of the highest ROC curve."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Model inputs are DEGs selected by stage on GSE9891 (and GSE26193); BorderlineSMOTE was applied to 'the data' before machine learning; no training/test split is described for the staging models, and the ROC curves of the selected genes are evaluated on GSE9891, the selection dataset.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 4.4. Explainable Machine Learning",
+        "quote": "To address the data imbalance, the BorderlineSMOTE algorithm was used to oversample the data and then machine learning was performed."
+      },
+      {
+        "section": "Methods > 4.4. Explainable Machine Learning",
+        "quote": "To further determine whether the selected genes could serve as biomarkers for the staging of ovarian cancer tumors, ROC curves of overlapping genes were evaluated using the GSE9891 dataset and their importance was assessed based on an AUC with 95% CI."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "How the staging models were evaluated (split, cross-validation) is not described."
+    ],
+    "leakage_uncertainties": "The authors note that evaluation in independent cohorts is still needed.",
+    "external_independence_limitations": "No independent evaluation cohort.",
+    "assessment_note": "Ovarian cancer staging: overlapping DEGs from GSE9891/GSE26193 feed explainable SVM-SHAP, XGBoost and RF models (with BorderlineSMOTE) to find biomarkers (SFRP2); pan-cancer, single-cell and survival analyses; a separate TP53 neural network uses a 4:1 split (secondary).",
+    "paper_id": "PMID:38069266",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null
+  }
+}

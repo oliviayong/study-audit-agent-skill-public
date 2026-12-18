@@ -1,0 +1,101 @@
+{
+  "paper_key": "d2_segmentation_39834695",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "39834695",
+  "pmcid": "PMC11743674",
+  "title": "MSGU-Net: a lightweight multi-scale ghost U-Net for image segmentation.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11743674/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Segmentation with a sigmoid output and no stated cut-off -> threshold-free (D5). Image-level 7:3 split from previous work -> image_or_record_level, gaps only. No tuning procedure or validation set described. | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> potential_concern (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "ISIC2017 (1,500) and ISIC2018 (1,886) training images (70%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data",
+            "quote": "Specifically, for the ISIC2017 dataset, the training set consists of 1,500 constituent images and the test set consists of 650 images."
+          },
+          {
+            "section": "Methods > Data",
+            "quote": "For the ISIC2018 dataset the training set contains 1886 images while the test set contains 808 images."
+          }
+        ]
+      },
+      {
+        "name": "ISIC2017 (650) and ISIC2018 (808) test images (30%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Data",
+            "quote": "In previous work, the dataset was split into a 7:3 ratio for training and test sets."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The split procedure and patient-level disjointness are not reported; only the 7:3 training/test split and image counts are given.",
+      "No separate validation cohort or explicit checkpoint-selection, early-stopping, hyperparameter-selection, or architecture-selection dataset is identified.",
+      "The dataset and metric monitored by ReduceLROnPlateau are not specified.",
+      "It is not stated whether the repeatedly calculated ISIC2018 test metrics influenced training or development decisions."
+    ],
+    "leakage_uncertainties": "It is unclear whether the ISIC2018 test-set curves were merely diagnostic visualizations or actually influenced checkpoint, hyperparameter, or architectural decisions. Patient overlap between training and test images is also not reported.",
+    "external_independence_limitations": "Public challenge datasets only; no external set.",
+    "assessment_note": "MSGU-Net, a lightweight U-shaped network (SPP-Inception, Ghost module, ELA, attention gates) for skin-lesion segmentation on ISIC2017 and ISIC2018 with 7:3 image splits; overlap metrics compared with other networks.",
+    "paper_id": "PMID:39834695",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "ISIC2018 test-set metrics were visualized during training while module ablations were used to reason about the final architecture. This creates a risk that the final test cohort informed development. The text does not explicitly state that test images were used for weight updates or that a checkpoint, hyperparameter, or architecture was selected through a specified test-metric rule.",
+    "leakage_quotes": [
+      {
+        "section": "Main text > Ablation experiment",
+        "quote": "To further observe the role of different modules in the network, the changes of their evaluation metrics on the ISIC2018 test set during the training process were visualized, and the curves are shown in Figure 11."
+      },
+      {
+        "section": "Main text > Ablation experiment",
+        "quote": "Finally, it was determined that the Inception module and Ghost module should cooperate with each other to enhance multi-scale feature extraction and provide long-distance dependence; thus producing the MSGU-Net network architecture."
+      }
+    ]
+  }
+}

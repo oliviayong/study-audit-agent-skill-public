@@ -27,8 +27,9 @@ from .evidence import claim_units, judge_unit
 from .gate import assess_evidence_quality
 from .schema_v4 import ValidationAuditV4
 from .schema_v5 import ValidationAuditV5
+from .schema_v6 import ValidationAuditV6
 
-AUDIT_MODELS = {"0.4": ValidationAuditV4, "0.5": ValidationAuditV5}
+AUDIT_MODELS = {"0.4": ValidationAuditV4, "0.5": ValidationAuditV5, "0.6": ValidationAuditV6}
 JUDGE_INSTRUCTIONS = ("Judge each quoted passage and its Methods context separately. "
                       "Use only the provided quote and SAME-PAPER source section. Never use other publications. Return JSON.")
 

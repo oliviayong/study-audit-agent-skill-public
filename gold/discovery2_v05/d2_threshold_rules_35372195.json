@@ -1,0 +1,135 @@
+{
+  "paper_key": "d2_threshold_rules_35372195",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "threshold_rules",
+  "pmid": "35372195",
+  "pmcid": "PMC8968755",
+  "title": "A Data-Driven Framework for Identifying Intensive Care Unit Admissions Colonized With Multidrug-Resistant Organisms.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8968755/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Threshold: Youden optimised within CV folds on training data, mean taken -> development_data, deployable_rule. Leakage: admission-level split with repeat admissions -> potential_concern (same reasoning as other encounter-level splits in this set). Alternative: no_concern with a gap. | ADJUDICATION 2026-12-16: validation facts taken from kimi for external_validation_status -> explicitly_not_performed (rule E)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "80% subset for model training and cross-validation",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+            "quote": "For each model, we split the data into an 80% subset for model training and cross-validation and a 20% subset for out-of-sample evaluation."
+          },
+          {
+            "section": "Methods > Data Description",
+            "quote": "In this study, we used electronic healthcare record (EHR) data from the University of Maryland Medical Center (UMMC), an academic teaching hospital located in Baltimore, Maryland."
+          }
+        ]
+      },
+      {
+        "name": "20% subset for out-of-sample evaluation",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+            "quote": "For each model, we split the data into an 80% subset for model training and cross-validation and a 20% subset for out-of-sample evaluation."
+          },
+          {
+            "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+            "quote": "Next, we evaluated the (out-of-sample) performance of the trained models on the (20%) test sets, reporting the AUC, sensitivity, and specificity values obtained."
+          },
+          {
+            "section": "Methods > Data Description",
+            "quote": "In this study, we used electronic healthcare record (EHR) data from the University of Maryland Medical Center (UMMC), an academic teaching hospital located in Baltimore, Maryland."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+      "quote": "We used a 10-fold stratified cross-validation scheme both for hyperparameters tuning for the algorithms and threshold optimization for the conversion of predicted colonization risks into binary predictions (see Figure 1)."
+    },
+    "development_tuning_method": "Within the 80% training subset, 10-fold stratified cross-validation and grid search selected hyperparameters by mean AUC; the same cross-validation scheme optimized probability cut-offs by Youden index, with the final cut-off equal to the mean of the 10 fold-specific optima.",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Colonisation prediction at the Youden-optimal threshold (mean of 10 fold-wise optima): sensitivity, specificity",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+          "quote": "Consequently, we performed an optimization (77) to search for the best threshold that classifies the predicted probabilities while maximizing the Youden Index (i.e., sensitivity + specificity - 1) for out-of-sample predictions (78)."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+          "quote": "The optimal threshold was determined for each fold using the in-sample predicted probabilities from the 90% subset of training data."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+            "quote": "We repeated this process for each fold, and selected the mean of these 10 optimal thresholds as the final cut-off value."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "The 80/20 split is applied to the data of 4,670 admissions from 3,958 patients with no statement of a patient-level split, so patients with several admissions can appear in both training and test sets. Separately, results for a range of threshold-search upper bounds are reported and the best-performing models discussed.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Data Description",
+        "quote": "In total, we observed 4,670 individual admissions."
+      },
+      {
+        "section": "Methods > Prediction Models, Model Training and Validation, and Threshold Optimization",
+        "quote": "For each model, we split the data into an 80% subset for model training and cross-validation and a 20% subset for out-of-sample evaluation."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Whether the choice among threshold-search upper bounds used test-set results is not stated."
+    ],
+    "leakage_uncertainties": "Patient overlap across the split is implied by repeat admissions, not documented.",
+    "external_independence_limitations": "No different-source cohort was evaluated in this paper. Performance was observed only on an out-of-sample subset from the same facility, without documented temporal or patient-level separation. Work using retrospective EHR data from another academic teaching hospital was described as ongoing, and publication of its findings was planned separately.",
+    "assessment_note": "LR (LASSO), RF and XGBoost to predict VRE, CRE, MRSA and any-MDRO colonisation at ICU admission (UMMC); 80/20 split with 10-fold stratified CV for hyperparameters and a Youden threshold averaged over folds.",
+    "paper_id": "PMID:35372195",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": {
+      "section": "Main text > Discussions",
+      "quote": "Finally, our data were derived from a single source and we were only able to observe the performance of our modeling framework on an out-of-sample subset from the same facility."
+    }
+  }
+}

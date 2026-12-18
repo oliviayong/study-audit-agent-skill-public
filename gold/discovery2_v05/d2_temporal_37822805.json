@@ -1,0 +1,134 @@
+{
+  "paper_key": "d2_temporal_37822805",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "37822805",
+  "pmcid": "PMC10562351",
+  "title": "Federated machine learning for predicting acute kidney injury in critically ill patients: a multicenter study in Taiwan.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10562351/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (leakage, main text): Methods say TCVGH data 2015-2020 were used to build the model and that 2020 data test it, which reads as overlap; Results state the 2020 TCVGH data were not used in development -> no_concern, evidence main_text. A Methods-only reader could reasonably say potential_concern. DECISION 2 (threshold): operating-point metrics appear only in Results tables, no threshold stated -> selected_threshold, unstated, main_text. DECISION 3: FL per-hospital 20% internal validation splits select the model -> development_tuning; no internal final-evaluation cohort -> validation external (site + temporal). | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCVGH ICU admissions (derivation; Methods: 2015-2020, Results: 2015-2019)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Dataset used to develop the AKI prediction model in critically ill patients",
+            "quote": "To build the machine-learning model for AKI prediction in critically ill patients, we extracted data from the critical care database of TCVGH, a medical center in the second largest metropolitan area in Taiwan, between 2015 and 2020."
+          }
+        ]
+      },
+      {
+        "name": "FL internal validation splits (20% at each hospital, 2018-2019; best-model selection)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Development of an aggregated FL model",
+            "quote": "Each hospital selected the best local model during the FL process by tracking its performance among the internal validation cohort."
+          }
+        ]
+      },
+      {
+        "name": "Four other hospitals (MMH, TVGH, NCKU, KMUH), 2018-2020: external validation of the TCVGH model",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Dataset used to develop the AKI prediction model in critically ill patients",
+            "quote": "Electronic medical records of the consecutive adult ICU patients in four other referral medical centers at different locations in Taiwan, i.e., Mackay Memorial Hospital (Taipei city, Taiwan), Taipei Veterans General Hospital (Taipei city, Taiwan), National Cheng Kung University Hospital (Tainan city, Taiwan), and Kaohsiung Medical University Hospital (Kaohsiung city, Taiwan) during 2018 to 2020 were utilized for the external validation and models training."
+          }
+        ]
+      },
+      {
+        "name": "2020 data of each of the five hospitals (temporal validation of the FL and TCVGH models)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > Development of an aggregated FL model",
+            "quote": "To fairly compare the performances of the aggregated FL and the parsimonious TCVGH models, they were tested using the individual hospital’s 2020 dataset."
+          },
+          {
+            "section": "Main text > Results",
+            "quote": "The 2020 TCVGH data were not used during model development to prevent overfitting, and their demographics had distributions similar to those of the derivation cohort."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Model development and evaluation",
+      "quote": "We applied four different machine learning models, eXtreme gradient boosting (XGBoost), neural network, random forest, and logistic regression, to the training cohort and performed five-fold cross-validation to build the initial prediction model."
+    },
+    "development_tuning_method": "Five-fold cross-validation on the TCVGH training cohort; LASSO for the parsimonious model; FL best-model selection on per-hospital internal validation splits",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Sensitivity, specificity, precision and accuracy of the classifiers (Tables 2 and 3)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "We applied the parsimonious neural network model to four medical centers for external validation (Fig. 1B)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Methods give the TCVGH development period as 2015-2020 while the TCVGH 2020 data are a test set; only the Results state that 2020 was held out.",
+      "The data used for mean imputation and Platt scaling are not stated."
+    ],
+    "leakage_uncertainties": "From Methods alone the TCVGH 2020 test data fall inside the stated development period; the Results resolve this.",
+    "external_independence_limitations": "External hospitals processed their data with TCVGH's code package; same country.",
+    "assessment_note": "ICU AKI prediction (neural network, XGBoost, RF, LR) developed at TCVGH, externally validated at four Taiwanese hospitals, then a federated model trained on 2018-2019 data of five hospitals and compared on each hospital's 2020 data. AUROC primary; sensitivity/specificity/accuracy reported in Results tables without a stated threshold.",
+    "paper_id": "PMID:37822805",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

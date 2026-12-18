@@ -1,0 +1,143 @@
+{
+  "paper_key": "d2_multiclass_argmax_36699527",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "multiclass_argmax",
+  "pmid": "36699527",
+  "pmcid": "PMC9869687",
+  "title": "A transfer learning approach for multiclass classification of Alzheimer's disease using MRI images.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9869687/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: the split is applied to the extracted 2D slices -> potential_concern (slice-level split, the classic MRI leakage pattern; no critique used). Alternative: no_concern with a gap if 'Every scan is a different subject' is read as a subject-level split. The validation split's use is not described, so it is not listed as a tuning cohort and no tuning is recorded. Argmax four-class task. | ADJUDICATION 2026-12-16: validation facts taken from kimi for development_tuning_status -> reported (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "training (70%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 3. The proposed methodology",
+            "quote": "The patients' data in this study was obtained from the ADNI database."
+          },
+          {
+            "section": "Methods > 3.1. Datasets and pre-processing on data",
+            "quote": "In this regard, we split our dataset into training (70%), testing (15%), and validation data (15%)."
+          }
+        ]
+      },
+      {
+        "name": "validation data (15%)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > 3. The proposed methodology",
+            "quote": "The patients' data in this study was obtained from the ADNI database."
+          },
+          {
+            "section": "Methods > 3.1. Datasets and pre-processing on data",
+            "quote": "In this regard, we split our dataset into training (70%), testing (15%), and validation data (15%)."
+          }
+        ]
+      },
+      {
+        "name": "testing (15%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > 3. The proposed methodology",
+            "quote": "The patients' data in this study was obtained from the ADNI database."
+          },
+          {
+            "section": "Methods > 3.1. Datasets and pre-processing on data",
+            "quote": "In this regard, we split our dataset into training (70%), testing (15%), and validation data (15%)."
+          },
+          {
+            "section": "Main text > 5.3. Experimental settings and results",
+            "quote": "Similarly, for the VGG 19 model, we show the results for the training loss and testing accuracy in Figure 6, whereas the corresponding confusion matrices are shown in Figure 7."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "argmax",
+        "analysis": "Four-class classification (NC, EMCI, LMCI, AD): accuracy, confusion matrices",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 3. The proposed methodology",
+            "quote": "We gathered 315-T1 weighted MRI images of four classes: NC, EMCI, LMCI, and AD."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Each MRI volume is turned into many 2D gray-matter slices, and the resulting image dataset is then split 70/15/15, so slices of the same scan can fall into both training and testing.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 3.1. Datasets and pre-processing on data",
+        "quote": "We perform several operations (i.e., skull striping, registration, normalization, and segmentation) to extract the 2D-MRI PNG images from the available MRI scans."
+      },
+      {
+        "section": "Methods > 3.1. Datasets and pre-processing on data",
+        "quote": "Once these prepossessing operations are complete, we resize all the images to a size of 224 × 224."
+      },
+      {
+        "section": "Methods > 3.1. Datasets and pre-processing on data",
+        "quote": "In this regard, we split our dataset into training (70%), testing (15%), and validation data (15%)."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Whether subjects with several visits contributed scans to more than one set is not stated ('Every scan is a different subject')."
+    ],
+    "leakage_uncertainties": "The unit of the split (slice, scan or subject) is not stated explicitly; the order of the text implies slices.",
+    "external_independence_limitations": "No different-source or temporally separated external evaluation cohort is reported; all described partitions come from ADNI. External-data independence is therefore not demonstrated, and there is no explicit author statement that external validation was not performed.",
+    "assessment_note": "Layer-wise transfer learning with VGG16/VGG19 on ADNI gray-matter slices for four AD stages; 70/15/15 split after slice extraction.",
+    "paper_id": "PMID:36699527",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": "A 15% validation partition is reported alongside step-wise block-freezing and additional-layer experiments; the exact selection procedure and the data used for selection are not stated.",
+    "external_not_performed_quote": null
+  }
+}

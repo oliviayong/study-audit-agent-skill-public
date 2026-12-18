@@ -1,0 +1,144 @@
+{
+  "paper_key": "d2_nlp_omics_38899748",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "38899748",
+  "pmcid": "PMC11187817",
+  "title": "Comprehensive pan-cancer analysis of mitochondrial outer membrane permeabilisation activity reveals positive immunomodulation and assists in identifying potential therapeutic targets for immunotherapy resistance.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11187817/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION (leakage): the optimal model is chosen on training and test AUC -> test data used in model selection, explicit -> confirmed_procedural_issue; whole-dataset ComBat before the split adds a potential concern (rubric example: normalised on the full dataset before splitting). AUC only -> threshold-free. | ADJUDICATION 2026-12-16: threshold facts taken from kimi for threshold_selection_status -> insufficient_evidence (three AIs agree (owner rule)), threshold_selection_data_source -> unclear (three AIs agree (owner rule)), threshold_role -> comparison_operating_point (three AIs agree (owner rule)), threshold_decision_basis -> selected_threshold (three AIs agree (owner rule)); leakage facts taken from grok for leakage_concern -> potential_concern (leakage rule L)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Pan-cancer ICI cohorts, group 1 (13 cohorts), training set (n = 710; 70%)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Development of machine learning models",
+            "quote": "Subsequently, this group was randomly divided into training (n = 710; 70%) and test (n = 305; 30%) sets for model development and evaluation purposes."
+          }
+        ]
+      },
+      {
+        "name": "Group 1 test set (n = 305; 30%)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Development of machine learning models",
+            "quote": "Subsequently, this group was randomly divided into training (n = 710; 70%) and test (n = 305; 30%) sets for model development and evaluation purposes."
+          }
+        ]
+      },
+      {
+        "name": "Group 2: BRCA and RCC immunotherapy cohorts (n = 241), additional validation",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Development of machine learning models",
+            "quote": "The second group comprised two tumour types (BRCA and RCC) from two independent immunotherapy cohorts (n = 241), which were specifically designated for additional validation of the developed models (Figure 4C)."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Development of machine learning models",
+      "quote": "Each model underwent ninefold cross‐validation on the training cohort and was subsequently evaluated on the test cohort."
+    },
+    "development_tuning_method": "Ninefold cross-validation on the training cohort; optimal model chosen on training and test AUC",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Binary ICI responder/non-responder class decisions from the MOMP.Sig HistGradientBoost model, reported using confusion matrices and used for OS/PFS comparisons by predicted response category",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Pan‐cancer ICI RNA‐Seq datasets",
+            "quote": "Patients were divided into two categories according to their response status: complete response (CR) and partial response (PR) as responders and stable disease (SD) and progressive disease (PD) as non‐responders (Table S2)."
+          },
+          {
+            "section": "Main text > Building machine learning models based on MOMP.Sig",
+            "quote": "The confusion matrix consistently illustrated that the HistGradientBoost model accurately predicted immunotherapy response categories across the training, test and additional validation sets (Figure 5B)."
+          },
+          {
+            "section": "Main text > Building machine learning models based on MOMP.Sig",
+            "quote": "Survival analysis revealed that in the training and test sets, patients who were predicted to be non‐responders had poorer OS and progression‐free survival (PFS) than patients who were predicted to be responders (Figure 5C)."
+          },
+          {
+            "section": "Main text > Building machine learning models based on MOMP.Sig",
+            "quote": "In another validation set, patients who were predicted to be non‐responders also had worse PFS than patients who were predicted to be responders (Figure S4C)."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Combat batch-effect correction was applied to the two ICI groups, including the 13-cohort pool that was then randomly divided into training and test sets, so the correction was not described as fit on the training split alone. It is not stated whether the held-out second group was corrected jointly with that pool.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Development of machine learning models",
+        "quote": "The Combat method was then applied to these two groups to mitigate batch effects (Figure S4A,B)."
+      },
+      {
+        "section": "Methods > Development of machine learning models",
+        "quote": "The first group consisted of a pan‐cancer cohort encompassing six tumour types (GBM, NSCLC, RCC, SKCM, STAD and UC) from 13 immunotherapy cohorts."
+      },
+      {
+        "section": "Methods > Development of machine learning models",
+        "quote": "Subsequently, this group was randomly divided into training (n = 710; 70%) and test (n = 305; 30%) sets for model development and evaluation purposes."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The batch covariate used by Combat, and whether correction was estimated on the pooled 13-cohort group or within each original cohort, are not stated.",
+      "It is not stated whether Combat was run jointly on both groups, which would include the held-out validation cohorts in the correction.",
+      "The random division does not state whether it was constrained at the patient level."
+    ],
+    "leakage_uncertainties": "Narrative order indicates Combat was applied to the undivided groups before the training/test split, but no single sentence says the correction was fit before splitting. PCA was run on the entire ICI collection, yet the text does not say PCA scores were model features or that the two-group assignment was defined from that PCA. The second group is not described as being used to fit or select the model.",
+    "external_independence_limitations": "Group-2 cohorts were batch-corrected together as a group; one is RCC like a group-1 cohort but from an independent study.",
+    "assessment_note": "Pan-cancer MOMP activity and a single-cell-derived tumour MOMP signature (MOMP.Sig) predicting ICI response: 13 scikit-learn classifiers, 70/30 random split of 13 batch-corrected cohorts with ninefold CV, best model by training/test AUC, two independent cohorts for validation; mechanistic and wet-lab analyses secondary.",
+    "paper_id": "PMID:38899748",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

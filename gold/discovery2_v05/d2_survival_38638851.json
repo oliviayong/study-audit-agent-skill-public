@@ -1,0 +1,122 @@
+{
+  "paper_key": "d2_survival_38638851",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "38638851",
+  "pmcid": "PMC11024676",
+  "title": "Laboratory blood parameters and machine learning for the prognosis of esophageal squamous cell carcinoma.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11024676/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Primary metrics threshold-free (C-index, timeROC); risk-group split at an unstated 'optimal cutoff' -> secondary selected_threshold (D4), method and data unstated. 'Optimal cutoff' names no method, so no criterion quote. The purpose sentence is about the risk score and stratification -> intended_use (no effect on the role, since selection data are unstated). | ADJUDICATION 2026-12-16: leakage -> potential_concern (leakage rule L2a; quotes from kimi, summary rewritten by Claude)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Sichuan Cancer Hospital ESCC patients, 70% training set",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Patients",
+            "quote": "Patients who enrolled in the study were randomly split into the training set and test set by 7:3."
+          }
+        ]
+      },
+      {
+        "name": "30% test set",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Patients",
+            "quote": "The training set was employed to model development and tune parameters, and the testing set was applied to model validation."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Model development and validation",
+      "quote": "Hyper-parameter of each model was tuned by using 10-fold cross-validation."
+    },
+    "development_tuning_method": "Hyperparameters of GBM, RSF and Cox tuned by 10-fold cross-validation on the training set",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "High/low risk groups at the optimal cut-off of the risk score (Kaplan-Meier)",
+        "supports_primary_results": false,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "intended_use",
+        "stated_purpose_quote": {
+          "section": "Methods > Model development and validation",
+          "quote": "To enhance the clinical application of the model, we utilized the prognostic model to calculate the risk score for disease progression."
+        },
+        "evidence": [
+          {
+            "section": "Methods > Model development and validation",
+            "quote": "Based on the optimal cutoff value for the risk score, patients were stratified into high- and low-risk groups."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The dataset used for the RSF feature-importance analyses and selection of the 14 important variables is not stated.",
+      "The data used to determine the optimal risk-score cutoff are not stated."
+    ],
+    "leakage_uncertainties": "It is not stated whether feature selection and risk-score cutoff determination were confined to the training data, so any additional test-set involvement in those procedures cannot be determined.",
+    "external_independence_limitations": "Single centre; no external set.",
+    "assessment_note": "GBM, RSF and Cox survival models for OS after esophagectomy in ESCC (2521 patients), random 7:3 split; C-index and time-dependent ROC primary; risk groups at an 'optimal cutoff' secondary.",
+    "paper_id": "PMID:38638851",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "GBM, RSF and Cox were compared on the test set by C-index and time-dependent AUC, RSF was chosen because it performed best there, and its results are reported on the same test set. Choosing the model on the reported set is a selection effect, not training on test data (leakage rule L2a).",
+    "leakage_quotes": [
+      {
+        "section": "Main text > Machine learning model development",
+        "quote": "After obtaining the optimal parameters for each model, we trained them using the training set and evaluated their performance on the test set using the C-index and Time-dependent AUC metrics."
+      },
+      {
+        "section": "Main text > Machine learning model development",
+        "quote": "Based on these results, the RSF model exhibits a slight advantage over GBM and Cox in terms of both the C-index and time-dependent AUC."
+      },
+      {
+        "section": "Main text > Machine learning model development",
+        "quote": "Consequently, we will use the RSF method to identify the best survival prediction model for further experimentation, including feature importance and model applications."
+      }
+    ]
+  }
+}

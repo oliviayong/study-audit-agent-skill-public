@@ -1,0 +1,114 @@
+{
+  "paper_key": "d2_threshold_rules_37851190",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "threshold_rules",
+  "pmid": "37851190",
+  "pmcid": "PMC10827826",
+  "title": "Machine learning using multimodal and autonomic nervous system parameters predicts clinically apparent stroke-associated pneumonia in a development and testing study.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10827826/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Clean nested design: threshold chosen on each shuffle's training/validation data for sensitivity >= 0.9 'based on clinical considerations' -> development_data, intended_use, deployable_rule. The A2DS2 score is a comparator (not recorded). | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Charité stroke-unit patients, 80% training and validation sets (100 shuffles)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine learning: training, validation, out-of-sample testing",
+            "quote": "We assessed algorithm performance using a nested cross-validation (nCV) approach: The whole data set was split 100 times 4:1 into 80% training and validation sets and 20% out-of-sample testing sets."
+          }
+        ]
+      },
+      {
+        "name": "20% out-of-sample test sets (100 stratified shuffles)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine learning: training, validation, out-of-sample testing",
+            "quote": "Finally, these trained models along with their selected thresholds were tested and evaluated on the unseen, out-of-sample test sets and performance metrics were averaged over the 100 shuffles."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Machine learning: training, validation, out-of-sample testing",
+      "quote": "For every shuffle, we applied a fivefold-CV grid search on the training and validation set, optimizing the area under the receiver-operating curve."
+    },
+    "development_tuning_method": "Inner fivefold grid search of the L2 penalty C (AUC) within each shuffle's training and validation set; SMOTE and MinMax scaling inside the pipeline",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "SAP prediction at a threshold giving sensitivity >= 0.9 (sensitivity, specificity)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Machine learning: training, validation, out-of-sample testing",
+          "quote": "A threshold was then chosen to obtain a sensitivity of 0.9 or larger."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Machine learning: training, validation, out-of-sample testing",
+          "quote": "Using the selected parameters of the best estimator, the logistic regression classifier was subsequently trained on the entire training and validation set of the respective shuffle."
+        },
+        "stated_purpose": "intended_use",
+        "stated_purpose_quote": {
+          "section": "Methods > Machine learning: training, validation, out-of-sample testing",
+          "quote": "This threshold was based on clinical considerations [10, 13]."
+        },
+        "evidence": [
+          {
+            "section": "Methods > Performance assessment",
+            "quote": "We assessed average ML model performance on 100 ensembles of unseen, out-of-sample test sets by calculating the area under the receiver-operator-characteristics (AUC), sensitivity, and specificity for every shuffle."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "The binarisation cut-offs of CRP and leukocytes are fixed clinical ranges (no data used)."
+    ],
+    "leakage_uncertainties": "Scaling and SMOTE are inside the training pipeline; the threshold is chosen before testing.",
+    "external_independence_limitations": "Single institution (two stroke units); no external set.",
+    "assessment_note": "Logistic regression with HR/HRV/BP monitoring features and clinical variables to predict stroke-associated pneumonia; 100 stratified 80/20 shuffles with inner fivefold grid search; threshold set on each training set for sensitivity >= 0.9; benchmarked against the A2DS2 score.",
+    "paper_id": "PMID:37851190",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

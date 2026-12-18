@@ -1,0 +1,129 @@
+{
+  "paper_key": "d2_threshold_rules_39102514",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "threshold_rules",
+  "pmid": "39102514",
+  "pmcid": "PMC11460743",
+  "title": "Volumetric and textural analysis of PET/CT in patients with diffuse large B-cell lymphoma highlights the importance of novel MTVrate feature.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11460743/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Evaluated model = the elastic-net ML model; the per-biomarker ROC cut-offs are univariate biomarker analyses (not the ML model) and are left out (alternative: record them as threshold analyses with selection on all data). The model's cut-off is given only in Results (Youden-type criterion, data unstated) -> threshold evidence main_text; from Methods alone the model evaluation reads as ROC only. | ADJUDICATION 2026-12-16: validation facts taken from grok for development_tuning_status -> not_reported_in_accessible_text (no tuning described); leakage facts taken from kimi for leakage_concern -> potential_concern (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "training sets",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Methods",
+            "quote": "Finally, a machine learning algorithm was used to build a prognostic model from the available clinical, volumetric, and textural data based on logistic regression."
+          },
+          {
+            "section": "Methods > Methods",
+            "quote": "After preprocessing, repeated cross-validation was used to train the model in three cycles, splitting the patient population 70% : 30% into training and test sets (with reassigning after the first and second round)."
+          }
+        ]
+      },
+      {
+        "name": "test sets",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Methods",
+            "quote": "After preprocessing, repeated cross-validation was used to train the model in three cycles, splitting the patient population 70% : 30% into training and test sets (with reassigning after the first and second round)."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Model sensitivity and specificity at the ROC point maximising sensitivity + specificity (24-month PFS)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Main text > Results",
+          "quote": "Implementing the model for prognosis evaluation the AUC on ROC analysis reached 0.83 (Fig. 3), and maximizing the sum of sensitivity and specificity on the ROC curve yielded a cutoff point with a sensitivity of 66.7%, and specificity of 100%."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "Implementing the model for prognosis evaluation the AUC on ROC analysis reached 0.83 (Fig. 3), and maximizing the sum of sensitivity and specificity on the ROC curve yielded a cutoff point with a sensitivity of 66.7%, and specificity of 100%."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The observations used to fit preprocessing are not reported; the text only places preprocessing before repeated cross-validation.",
+      "The data underlying the final model ROC curve and its AUC, sensitivity, and specificity are not identified as training, held-out test, out-of-fold, or full-cohort predictions.",
+      "The paper does not report how predictions were aggregated across the three reassigned cycles or whether the operating point was selected independently of the evaluation predictions.",
+      "The extent of patient overlap between training and test sets across the reassigned cycles is not reported."
+    ],
+    "leakage_uncertainties": "It is unclear whether preprocessing was data-driven, whether the model's final ROC analysis used held-out or out-of-fold predictions, and how patients moved between training and test sets across cycles. Consequently, optimistic same-data cutoff selection is a concern, but confirmed patient-level test leakage cannot be established from the text.",
+    "external_independence_limitations": "No different-source or temporally separated evaluation cohort is described. All baseline PET/CT scans were from one department, and the 30% test sets were redrawn from that same patient population with reassignment across cycles.",
+    "assessment_note": "Baseline FDG-PET volumetric/textural features in DLBCL: univariate ROC-optimal cut-offs for each biomarker with KM analysis, and an elastic-net logistic regression model trained with three repeated 70/30 splits; the model's Youden operating point is reported in Results.",
+    "paper_id": "PMID:39102514",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "ROC analysis was used both to assess prognostic performance and to define optimal biomarker cutoffs, which were then used for risk-group PFS analyses; the MTVrate analysis explicitly divided the whole population at its ROC-based optimum. For the machine-learning model, the operating point was chosen by maximizing sensitivity plus specificity on the ROC curve used for prognosis evaluation. These procedures create a same-data cutoff-optimization concern, but the text does not identify the model ROC data clearly enough to confirm train/test leakage.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Methods",
+        "quote": "Receiver operating characteristics (ROC) analyses were performed to assess the prognostic performance of clinical and PET-based (volumetric and textural) values and to define optimal cutoff points."
+      },
+      {
+        "section": "Methods > Methods",
+        "quote": "These cutoff points were used to determine low- and high-risk groups for each biomarker and the progression-free survival (PFS) of these groups was evaluated by log-rank analysis."
+      },
+      {
+        "section": "Main text > Clinical and volumetric data",
+        "quote": "The highest AUC on ROC analysis of the clinical and volumetric parameters was given by the newly-introduced parameter of MTVrate, at the value of 0.74 and log-rank analysis supported its ability to provide patient groups with significantly different PFS (91 vs. 50%; P < 0.001) when dividing the whole population along the ROC-based optimum cutoff of 0.60 (Fig. 2)."
+      },
+      {
+        "section": "Main text > Combined analysis with machine learning",
+        "quote": "Implementing the model for prognosis evaluation the AUC on ROC analysis reached 0.83 (Fig. 3), and maximizing the sum of sensitivity and specificity on the ROC curve yielded a cutoff point with a sensitivity of 66.7%, and specificity of 100%"
+      }
+    ]
+  }
+}

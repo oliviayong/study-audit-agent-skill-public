@@ -1,0 +1,117 @@
+{
+  "paper_key": "d2_survival_37600061",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "37600061",
+  "pmcid": "PMC10434534",
+  "title": "Improvement of a prediction model for heart failure survival through explainable artificial intelligence.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10434534/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Two primary approaches: survival (threshold-free) and classification (binary, no threshold stated) -> selected_threshold unstated drives the threshold labels. Leakage: preprocessing and feature selection are placed inside the pipeline after the split; winsorization and the 'time' surrogate are reporting gaps. Alternative: potential_concern if 'time' is assumed to be among classification features. | ADJUDICATION 2026-12-16: validation facts taken from kimi for external_validation_status -> explicitly_not_performed (rule E)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "training set",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data workflow optimization pipeline",
+            "quote": "As a first step, the original dataset is divided into two sub-datasets: a training set with 280 instances and a test set with and 120 instances."
+          },
+          {
+            "section": "Methods > Data workflow optimization pipeline",
+            "quote": "This initial split is intended for building the prediction model exclusively using the train set's instances."
+          }
+        ]
+      },
+      {
+        "name": "test set",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > Data workflow optimization pipeline",
+            "quote": "As a first step, the original dataset is divided into two sub-datasets: a training set with 280 instances and a test set with and 120 instances."
+          },
+          {
+            "section": "Methods > Data workflow optimization pipeline",
+            "quote": "Subsequently, the model's performance is evaluated using unseen new data stored in the test set."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Data workflow optimization pipeline",
+      "quote": "The modelling or training phase is carried out using a 5-fold cross-validation approach to fit different types of classification ensemble tree technique or survival machine learning techniques on the training data to identify the best model, which is subsequently evaluated in terms of classification and explainability."
+    },
+    "development_tuning_method": "GridSearchCV-based brute-force optimization with 5-fold cross-validation on the training data over the ML algorithm, feature-selection method and number of selected features; classification model selection used balanced accuracy and survival model selection used C-index, followed by manual inspection of GBM combinations for interpretability-performance balance.",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Death-event classification by ensemble trees (accuracy, balanced accuracy and related metrics)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Performance metrics",
+            "quote": "Thus, the balanced accuracy gives a better insight since it accounts for the imbalance in classes."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Winsorization at the 90th percentile is described on the dataset before the split; the data used to compute the percentile are not stated.",
+      "Whether the surrogate feature 'time' was excluded from the classification models is not stated explicitly."
+    ],
+    "leakage_uncertainties": "The authors flag 'time' as a surrogate of the target for classification; its use in their classification models is not stated.",
+    "external_independence_limitations": "No independent external cohort is evaluated. The test set is a split of the same dataset used for development, and the authors identify same-dataset training and testing as a limitation and recommend evaluation using a dataset from a different population location.",
+    "assessment_note": "SCI-XAI pipeline on the 299-patient Faisalabad heart-failure dataset: survival ML (C-index, IPCW, time-dependent AUC) and ensemble-tree classification of death event, 70/30 stratified split with 5-fold CV grid search; explainability analyses.",
+    "paper_id": "PMID:37600061",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": {
+      "section": "Main text > Limitations of the study",
+      "quote": "This highlights another limitation of the study because although the SCI-XAI pipeline establishes an initial stratified split to create a train and test set enhancing the generalizability of the model with unseen data, the prediction model is trained and tested by using the same dataset."
+    },
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

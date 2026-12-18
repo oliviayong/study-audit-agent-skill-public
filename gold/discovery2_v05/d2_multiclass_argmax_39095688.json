@@ -1,0 +1,115 @@
+{
+  "paper_key": "d2_multiclass_argmax_39095688",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "multiclass_argmax",
+  "pmid": "39095688",
+  "pmcid": "PMC11295341",
+  "title": "Enhanced skin cancer diagnosis using optimized CNN architecture and checkpoints for automated dermatological lesion classification.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11295341/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Argmax seven-class task. The split is described only generically (no proportions or unit) -> separation not_established; augmentation and lesion-level grouping are reporting gaps, not concerns, because no ordering is stated. Alternative: potential_concern if 'dataset distribution after augmentation' is read as augmentation of the whole dataset before splitting. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "HAM10000, training set",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Data splitting",
+            "quote": "The division of data into training, validation, and test sets is pivotal."
+          }
+        ]
+      },
+      {
+        "name": "HAM10000, validation set (hyperparameters, early stopping, checkpoint)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Data splitting",
+            "quote": "The training set is the model’s learning ground, while the validation set guides the tuning of hyperparameters and early stopping criteria."
+          }
+        ]
+      },
+      {
+        "name": "HAM10000, test set",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Data splitting",
+            "quote": "The test set remains untouched until the final evaluation, ensuring an unbiased assessment of the model’s generalization capabilities [25]."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Hyperparameters (learning rate, batch size, epochs, architecture), early stopping and checkpointing guided by the validation set",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "argmax",
+        "analysis": "Seven-class skin lesion classification with a softmax output (accuracy, precision, recall, F1)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Model architecture",
+            "quote": "The culmination is an output layer where a SoftMax activation function translates the final layer’s outputs into probability distributions across multiple classes."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "The split proportions and unit are not stated; HAM10000 metadata include lesion IDs, but a split by lesion or patient is not described.",
+      "Whether augmentation (shown in the dataset distribution after augmentation) was applied before or after the split is not stated."
+    ],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "Public single dataset; no external set.",
+    "assessment_note": "Custom CNN for seven-class skin lesion classification on HAM10000 with augmentation; generic train/validation/test split.",
+    "paper_id": "PMID:39095688",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

@@ -48,6 +48,7 @@ SELECTION = ROOT / "selection"
 STRATA_FILE = SELECTION / "strata.json"
 CANDIDATES_CSV = SELECTION / "candidates.csv"
 ASSIGNMENT_CSV = SELECTION / "assignment.csv"
+ASSIGNMENT_R2_CSV = SELECTION / "assignment_r2.csv"   # round 2: 100-paper holdout, rest to development
 INPUTS = ROOT / "inputs"
 
 EPMC_SEARCH = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
@@ -57,7 +58,7 @@ USER_AGENT = "study-audit-candidate-finder/0.1"
 CANDIDATE_FIELDS = ["candidate_id", "stratum", "pmid", "pmcid", "doi", "year", "journal", "title",
                     "license", "pub_types", "query", "hit_count", "pool_rank", "seed", "retrieved_utc",
                     "source", "eligible", "screen_notes", "ai_model", "ai_eligible", "ai_notes",
-                    "gemini_eligible", "gemini_notes"]
+                    "gemini_eligible", "gemini_notes", "grok_eligible", "grok_notes", "kimi_eligible", "kimi_notes"]
 ASSIGNMENT_FIELDS = ["paper_key", "set", "stratum", "pmid", "pmcid", "title", "license", "split_seed"]
 
 HttpGet = Callable[[str], bytes]
@@ -300,6 +301,36 @@ def assign(rows: list[dict], *, config: dict, seed: int) -> tuple[list[dict], di
     return out, shortfall
 
 
+def largest_remainder(sizes: dict[str, int], total: int) -> dict[str, int]:
+    """Split `total` across strata in proportion to `sizes` (Hamilton method; ties broken by stratum name)."""
+    n = sum(sizes.values())
+    if not 0 <= total <= n:
+        raise ValueError(f"cannot take {total} of {n}")
+    quota = {k: total * v / n for k, v in sizes.items()}
+    out = {k: int(q) for k, q in quota.items()}
+    for k in sorted(quota, key=lambda k: (-(quota[k] - out[k]), k))[:total - sum(out.values())]:
+        out[k] += 1
+    return out
+
+
+def assign_round2(rows: list[dict], *, config: dict, seed: int, holdout_total: int,
+                  exclude_pmids: set[str]) -> tuple[list[dict], dict[str, int]]:
+    """Round 2: every eligible paper not already in round 1. Holdout2 per stratum in proportion to the
+    stratum's eligible count; the rest of each stratum goes to discovery2 (development). Seeded."""
+    pool = {name: [r for r in rows if r["stratum"] == name and r["pmid"] not in exclude_pmids
+                   and r.get("eligible", "").strip().lower() == "yes"] for name in config["strata"]}
+    quota = largest_remainder({k: len(v) for k, v in pool.items()}, holdout_total)
+    out = []
+    for name, eligible in pool.items():
+        random.Random(f"{seed}:r2:{name}").shuffle(eligible)
+        for i, r in enumerate(eligible):
+            set_name = "holdout2" if i < quota[name] else "discovery2"
+            out.append({"paper_key": f"{set_name[0]}2_{name}_{r['pmid']}", "set": set_name, "stratum": name,
+                        "pmid": r["pmid"], "pmcid": r["pmcid"], "title": r["title"],
+                        "license": r["license"], "split_seed": seed})
+    return out, quota
+
+
 # --- Methods extraction ----------------------------------------------------------------------
 
 _METHODS_TITLE = re.compile(r"\b(methods?|materials|methodology|patients and methods|study design)\b", re.I)
@@ -479,12 +510,14 @@ def main(argv=None) -> None:
     sub.add_parser("agreement", help="agreement between screeners; lists disagreements")
     g = sub.add_parser("assign", help="seeded stratified split of eligible rows -> assignment.csv")
     g.add_argument("--seed", type=int, default=20261201)
+    g.add_argument("--round", type=int, choices=[1, 2], default=1,
+                   help="2: split papers not in assignment.csv using strata.json 'round2' -> assignment_r2.csv")
     f = sub.add_parser("fetch", help="download Methods for assigned papers into inputs/ (git-ignored)")
-    f.add_argument("--set", choices=["discovery", "holdout"], required=True)
+    f.add_argument("--set", choices=["discovery", "holdout", "discovery2", "holdout2"], required=True)
     f.add_argument("--overwrite", action="store_true")
     fc = sub.add_parser("fetch-companion",
                         help="download same-paper sections other than Methods -> inputs/<key>_same_paper.json (git-ignored)")
-    fc.add_argument("--set", choices=["discovery", "holdout"], required=True)
+    fc.add_argument("--set", choices=["discovery", "holdout", "discovery2", "holdout2"], required=True)
     fc.add_argument("--overwrite", action="store_true")
     args = ap.parse_args(argv)
 
@@ -530,6 +563,17 @@ def main(argv=None) -> None:
         print(f"AI vs Gemini: {s['agree']}/{s['n']} agree · kappa (yes/no/unsure) {k3:.2f} · kappa (yes vs rest) {k2:.2f}")
         print("confusion (ai/gemini):", s["confusion"])
         print("disagreements:", ", ".join(s["disagreements"]) or "none")
+    elif args.command == "assign" and args.round == 2:
+        if ASSIGNMENT_R2_CSV.exists():
+            raise SystemExit(f"{ASSIGNMENT_R2_CSV.relative_to(ROOT)} exists; the split is made once. Delete it deliberately to redo.")
+        r2 = config["round2"]
+        rows, quota = assign_round2(existing, config=config, seed=r2["seed"], holdout_total=r2["holdout_total"],
+                                    exclude_pmids={r["pmid"] for r in read_csv(ASSIGNMENT_CSV)})
+        write_csv(ASSIGNMENT_R2_CSV, rows, ASSIGNMENT_FIELDS)
+        print(f"{len(rows)} papers assigned -> {ASSIGNMENT_R2_CSV.relative_to(ROOT)} (seed {r2['seed']})")
+        for name in config["strata"]:
+            n = sum(r["stratum"] == name for r in rows)
+            print(f"  {name:18} eligible {n:3}  holdout2 {quota[name]:3}  discovery2 {n - quota[name]:3}")
     elif args.command == "assign":
         if ASSIGNMENT_CSV.exists():
             raise SystemExit(f"{ASSIGNMENT_CSV.relative_to(ROOT)} exists; the split is made once. Delete it deliberately to redo.")
@@ -540,7 +584,8 @@ def main(argv=None) -> None:
             print(f"  SHORT {name}: {gap} (screen more candidates for this stratum)")
     elif args.command == "fetch":
         INPUTS.mkdir(exist_ok=True)
-        for r in (r for r in read_csv(ASSIGNMENT_CSV) if r["set"] == args.set):
+        for r in (r for r in read_csv(ASSIGNMENT_R2_CSV if args.set.endswith("2") else ASSIGNMENT_CSV)
+                  if r["set"] == args.set):
             out = INPUTS / f"{r['paper_key']}_methods.txt"
             if out.exists() and not args.overwrite:
                 print(f"skip {out.name} (exists)")
@@ -557,7 +602,8 @@ def main(argv=None) -> None:
     elif args.command == "fetch-companion":
         from .scope import load_same_paper_sections
         INPUTS.mkdir(exist_ok=True)
-        for r in (r for r in read_csv(ASSIGNMENT_CSV) if r["set"] == args.set):
+        for r in (r for r in read_csv(ASSIGNMENT_R2_CSV if args.set.endswith("2") else ASSIGNMENT_CSV)
+                  if r["set"] == args.set):
             out = INPUTS / f"{r['paper_key']}_same_paper.json"
             if out.exists() and not args.overwrite:
                 print(f"skip {out.name} (exists)")

@@ -1,0 +1,150 @@
+{
+  "paper_key": "d2_multiclass_argmax_39030496",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "multiclass_argmax",
+  "pmid": "39030496",
+  "pmcid": "PMC11264852",
+  "title": "Explainable lung cancer classification with ensemble transfer learning of VGG16, Resnet50 and InceptionV3 using grad-cam.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11264852/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: no split is described at all, and SMOTE is applied to 'the dataset' -> not_assessable (Methods too thin to judge). Alternative: potential_concern, reading 'balance the dataset' as oversampling before the split. Argmax three-class task; ROC/PR curves are also mentioned but the primary results are class decisions. | ADJUDICATION 2026-12-16: validation facts taken from kimi for development_tuning_status -> reported (three AIs agree (owner rule)); leakage facts taken from kimi for leakage_concern -> potential_concern (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "training set",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Dataset description",
+            "quote": "These images were sourced from the IQ-OTHNCCD lung cancer dataset [23], a well-documented and publicly accessible resource."
+          },
+          {
+            "section": "Methods > Model architecture",
+            "quote": "1. Split Data: Training, validation, test sets."
+          }
+        ]
+      },
+      {
+        "name": "validation data set",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Dataset description",
+            "quote": "These images were sourced from the IQ-OTHNCCD lung cancer dataset [23], a well-documented and publicly accessible resource."
+          },
+          {
+            "section": "Methods > Model architecture",
+            "quote": "1. Split Data: Training, validation, test sets."
+          },
+          {
+            "section": "Main text > Discussion",
+            "quote": "Early stopping criteria were applied to halt training if validation accuracy plateaued, thereby preventing the model from overfitting to noise in the data."
+          }
+        ]
+      },
+      {
+        "name": "validation data set",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > Dataset description",
+            "quote": "These images were sourced from the IQ-OTHNCCD lung cancer dataset [23], a well-documented and publicly accessible resource."
+          },
+          {
+            "section": "Methods > Model architecture",
+            "quote": "1. Split Data: Training, validation, test sets."
+          },
+          {
+            "section": "Methods > Model evaluation metrics",
+            "quote": "Each metric is computed using the validation data set to ensure the model’s generalizability to new, unseen data."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "argmax",
+        "analysis": "Three-class (benign, malignant, normal) softmax classification: accuracy, precision, recall, F1/F2, confusion matrix",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Model architecture",
+            "quote": "It feeds into a dense layer with a high degree of non-linearity to integrate these features effectively, followed by a final output layer with a softmax function for classification into three classes: Benign cases, Malignant cases, and Normal cases."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_reporting_gaps": [
+      "The split proportions, split unit, and any patient-level or image-level disjointness between the training, validation and test partitions are not stated.",
+      "The actual partition-wise implementation of SMOTE and the other augmentations is not stated, including whether resampling was contained within each cross-validation training fold.",
+      "The data used to fit PCA and to select its number of components are not stated.",
+      "The reported performance tables and confusion matrix are not explicitly assigned to the named test set; Methods instead states that each metric was computed using the validation data set."
+    ],
+    "leakage_uncertainties": "Algorithm 1 gives an ordered workflow, but the paper does not explicitly state that validation or test images were included in SMOTE or that synthetic examples crossed partitions, so this is not a confirmed procedural issue. PCA fitting data, fold-wise preprocessing and patient overlap remain unknown.",
+    "external_independence_limitations": "No different-source or temporally separated final-evaluation cohort is reported. The Methods recommendation to validate across external datasets is not a report of external validation, and the internal split has no stated patient-level, image-level or temporal separation.",
+    "assessment_note": "Concatenated VGG16/ResNet50/InceptionV3 features with a softmax classifier for benign/malignant/normal lung CT images (IQ-OTH/NCCD), with augmentation, SMOTE and PCA. All metrics are computed on a 'validation data set' whose construction is not described.",
+    "paper_id": "PMID:39030496",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": "Early stopping based on validation accuracy; the training algorithm also lists early-stopping and learning-rate-scheduler callbacks.",
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": "Algorithm 1 places SMOTE and other augmentation in data preparation before the later training/validation/test split. If that ordering reflects the actual full-data procedure, synthetic or augmented examples derived from evaluation images could enter development or related examples could cross partitions. The actual partition-wise implementation is not stated.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Data augmentation and data handling",
+        "quote": "To counteract this, we employed the Synthetic Minority Over-sampling Technique (SMOTE), which is designed to balance the dataset by artificially synthesizing new examples in the minority classes."
+      },
+      {
+        "section": "Methods > Model architecture",
+        "quote": "3. Augment data: Apply rotation, shifting, zoom, flipping, SMOTE, and Gaussian Blurring."
+      },
+      {
+        "section": "Methods > Model architecture",
+        "quote": "1. Split Data: Training, validation, test sets."
+      }
+    ]
+  }
+}

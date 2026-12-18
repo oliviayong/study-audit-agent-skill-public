@@ -1,0 +1,116 @@
+{
+  "paper_key": "d2_survival_39742274",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "39742274",
+  "pmcid": "PMC11685004",
+  "title": "Machine learning-based selection of immune cell markers in osteosarcoma: prognostic determination and validation of CLK1 in disease progression.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11685004/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1: Methods list the four datasets without roles; Results call the GEO sets validation datasets -> validation fields main_text. DECISION 2 (leakage): 'comprehensive C index' model selection, in this signature-pipeline design, pools the validation cohorts -> potential_concern. Alternative: no_concern with a gap. Threshold: primary metrics C-index/time ROC; high/low groups are secondary, cut not stated (main text). | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> no_concern_identified (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TARGET-OS (n = 85), training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Acquisition of transcriptomic data",
+            "quote": "The clinical and transcriptomic data of 85 OS patients were retrieved from the TARGET database."
+          },
+          {
+            "section": "Main text > Results",
+            "quote": "We identified 22 TIIC-RNAs in the TARGET dataset ( Figure 7A ), and screened the prognostic genes using CoxBoost ( Figure 7B ), LassoCox ( Figures 7C, D ), and Random Forest ( Figures 7E, F ) algorithms for intersection of mutual significant genes to determine the prognostic value of the TIIC-RNAs (Figure 7G)."
+          }
+        ]
+      },
+      {
+        "name": "GEO validation datasets GSE16091, GSE21257, GSE39055",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Acquisition of transcriptomic data",
+            "quote": "In addition, the microarray chip data of OS samples were obtained from the GEO database, including the GSE16091 (n=34), GSE21257 (n=53), and GSE39055 (n=37) datasets."
+          },
+          {
+            "section": "Main text > Results",
+            "quote": "OS patients with higher TIIC scores showed poor outcomes in the TARGET-OS dataset as well as the validation datasets ( Figure 7H )."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "Final model chosen among 20 algorithms by the 'comprehensive' C-index",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "High vs low TIIC score groups (survival comparison, Figure 7H)",
+        "supports_primary_results": false,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "OS patients with higher TIIC scores showed poor outcomes in the TARGET-OS dataset as well as the validation datasets ( Figure 7H )."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_procedure_summary": null,
+    "leakage_quotes": [],
+    "leakage_reporting_gaps": [
+      "The data used to compute the comprehensive C-index for model selection are not stated.",
+      "It is not explicitly stated that the GEO validation datasets were excluded from gene screening, signature fitting, and algorithm selection.",
+      "The array-normalization scope and any score-standardization or coefficient-transfer procedure applied to the validation datasets are not described.",
+      "No internal held-out split or cross-validation procedure is reported for TARGET."
+    ],
+    "leakage_uncertainties": "Validation-data isolation is uncertain because the model-selection data and preprocessing scope are not reported. However, no described procedure explicitly places validation data in development, so the missing normalization and model-selection details are reporting gaps rather than evidence of a confirmed procedural issue.",
+    "external_independence_limitations": "Small public GEO cohorts; training/validation roles are given only in Results.",
+    "assessment_note": "Osteosarcoma immune-cell (TIIC) prognostic signature: univariate Cox + RSF/LassoCox/CoxBoost gene screening in TARGET, 20 survival algorithms scored by C-index, validation in three GEO datasets; wet-lab CLK1 experiments are separate.",
+    "development_tuning_quote": {
+      "section": "Methods > Development of TIIC-related risk signature",
+      "quote": "The most reliable model was selected on the basis of the comprehensive C index."
+    },
+    "paper_id": "PMID:39742274",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

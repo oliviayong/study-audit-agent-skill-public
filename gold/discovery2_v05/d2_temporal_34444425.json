@@ -1,0 +1,156 @@
+{
+  "paper_key": "d2_temporal_34444425",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "temporal",
+  "pmid": "34444425",
+  "pmcid": "PMC8394359",
+  "title": "A Clinical Decision Web to Predict ICU Admission or Death for Patients Hospitalised with COVID-19 Using Machine Learning Algorithms.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8394359/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (leakage): 'the pre-processed dataset ... was split' makes the ordering explicit: mean imputation before the split -> potential_concern. Alternative: no_concern with a gap (unsupervised imputation, minor). DECISION 2 (threshold): a cut-off table for clinicians, no single threshold chosen; the purpose sentence is about the thresholds -> intended_use, but selection unstated -> insufficient_evidence, comparison_operating_point. DECISION 3: the 'external' set is the same network later -> temporal, same source. | ADJUDICATION 2026-12-16: threshold facts taken from kimi for threshold_selection_status -> reported (three AIs agree (owner rule)), threshold_selection_data_source -> final_validation_data (rule T)"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Feb-Nov 2020 data, 75% training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.2. Statistical Analysis",
+            "quote": "For model building, the pre-processed dataset with information from February 2020 to November 2020 was considered and split into three separate datasets as is usual in machine learning algorithms: 75% for the training model (fitting the model), 12.5% for model validation (selecting the best model configuration [hyperparameter set] from a set of candidates), and 12.5% for model testing (providing unbiased evaluation metrics that give a generalized value of the performance of the fitted model)."
+          }
+        ]
+      },
+      {
+        "name": "Feb-Nov 2020 data, 12.5% validation (hyperparameters, variable reduction)",
+        "role": "development_tuning",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.3. Training and Validation",
+            "quote": "Regarding the model build, the model hyperparameters were optimized over a set of possibilities, choosing the best possible combination (best model) with the selected validation set in order to avoid overfitting."
+          }
+        ]
+      },
+      {
+        "name": "Feb-Nov 2020 data, 12.5% test",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.2. Statistical Analysis",
+            "quote": "For model building, the pre-processed dataset with information from February 2020 to November 2020 was considered and split into three separate datasets as is usual in machine learning algorithms: 75% for the training model (fitting the model), 12.5% for model validation (selecting the best model configuration [hyperparameter set] from a set of candidates), and 12.5% for model testing (providing unbiased evaluation metrics that give a generalized value of the performance of the fitted model)."
+          }
+        ]
+      },
+      {
+        "name": "Nov 2020-Jan 2021 SALUD patients, 626 cases (temporal 'external' validation)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > 2.2. Statistical Analysis",
+            "quote": "In addition, a dataset including information from November 2020 to January 2021 was used for external validation of the final model in a different temporal scenario."
+          }
+        ]
+      }
+    ],
+    "development_tuning_method": "XGBoost hyperparameters by Optuna (TPE) and stepwise variable reduction (165 -> 50 -> 20) by AUC on the validation set",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "analysis": "Binary 30-day ICU-admission-or-death severity prediction: external-validation clinical-utility analysis at probability cut-offs, including the Youden-optimal cut-offs of 0.24 and 0.4 and the highlighted balanced 0.4 operating point, reporting sensitivity, specificity, accuracy, PPV, NPV and Youden index.",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Main text > 3.1. External Validation Analysis",
+          "quote": "The cut-offs of 0.24 and 0.4 equally optimize the Youden index (4)."
+        },
+        "selection_data": "final_test_data",
+        "selection_data_quote": {
+          "section": "Main text > 3.1. External Validation Analysis",
+          "quote": "The cut-offs of 0.24 and 0.4 equally optimize the Youden index (4)."
+        },
+        "stated_purpose": "intended_use",
+        "stated_purpose_quote": {
+          "section": "Methods > 2.4. External Validation",
+          "quote": "This clinical utility analysis provides the clinician with decision-making capability, offering a set of different possibilities for the optimal threshold depending on the criterion to be optimized, which may change over time and with circumstances."
+        },
+        "evidence": [
+          {
+            "section": "Methods > 2.4. External Validation",
+            "quote": "An external dataset with information from November 2020 to January 2021 (external validation set) was used to validate the final model."
+          },
+          {
+            "section": "Main text > 3.1. External Validation Analysis",
+            "quote": "For each probability threshold, the following metrics are presented: sensitivity (3), specificity (2), PPV (5), NPV (6), and accuracy (1)."
+          },
+          {
+            "section": "Main text > 3.1. External Validation Analysis",
+            "quote": "The cut-offs of 0.24 and 0.4 equally optimize the Youden index (4)."
+          },
+          {
+            "section": "Main text > 3.1. External Validation Analysis",
+            "quote": "However, if minimization of both classification errors is desired, a 0.4 threshold gives us more balanced (0.71 and 0.78) sensitivity (3) and specificity (2) values."
+          }
+        ],
+        "kind": "selected_threshold"
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Outlier removal and univariate mean imputation were applied to the database, and the pre-processed dataset was then split into training, validation and test sets; imputation means therefore include test (and possibly external-period) patients.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.1. Patient Information Recruitment",
+        "quote": "After removing patients with more than 35% of the variables not filled in and outliers and erroneous data, the univariate mean imputation was carried out for the missing data (missing data were imputed as the mean value of the variable)."
+      },
+      {
+        "section": "Methods > 2.2. Statistical Analysis",
+        "quote": "For model building, the pre-processed dataset with information from February 2020 to November 2020 was considered and split into three separate datasets as is usual in machine learning algorithms: 75% for the training model (fitting the model), 12.5% for model validation (selecting the best model configuration [hyperparameter set] from a set of candidates), and 12.5% for model testing (providing unbiased evaluation metrics that give a generalized value of the performance of the fitted model)."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "Whether the external-period patients were imputed with means from the full database is not stated."
+    ],
+    "leakage_uncertainties": "Mean imputation is unsupervised, so the bias is likely small; the ordering (pre-processed dataset, then split) is explicit.",
+    "external_independence_limitations": "The 'external' set is the same hospital network in a later wave: temporal, not site-level.",
+    "assessment_note": "XGBoost severity model for hospitalised COVID-19 patients (Aragon), 75/12.5/12.5 split plus a later-wave validation set. AUC primary; metrics at every cut-off on the external set offered for clinicians to choose a threshold.",
+    "paper_id": "PMID:34444425",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "external_not_performed_quote": null
+  }
+}

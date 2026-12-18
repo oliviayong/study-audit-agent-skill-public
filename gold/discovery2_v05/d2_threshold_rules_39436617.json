@@ -1,0 +1,124 @@
+{
+  "paper_key": "d2_threshold_rules_39436617",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "threshold_rules",
+  "pmid": "39436617",
+  "pmcid": "PMC11496418",
+  "title": "Risk stratification of thymic epithelial tumors based on peritumor CT radiomics and semantic features.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11496418/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Threshold: Youden on the training set, applied to test sets -> development_data, deployable_rule. Leakage: label-using feature selection is not explicitly placed on the training set, but 'All models were trained and built from the training set' -> reporting gap, no concern. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Hospital A, two-thirds of cases (training set)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Grouping",
+            "quote": "The training set consisted of two-thirds of the cases at Hospital A, with the remaining one-third assigned to the internal validation set."
+          }
+        ]
+      },
+      {
+        "name": "Hospital A, one-third of cases (internal validation set)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Grouping",
+            "quote": "The training set consisted of two-thirds of the cases at Hospital A, with the remaining one-third assigned to the internal validation set."
+          }
+        ]
+      },
+      {
+        "name": "Hospitals B and C (external test set)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Grouping",
+            "quote": "The external test set consisted of cases at Hospitals B and C."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Radiomics modeling",
+      "quote": "The radiomics model was constructed using a decision tree algorithm with 5-fold cross-validation parameter tuning via grid search method on the training set."
+    },
+    "development_tuning_method": "Decision-tree parameters by 5-fold cross-validated grid search on the training set; stepwise AIC for the semantic model",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Accuracy, sensitivity, specificity, PPV and NPV at the Youden cut-off of each model",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Statistics",
+          "quote": "The optimal cut-off for each model was determined by Youden’s index in the training set and applied to the test set."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Statistics",
+          "quote": "The optimal cut-off for each model was determined by Youden’s index in the training set and applied to the test set."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistics",
+            "quote": "The discriminative performance of the model was evaluated using the receiver operating characteristic (ROC) curve, area under the curve (AUC), accuracy, sensitivity, specificity, positive predictive value (PPV), and negative predictive value (NPV)."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "The data on which the F-test and Boruta feature selection were run are not stated explicitly (the text says all models were trained and built from the training set).",
+      "The 30 cases used for the ICC filter were randomly selected from all cases (no labels used)."
+    ],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "Three hospitals in the same city; six CT systems.",
+    "assessment_note": "Radiomics (tumour and peritumour), semantic and combined models for invasiveness and WHO risk of thymic epithelial tumours; 2:1 internal split at Hospital A plus external test at Hospitals B and C; Youden cut-off from the training set.",
+    "paper_id": "PMID:39436617",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

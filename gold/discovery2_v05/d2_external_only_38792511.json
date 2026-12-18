@@ -1,0 +1,122 @@
+{
+  "paper_key": "d2_external_only_38792511",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "external_only",
+  "pmid": "38792511",
+  "pmcid": "PMC11121762",
+  "title": "External Validation of a Machine Learning Model for Schizophrenia Classification.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11121762/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (internal cohort): Methods restate the earlier study's 20% hold-out test and its results, so it is listed as a same-source, patient-level final evaluation, following the holdout precedent h_external_only_38929727. Alternative: omit it as prior work (validation_type would be external_validation). DECISION 2 (threshold): the classification threshold is never stated; the hard decisions on the external set appear only in Results (threshold evidence main_text). Development tuning belongs to the earlier study (details in supplement), so not reported here. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Online-panel sample from the previous study (223 schizophrenia, 1776 controls; development)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Development of the Schizophrenia Classification Model (SZ Classifier)",
+            "quote": "It comprised 223 schizophrenia patients and 1776 healthy controls."
+          }
+        ]
+      },
+      {
+        "name": "Previous study's internal test set (20% of the online-panel samples held out)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Development of the Schizophrenia Classification Model (SZ Classifier)",
+            "quote": "In the internal validation results, 20% of the whole samples were left out as the test set to assess the model performance."
+          }
+        ]
+      },
+      {
+        "name": "Fujita Health University Hospital outpatients, 150 samples (external validation)",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.2. Samples for External Validation",
+            "quote": "We targeted patients who visited the Psychiatric Department of Fujita Health University Hospital between January 2022 and May 2023."
+          },
+          {
+            "section": "Methods > 2.2. Samples for External Validation",
+            "quote": "We confirmed that they had not participated in our research team’s online survey (the aforementioned SZ classifier study)."
+          },
+          {
+            "section": "Methods > 2.2. Samples for External Validation",
+            "quote": "Using these samples, we assessed the external validity of the SZ classifier."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Binary schizophrenia classification of the external samples: sensitivity and misclassification rates",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > 3. Results",
+            "quote": "Of the 61 schizophrenia patients, 46 were accurately classified, and the sensitivity of the model reached 75%."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Preprocessing of the survey features for the external samples is not described."
+    ],
+    "leakage_uncertainties": "The authors confirm no external participant took part in the development survey.",
+    "external_independence_limitations": "Different source and collection mode (hospital outpatients, face to face) from the online development panel; controls are other psychiatric disorders, not healthy people.",
+    "assessment_note": "External validation of a previously published neural-network schizophrenia classifier on 150 hospital outpatients. Methods restate the earlier study's internal 20% hold-out test and its results.",
+    "paper_id": "PMID:38792511",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "paper_key": "d2_cv_only_37882922",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "cv_only",
+  "pmid": "37882922",
+  "pmcid": "PMC10808164",
+  "title": "Osteoporosis Prediction Using Machine-Learned Optical Bone Densitometry Data.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10808164/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1 (leakage): the within-fold steps are correctly nested, but feature-combination selection by the reported CV AUC is selection on the evaluation folds -> potential_concern. Alternative: no_concern, since the nested procedure is described carefully. Threshold: Youden on inner-CV predictions within each training fold -> development_data, deployable_rule. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "203 participants, training folds of repeated fivefold cross-validation",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning",
+            "quote": "In the fivefold cross-validation, all data were first randomly divided into 5 equal-sized subsets, with one subsample as test dataset and the remaining 4 subsample as training dataset."
+          }
+        ]
+      },
+      {
+        "name": "203 participants, outer test folds (fivefold CV repeated 10 times)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > Machine Learning",
+            "quote": "In the fivefold cross-validation, all data were first randomly divided into 5 equal-sized subsets, with one subsample as test dataset and the remaining 4 subsample as training dataset."
+          },
+          {
+            "section": "Methods > Machine Learning",
+            "quote": "To reduce selection bias in random sampling, fivefold cross-validation was repeated 10 times and the results were derived as an average."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Machine Learning",
+      "quote": "Second, the best combination of parameters for a ML module were selected by a grid-search with fivefold cross-validations."
+    },
+    "development_tuning_method": "Inner fivefold grid search (minimum RMSE) within each outer training fold (nested CV); feature combination chosen as the one with the highest cross-validated AUC",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Osteoporosis classification at the Youden cut-off on predicted T-score (accuracy, sensitivity, specificity, PPV, NPV)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > Machine Learning",
+          "quote": "Third, from the predictions obtained by grid search with fivefold cross-validation, an ROC curve was derived and a cutoff value for the T-score to classify osteoporosis was determined using Youden's index."
+        },
+        "selection_data": "development_data",
+        "selection_data_quote": {
+          "section": "Methods > Machine Learning",
+          "quote": "Each of the 50 training datasets in the 10 iterations of the fivefold cross-validation was trained with the following four steps."
+        },
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Statistical Analysis",
+            "quote": "The mean, standard deviation, median, first and third quartiles of cutoff value, accuracy, sensitivity, specificity, positive predictive value (PPV), and negative predictive value (NPV) for classifying osteoporosis were also determined."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Hyperparameters, outlier threshold and Youden cut-off are set inside each outer training fold (nested CV), but the feature combination (57 combinations x 4 algorithms) is chosen as the one with the highest AUC from the same cross-validation that reports performance.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Machine Learning",
+        "quote": "For six variables, T-scores were predicted for two or more combinations (57 combinations) using each ML algorithm to derive the combination of features that yielded the highest area under the curve (AUC) of the receiver operating characteristic (ROC) for osteoporosis discrimination."
+      },
+      {
+        "section": "Methods > Machine Learning",
+        "quote": "For each feature combination, the performance of the T-score predicted by each ML module to discriminate osteoporosis was validated by fivefold cross-validation."
+      }
+    ],
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "Whether the reported AUC for the chosen combination is the same outer-CV estimate used to choose it is implied, not stated outright.",
+    "external_independence_limitations": "No held-out or external set.",
+    "assessment_note": "Optical bone densitometry plus demographics, ML regression of T-score (RR, SVM, RF, GTB) to discriminate osteoporosis; repeated nested fivefold CV on 203 participants; Youden cut-off from inner-CV predictions.",
+    "paper_id": "PMID:37882922",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "paper_key": "d2_cv_only_38792410",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "cv_only",
+  "pmid": "38792410",
+  "pmcid": "PMC11122190",
+  "title": "Novel CAD Diagnosis Method Based on Search, PCA, and AdaBoostM1 Techniques.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11122190/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: the method's steps are explicitly ordered (feature selection and extraction, then data dividing), and the selection uses the class labels of all 303 records -> confirmed_procedural_issue. Threshold: binary classifier (weighted vote over two classes is not argmax, D1) -> selected_threshold, unstated. No hyperparameter tuning reported. | ADJUDICATION 2026-12-16: leakage facts taken from kimi for leakage_concern -> potential_concern (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Z-Alizadeh Sani dataset (303 records), training folds of 10-fold CV",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Dataset Description",
+            "quote": "The dataset contains 303 records, of which 87 of them are healthy persons and 216 of them are CAD patients."
+          }
+        ]
+      },
+      {
+        "name": "Z-Alizadeh Sani dataset, 10-fold CV test folds",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.2.3. Data Dividing",
+            "quote": "For this reason, in this study, 10-fold cross-validation was utilized for evaluating the proposed diagnosis method."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "AdaBoostM1 healthy vs CAD classification (accuracy, sensitivity, specificity)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.2.4. Classification",
+            "quote": "In the classification step of the proposed method, the AdaBoostM1 algorithm [52] is utilized to classify coronary artery disease as patient or normal."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "The stated pipeline orders correlation-based feature selection and PCA before data dividing; the data-dividing step then splits the whole dataset into training and testing portions. This ordering creates a risk that test-fold or test-split information influenced feature selection or PCA. Because the data used to fit those steps are not explicitly stated, this is a potential concern rather than a confirmed procedural issue.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.2. The Proposed CAD Diagnosis Method",
+        "quote": "The proposed method comprises four basic steps, which are feature selection, feature extraction, data dividing, and classification."
+      },
+      {
+        "section": "Methods > 2.2. The Proposed CAD Diagnosis Method",
+        "quote": "Then, the PCA technique transforming the data into another space is used for feature extraction and size reduction on the data obtained after selecting common attributes."
+      },
+      {
+        "section": "Methods > 2.2. The Proposed CAD Diagnosis Method",
+        "quote": "In the data-dividing step, the k-fold cross-validation technique is exploited to divide the whole dataset into k separate subsets, in which k-1 subsets are utilized for training and the remaining part is separated for testing."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data used to fit the correlation-based feature subset selection and to identify attributes common to all eight searches are not stated.",
+      "The data used to fit PCA are not stated, and fold- or split-specific refitting of feature selection and PCA is not described."
+    ],
+    "leakage_uncertainties": "The Methods describe feature selection and PCA before data dividing, but do not explicitly say whether these steps used all 303 records or were refit using only each training fold or training partition. Consequently, the ordering implies risk without explicitly documenting test-data use.",
+    "external_independence_limitations": "Public single dataset; no held-out or external set.",
+    "assessment_note": "CAD diagnosis on the public Z-Alizadeh Sani dataset: label-using feature subset selection (8 search methods, common attributes kept), PCA, then AdaBoostM1 evaluated by 10-fold CV.",
+    "paper_id": "PMID:38792410",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null
+  }
+}

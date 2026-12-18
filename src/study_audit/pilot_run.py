@@ -33,6 +33,14 @@ from . import gold_tools, real_paper
 from .audit import ROOT
 from .schema_v3 import EvaluationCohort, QuoteRef
 from .audit import FACT_VERSIONS
+from .entailment_eval import reasoning_effort as _configured_effort
+
+
+def reasoning_effort():
+    """The effort the audit subprocesses send (they read this project's .env)."""
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / ".env")
+    return _configured_effort()
 
 LABEL_FIELDS = (
     "validation_type", "development_tuning_status", "internal_validation_status",
@@ -41,6 +49,9 @@ LABEL_FIELDS = (
 )
 # --- holdout: run once per arm, with the registered settings (docs/holdout_preregistration.md §3, §7, §9) ---
 HOLDOUT_RUN_VERSIONS = ("0.4", "0.5")          # the two frozen arms; any other version is refused
+# holdout2 (docs/holdout2_preregistration.md §3, Amendment 1): v0.6 primary, v0.5 comparison; ruler gold/holdout2_v06
+HOLDOUT2_RUN_VERSIONS = ("0.5", "0.6")
+HOLDOUT2_RULER_VERSIONS = ("0.6",)
 HOLDOUT_SETTINGS = {"runs": 3, "fallback": False, "no_judge": False, "strict_output": False, "timeout": 120.0}
 HOLDOUT_MODEL = "gpt-6.1-terra"
 HOLDOUT_MAX_RETRIES = 2                        # per original run, infrastructure failures only (§7)
@@ -126,7 +137,8 @@ def _gold_dir_for(results_dir: Path) -> Path:
     cfg = results_dir / "run_config.json"
     conf = json.loads(cfg.read_text(encoding="utf-8")) if cfg.exists() else {}
     if conf.get("paper_set") in gold_tools.SETS:
-        return gold_tools.gold_dir(conf["paper_set"], conf.get("schema_version", "0.4"))
+        version = conf.get("schema_version", "0.4")
+        return gold_tools.gold_dir(conf["paper_set"], gold_tools.GOLD_VERSION_FOR_RUN.get(version, version))
     return GOLD_DIRS[conf.get("schema_version", "0.3")]
 
 
@@ -287,7 +299,7 @@ def run(papers: list[str], *, mode: str, runs: int, fallback: bool, judge: bool,
         return None
     meta = {"label": label, "created_at_utc": datetime.now(timezone.utc).isoformat(), "papers": papers,
             "runs": runs, "fallback": fallback, "judge": judge, "schema_version": schema_version,
-            "strict_output": strict_output, "timeout_s": timeout,
+            "strict_output": strict_output, "timeout_s": timeout, "reasoning_effort": reasoning_effort(),
             "max_usd_per_paper": max_usd_per_paper, "max_usd_total": max_usd_total, "paper_set": paper_set,
             **(provenance or {})}
     (out_dir / "run_config.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
@@ -308,19 +320,38 @@ def _git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
+def _freeze_tests_pass() -> None:
+    """holdout2 runs only frozen code: the v0.5 and v0.6 freeze tests must pass at this commit."""
+    import subprocess
+    import sys
+    tests = [str(ROOT / "tests" / n) for n in ("test_freeze_v05.py", "test_freeze_v06.py")]
+    res = subprocess.run([sys.executable, "-m", "pytest", "-q", *tests], cwd=ROOT, capture_output=True, text=True)
+    if res.returncode:
+        raise SystemExit("Refusing to run holdout2: the freeze tests fail (a frozen rubric, prompt or schema changed)\n"
+                         + res.stdout[-1500:])
+
+
 def holdout_guard(args: argparse.Namespace, results_root: Path) -> dict[str, Any]:
-    """Refuse any holdout run the registered plan does not allow; return provenance for run_config.json."""
-    if args.schema_version not in HOLDOUT_RUN_VERSIONS:
-        raise SystemExit(f"the holdout set is run only with the frozen arms {', '.join(HOLDOUT_RUN_VERSIONS)} "
-                         "(docs/holdout_preregistration.md §3)")
+    """Refuse any holdout or holdout2 run the registered plan does not allow; return provenance for run_config.json."""
+    set_name = getattr(args, "set", None) or "holdout"
+    versions, gold_versions, plan = (
+        (HOLDOUT2_RUN_VERSIONS, HOLDOUT2_RULER_VERSIONS, "docs/holdout2_preregistration.md") if set_name == "holdout2"
+        else (HOLDOUT_RUN_VERSIONS, gold_tools.HOLDOUT_GOLD_VERSIONS, "docs/holdout_preregistration.md"))
+    if args.schema_version not in versions:
+        raise SystemExit(f"the {set_name} set is run only with the frozen arms {', '.join(versions)} ({plan} §3)")
+    if (getattr(args, "papers", "") or "").strip():
+        raise SystemExit(f"the {set_name} set is run on all its papers (§2: all {len(gold_tools.papers_in(set_name))} "
+                         "papers); --papers is not allowed")
     if args.mode != "live":
         return {}
-    for version in gold_tools.HOLDOUT_GOLD_VERSIONS:
-        rep = gold_tools.check_set("holdout", version=version, require_final=True)
+    for version in gold_versions:
+        rep = gold_tools.check_set(set_name, version=version, require_final=True)
         if not rep["ok"]:
             gold_tools._print_report(rep)
-            raise SystemExit("Refusing to run the holdout set: every holdout gold record must pass "
-                             f"`study-audit-gold check --set holdout --version {version} --require-final` first.")
+            raise SystemExit(f"Refusing to run the {set_name} set: every gold record must pass "
+                             f"`study-audit-gold check --set {set_name} --version {version} --require-final` first.")
+    if set_name == "holdout2":
+        _freeze_tests_pass()
     wrong = {k: getattr(args, k) for k, v in HOLDOUT_SETTINGS.items() if getattr(args, k) != v}
     if args.retry_of and "runs" in wrong:
         wrong.pop("runs")                       # a retry redoes only the failed runs
@@ -338,12 +369,12 @@ def holdout_guard(args: argparse.Namespace, results_root: Path) -> dict[str, Any
                 for d in sorted(results_root.glob("*/run_config.json"))}
     if not args.retry_of:
         if previous:
-            raise SystemExit(f"v{args.schema_version} has already been run on the holdout ({sorted(previous)}); "
+            raise SystemExit(f"v{args.schema_version} has already been run on {set_name} ({sorted(previous)}); "
                              "a completed run is never repeated (§7). Failed runs: --retry-of <label>")
         return provenance
     orig = previous.get(args.retry_of)
     if orig is None or orig.get("retry_of"):
-        raise SystemExit(f"--retry-of must name an original holdout run in {results_root}")
+        raise SystemExit(f"--retry-of must name an original {set_name} run in {results_root}")
     retries = [label for label, conf in previous.items() if conf.get("retry_of") == args.retry_of]
     if len(retries) >= HOLDOUT_MAX_RETRIES:
         raise SystemExit(f"{args.retry_of} has been retried {len(retries)} times; the limit is {HOLDOUT_MAX_RETRIES} (§7)")
@@ -362,7 +393,7 @@ def main(argv=None) -> None:
     sub = parser.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run", help="run the pipeline on pilot papers")
     r.add_argument("--mode", choices=["preview", "live"], default="preview")
-    r.add_argument("--schema-version", choices=sorted(GOLD_DIRS), default="0.4")
+    r.add_argument("--schema-version", choices=sorted(set(GOLD_DIRS) | set(FACT_VERSIONS)), default="0.4")
     r.add_argument("--papers", default="", help="comma-separated paper keys (default: all gold papers)")
     r.add_argument("--runs", type=int, default=1, help="repeats per paper (live mode)")
     r.add_argument("--fallback", action="store_true", help="supply same-paper sections when available (B2)")
@@ -392,24 +423,26 @@ def main(argv=None) -> None:
     label = args.label or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ("_B2" if args.fallback else "_B1")
     extra: dict[str, Any] = {}
     if args.set:
-        if args.retry_of and args.set != "holdout":
-            raise SystemExit("--retry-of is for holdout runs only")
+        if args.retry_of and args.set not in ("holdout", "holdout2"):
+            raise SystemExit("--retry-of is for holdout and holdout2 runs only")
         if args.schema_version not in FACT_VERSIONS:
-            raise SystemExit("post-freeze sets use fact-extraction versions (0.4, 0.5)")
+            raise SystemExit(f"post-freeze sets use fact-extraction versions ({', '.join(FACT_VERSIONS)})")
         assigned = gold_tools.papers_in(args.set)
         tag = args.schema_version.replace(".", "")
         results_root = ROOT / "results" / f"{args.set}_v{tag}"
-        provenance = holdout_guard(args, results_root) if args.set == "holdout" else {}
+        provenance = holdout_guard(args, results_root) if args.set in ("holdout", "holdout2") else {}
         only_runs = provenance.pop("only_runs", None)
-        if args.set == "holdout" and args.papers.strip():
-            raise SystemExit("the holdout set is run on all 20 papers (§2); --papers is not allowed")
-        extra = {"gold_dir": gold_tools.gold_dir(args.set, args.schema_version), "results_root": results_root,
+        gold_version = ("0.6" if args.set == "holdout2"        # one ruler for both holdout2 arms (§5)
+                        else gold_tools.GOLD_VERSION_FOR_RUN.get(args.schema_version, args.schema_version))
+        extra = {"gold_dir": gold_tools.gold_dir(args.set, gold_version), "results_root": results_root,
                  "only_runs": only_runs, "provenance": provenance,
                  "paper_meta": {p["paper_key"]: {"pmid": p["pmid"], "url": f"https://pmc.ncbi.nlm.nih.gov/articles/{p['pmcid']}/"}
                                 for p in assigned},
                  "paper_set": args.set}
         default_papers = [p["paper_key"] for p in assigned]
     else:
+        if args.schema_version not in GOLD_DIRS:
+            raise SystemExit(f"v{args.schema_version} has no pilot gold; run it with --set")
         default_papers = sorted(load_gold(GOLD_DIRS[args.schema_version]))
     papers = [p.strip() for p in args.papers.split(",") if p.strip()] or default_papers
     if extra.get("only_runs"):

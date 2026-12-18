@@ -83,10 +83,10 @@ claude mcp add study-audit -- /absolute/path/to/.venv/bin/study-audit-mcp
 
 | Tool | What it does | Cost |
 |---|---|---|
-| `audit_methods(paper_id, methods_text, source_url?)` | Audits one paper from its Methods: 10 labels, each claim with verbatim quotes and the judge's verdict, the quality gate | OpenAI call, capped at $0.30 (`STUDY_AUDIT_MCP_MAX_USD`) |
+| `audit_methods(paper_id, methods_text, source_url?)` | Audits one paper from its Methods, 3 runs. Returns `answer`, one plain paragraph for the user with [n] markers and a Sources list (verbatim Methods quotes, located by subheading and paragraph), and `details` for developers (per-label release, every run's labels, quotes and judge verdicts) | OpenAI calls, about $0.10, capped at $0.30 (`STUDY_AUDIT_MCP_MAX_USD`) |
 | `get_rubric()` | The rubric of the served version, to explain a label | Free |
 
-`status` is `passed_checks`, `needs_review`, `no_verdict` (Methods missing or too short; no model call) or `error`. It fails closed: a failed or missing judge verdict is `needs_review`, never `passed_checks`. The served rubric is the frozen v0.4 (`SERVED_VERSION` in `src/study_audit/mcp_server.py`). Nothing is written to disk.
+`status` is `answered`, `no_verdict` (Methods missing or too short; no model call) or `error` (fewer than 2 of 3 runs finished). The paragraph is written by code from fixed templates (`src/study_audit/answer.py`), so it cannot be more certain than the audit: a label the 3 runs agree on is stated plainly, any other label carries a caution, and leakage always does (`src/study_audit/release.py`). The served rubric is the frozen v0.6 (`SERVED_VERSION` in `src/study_audit/mcp_server.py`; it goes back to v0.5 if holdout2 keeps v0.5). Nothing is written to disk.
 
 ## Evaluation so far
 

@@ -1,0 +1,117 @@
+{
+  "paper_key": "d2_survival_38461331",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "survival",
+  "pmid": "38461331",
+  "pmcid": "PMC10925064",
+  "title": "Machine learning developed a CD8<sup>+</sup> exhausted T cells signature for predicting prognosis, immune infiltration and drug sensitivity in ovarian cancer.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10925064/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: final model chosen by the highest average C-index over training and testing cohorts -> confirmed_procedural_issue (as d2_survival_38666027, d2_survival_38728505). Threshold: risk groups secondary (D4), data unstated. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "TCGA-OV (n = 374), training",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > Machine learning algorithms developed a TRPS",
+            "quote": "We then calculated the Harrell’s concordance index (C-index) of all models in training (TCGA) and testing (GEO) cohort based on the expression of candidate genes and corresponding coefficient."
+          }
+        ]
+      },
+      {
+        "name": "Five GEO datasets (GSE14764, GSE26193, GSE26712, GSE63885, GSE140082): testing / validation",
+        "role": "final_performance_evaluation",
+        "source_relation": "different_source",
+        "separation_level": "site_or_source_level",
+        "evidence": [
+          {
+            "section": "Methods > Datasets sources",
+            "quote": "Five GEO datasets, including GSE14764 (n = 80), GSE26193 (n = 107), GSE26712 (n = 185), GSE63885 (n = 75) and GSE140082 (n = 380), were used for TRPS validation."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > Machine learning algorithms developed a TRPS",
+      "quote": "The prognostic TRPS with the highest average C-index was regarded as the optimal prognostic signature."
+    },
+    "development_tuning_method": "Choice among integrative model combinations by the highest average C-index over training and testing cohorts",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Low/high TRPS groups at the surv_cutpoint best cut-off",
+        "supports_primary_results": false,
+        "criterion_quote": {
+          "section": "Methods > Evaluation of the performance of TRPS",
+          "quote": "Using the “surv_cutpoint” function of the R package “survminer”, we obtained the best cut-off and separated OC cases into low and high TRPS score (risk score) groups."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > Evaluation of the performance of TRPS",
+            "quote": "Using the “surv_cutpoint” function of the R package “survminer”, we obtained the best cut-off and separated OC cases into low and high TRPS score (risk score) groups."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "confirmed_procedural_issue",
+    "leakage_procedure_summary": "C-indices of all candidate models were computed in the training (TCGA) and testing (GEO) cohorts, and the model with the highest average C-index was chosen, so the testing cohorts were used for model selection.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > Machine learning algorithms developed a TRPS",
+        "quote": "We then calculated the Harrell’s concordance index (C-index) of all models in training (TCGA) and testing (GEO) cohort based on the expression of candidate genes and corresponding coefficient."
+      },
+      {
+        "section": "Methods > Machine learning algorithms developed a TRPS",
+        "quote": "The prognostic TRPS with the highest average C-index was regarded as the optimal prognostic signature."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The cohort on which the surv_cutpoint cut-off was set is not stated."
+    ],
+    "leakage_uncertainties": "-",
+    "external_independence_limitations": "Public cohorts; immunotherapy cohorts address a different task.",
+    "assessment_note": "CD8+ Tex-related prognostic signature (TRPS) for ovarian cancer: integrative ML procedure (101 models) fit in TCGA, validated in five GEO datasets by C-index; surv_cutpoint risk groups; immune, drug and wet-lab analyses secondary.",
+    "paper_id": "PMID:38461331",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

@@ -31,6 +31,10 @@ study-audit-review = "study_audit.review:main"
 study-audit-rejudge = "study_audit.rejudge:main"
 study-audit-mcp = "study_audit.mcp_server:main"
 study-audit-holdout-score = "study_audit.holdout_score:main"
+study-audit-release-score = "study_audit.release:main"
+study-audit-holdout2-score = "study_audit.holdout2_score:main"
+study-audit-api-screen = "study_audit.api_screen:main"
+study-audit-gold-annotate = "study_audit.gold_annotate:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

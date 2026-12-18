@@ -1,0 +1,90 @@
+{
+  "paper_key": "d2_segmentation_38424612",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "38424612",
+  "pmcid": "PMC10903052",
+  "title": "Automated segmentation of lesions and organs at risk on [<sup>68</sup>Ga]Ga-PSMA-11 PET/CT images using self-supervised learning with Swin UNETR.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10903052/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Segmentation with no stated cut-off on model output -> threshold-free (D5). Test images come from both centers, which also supplied (unlabelled) pre-training data -> same_source, patient level (one image per patient). No overlap between pre-training and labelled sets is stated ('100 remainder'). | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Labelled fine-tuning images (80 of 100, mostly center A) with 5-fold CV; encoder pre-trained on 652 separate unlabelled PET/CT images from centers A and B",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods",
+            "quote": "The remaining 80 images were used for training and a 5-fold cross-validation approach was employed."
+          },
+          {
+            "section": "Methods",
+            "quote": "During the pre-training phase, among 752 whole datasets, the encoder was trained on 652 unlabeled PET/CT images (318 from center A and 334 from center B)."
+          }
+        ]
+      },
+      {
+        "name": "Independent test set: 20 images (10 center A, 10 center B)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods",
+            "quote": "To assess the model’s performance, we set aside 20 images, of which 10 belonged to center A and the remaining were from center B, as an independent test set."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods",
+      "quote": "The remaining 80 images were used for training and a 5-fold cross-validation approach was employed."
+    },
+    "development_tuning_method": "5-fold cross-validation on the 80 labelled training images",
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [],
+    "leakage_uncertainties": "Pre-training uses the 652 images not in the labelled set ('100 remainder'); the reference contours used visual thresholds, which concern annotation, not the model.",
+    "external_independence_limitations": "All 10 center-B labelled training-pool images appear to be in the test set, but center B also supplied unlabelled pre-training data, so center B is not an external source.",
+    "assessment_note": "Self-supervised pre-trained transformer (Swin UNETR-type) for whole-body lesion and organ-at-risk segmentation on 68Ga-PSMA PET/CT from two centers; 652 unlabelled images for pre-training, 80 labelled for fine-tuning with 5-fold CV, 20 held-out test images; compared with nnU-Net.",
+    "paper_id": "PMID:38424612",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

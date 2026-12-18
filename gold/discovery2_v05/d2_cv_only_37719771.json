@@ -1,0 +1,139 @@
+{
+  "paper_key": "d2_cv_only_37719771",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "cv_only",
+  "pmid": "37719771",
+  "pmcid": "PMC10501399",
+  "title": "EEG-based clinical decision support system for Alzheimer's disorders diagnosis using EMD and deep learning techniques.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10501399/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Leakage: random trial-level 10-fold CV with many epochs per participant -> potential_concern (segment split, as in the Brookshire critique pattern; the critique is not used). Thresholds: four binary problems -> selected_threshold unstated; the three-class problem -> argmax, evidence from the Results heading (Methods only says 'five classification issues'). Primary threshold fields derive from the binary analysis, so their evidence is Methods. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "São Paulo EEG dataset (86 participants), training folds",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1.1. Participants",
+            "quote": "The multi-channel EEG datasets were collected from 86 participants, divided into three groups."
+          }
+        ]
+      },
+      {
+        "name": "10-fold cross-validation over EEG feature vectors (trial level)",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.5.1. K-fold cross-validation",
+            "quote": "The k-fold cross-validation technique randomly divides all EEG features into k-equal subsets."
+          }
+        ]
+      },
+      {
+        "name": "Leave-one-subject-out cross-validation",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "patient_level",
+        "evidence": [
+          {
+            "section": "Methods > 2.5.2. Leave-one-subject-out cross-validation",
+            "quote": "Except for the features taken from the left subject, which are used for testing, all features extracted from all subjects are used for training."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Four two-class problems (e.g. neurotypical vs mild AD): accuracy, precision, recall",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2. Materials and methods",
+            "quote": "These features were then utilized to address five classification issues, and each issue has been evaluated by k-fold and LOSO cross-validation techniques."
+          }
+        ]
+      },
+      {
+        "kind": "argmax",
+        "analysis": "Three-class problem (neurotypical vs mild AD vs moderate AD): accuracy",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > 3. Results",
+            "quote": "3.5. Neurotypical vs. mild AD vs. moderate AD features (3-class)"
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "In the 10-fold cross-validation all trial-level feature vectors are randomly divided into folds, so EEG epochs of the same participant are in both training and test folds. The leave-one-subject-out evaluation is not affected.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.5.1. K-fold cross-validation",
+        "quote": "The k-fold cross-validation technique randomly divides all EEG features into k-equal subsets."
+      },
+      {
+        "section": "Methods > 2.1.1. Participants",
+        "quote": "The datasets wrer obtained from 1,426, 1,514, and 930 trials for neurotypical, Mild AD, and Moderate AD participants, respectively."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "How classifier parameters (Table 2) were chosen is not stated."
+    ],
+    "leakage_uncertainties": "The text on LOSO is internally inconsistent (one subject left out vs 20% of each group).",
+    "external_independence_limitations": "Single dataset; no held-out or external set.",
+    "assessment_note": "EEG (EMD features) classification of neurotypical, mild AD and moderate AD with LDA, SVM, RF, ANN, RNN and CNN; five classification problems (four binary, one three-class), each evaluated by trial-level 10-fold CV and leave-one-subject-out CV.",
+    "paper_id": "PMID:37719771",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null
+  }
+}

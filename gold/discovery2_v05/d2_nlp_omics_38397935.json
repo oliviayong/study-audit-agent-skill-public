@@ -1,0 +1,114 @@
+{
+  "paper_key": "d2_nlp_omics_38397935",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "nlp_omics",
+  "pmid": "38397935",
+  "pmcid": "PMC10886680",
+  "title": "Application of SWATH Mass Spectrometry and Machine Learning in the Diagnosis of Inflammatory Bowel Disease Based on the Stool Proteome.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10886680/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "The Methods section lists software but not the split or evaluation; the batch-based split and blind test are in Results -> validation, threshold and leakage evidence main_text. Threshold: sensitivity reported, threshold not stated -> selected_threshold unstated. Leakage: preprocessing across batches is unsupervised and its fitting data unstated -> gaps, no concern. | ADJUDICATION 2026-12-16: validation facts taken from kimi for validation_type -> external_validation (three AIs agree (owner rule)), development_tuning_status -> reported (three AIs agree (owner rule)), internal_validation_status -> not_reported_in_accessible_text (three AIs agree (owner rule)), external_validation_status -> reported (three AIs agree (owner rule)), external_data_independence -> independent (three AIs agree (owner rule)), external_independence_scope -> temporal (three AIs agree (owner rule))"
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "batches 1–3",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Main text > 3.2. MS Analysis and Generating the Spectral Library",
+            "quote": "Initially, we used batches 1–3 including 78 samples for the retrospective analysis and model training, while keeping aside batch 4 with 45 samples as a prospective blind testing group."
+          }
+        ]
+      },
+      {
+        "name": "batch 4",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "temporal",
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Sample Collection and Research Ethics",
+            "quote": "A total of 123 samples was obtained from the Clinical Hematology Lab of the CIUSSS de l’Estrie-CHUS in the context of the fecal calprotectin (f-cal) testing program."
+          },
+          {
+            "section": "Main text > 3.2. MS Analysis and Generating the Spectral Library",
+            "quote": "Initially, we used batches 1–3 including 78 samples for the retrospective analysis and model training, while keeping aside batch 4 with 45 samples as a prospective blind testing group."
+          },
+          {
+            "section": "Main text > 3.8. Model Validation with Prospective Data",
+            "quote": "To validate the optimized model, it was applied to 40 blind samples from batch 4."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Active IBD vs symptomatic non-IBD classification on the blind test batch (sensitivity, specificity)",
+        "supports_primary_results": true,
+        "criterion_quote": null,
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Main text > Introduction",
+            "quote": "The model’s practicality was confirmed through successful validation of a separate set of samples, achieving 96% sensitivity with a 0.96 AUC."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "no_concern_identified",
+    "leakage_reporting_gaps": [
+      "Whether batch-effect correction (sva), KNN imputation and the protein filter were fit with the blind test batch included is not stated.",
+      "The data used for differential-expression filtering and Boruta feature selection are not stated in Methods."
+    ],
+    "leakage_uncertainties": "The authors chose label-agnostic quantile normalisation so the pipeline could be applied to blinded data.",
+    "external_independence_limitations": "The prospective evaluation was separated by batch and described as prospective rather than retrospective, but it came from the same clinical laboratory and fecal-calprotectin testing program. The Discussion states that all samples were analyzed using a single mass spectrometer, and patient-level non-overlap is not established.",
+    "assessment_note": "SWATH-DIA stool proteomics with feature selection (Welch t-test, Boruta) and ML classifiers (WEKA, caret) to distinguish active IBD from symptomatic non-IBD controls; batches 1-3 for training, batch 4 as blind test. The Methods describe sample handling and software only.",
+    "paper_id": "PMID:38397935",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": {
+      "section": "Main text > 3.7. Optimizing the Selected Model Performance",
+      "quote": "This means that the system will perform hyperparameter tuning by randomly selecting 10 different combinations of hyperparameters for each classifier and evaluating their performance using cross-validation to find the best hyperparameter settings."
+    },
+    "development_tuning_method": "Ten-fold cross-validation within the training data, with tuneLength = 10 hyperparameter search evaluated by cross-validation.",
+    "external_not_performed_quote": null,
+    "leakage_procedure_summary": null,
+    "leakage_quotes": []
+  }
+}

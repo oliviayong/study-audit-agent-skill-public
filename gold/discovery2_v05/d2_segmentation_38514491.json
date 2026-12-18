@@ -1,0 +1,95 @@
+{
+  "paper_key": "d2_segmentation_38514491",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "segmentation",
+  "pmid": "38514491",
+  "pmcid": "PMC11349722",
+  "title": "PlaqueNet: deep learning enabled coronary artery plaque segmentation from coronary computed tomography angiography.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349722/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "Methods give no data or evaluation information; the only dataset sentence is in Results -> all evidence main_text. Segmentation with no cut-off stated -> threshold-free (D5). Leakage: slice images split by image -> potential_concern; alternative not_assessable, since the data are barely described. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "main_text",
+    "development_tuning_status": "main_text",
+    "internal_validation_status": "main_text",
+    "external_validation_status": "main_text",
+    "external_data_independence": "main_text",
+    "external_independence_scope": "main_text",
+    "threshold_selection_status": "main_text",
+    "threshold_selection_data_source": "main_text",
+    "threshold_role": "main_text",
+    "threshold_decision_basis": "main_text",
+    "leakage_concern": "main_text"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Training set: 519 2D slice images of carotid plaque",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "The research dataset included 742 images, divided into a training set of 519 images and a test set of 223 images."
+          }
+        ]
+      },
+      {
+        "name": "Test set: 223 slice images",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "image_or_record_level",
+        "evidence": [
+          {
+            "section": "Main text > Results",
+            "quote": "The research dataset included 742 images, divided into a training set of 519 images and a test set of 223 images."
+          }
+        ]
+      }
+    ],
+    "evaluation_is_threshold_free": true,
+    "threshold_analyses": [],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Slices extracted from vascular plaque volumes are converted into 742 planar images and divided by image into training and test sets, so slices of the same patient's volume can fall into both.",
+    "leakage_quotes": [
+      {
+        "section": "Main text > Results",
+        "quote": "The goal was to extract and convert these slices into planar images for segmentation and recognition."
+      },
+      {
+        "section": "Main text > Results",
+        "quote": "The research dataset included 742 images, divided into a training set of 519 images and a test set of 223 images."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "The data source, number of patients and split procedure are not described.",
+      "Training hyperparameters and their selection are not described."
+    ],
+    "leakage_uncertainties": "The description is so brief that the split unit is inferred from 'slices', not stated.",
+    "external_independence_limitations": "No external set; data source not described.",
+    "assessment_note": "PlaqueNet (parallel residual network with DASPP-BICECA and an auxiliary BINet loss) for carotid plaque segmentation on 742 slice images; Dice, IoU, pixel accuracy; comparison with FCN and DeepLab variants. Methods describe the architecture only.",
+    "paper_id": "PMID:38514491",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "development_tuning_quote": null,
+    "development_tuning_method": null,
+    "external_not_performed_quote": null
+  }
+}

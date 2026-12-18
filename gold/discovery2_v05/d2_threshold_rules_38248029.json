@@ -1,0 +1,133 @@
+{
+  "paper_key": "d2_threshold_rules_38248029",
+  "rubric_version": "0.5",
+  "split": "discovery2",
+  "stratum": "threshold_rules",
+  "pmid": "38248029",
+  "pmcid": "PMC10814152",
+  "title": "Machine Learning and Radiomics Analysis for Tumor Budding Prediction in Colorectal Liver Metastases Magnetic Resonance Imaging Assessment.",
+  "source": {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10814152/",
+    "license": "cc by",
+    "quotes_redistributable": true
+  },
+  "annotation": {
+    "status": "reviewed",
+    "annotators": [
+      "Claude (claude-opus-5-5): draft, written before reading any annotator reply",
+      "Gemini (gemini-3.1-pro-preview, API): blind, one paper per call",
+      "Grok (grok-4.7, API): blind, one paper per call",
+      "Kimi (kimi-k3.1-pro, API): blind, one paper per call",
+      "Project owner: adjudicated, 2026-12-16 (three-AI-agreement rule, decisions A-D, majority rule, leakage rule L, rules V/T/E; docs/gold_review_discovery2.md)"
+    ],
+    "written_before_model_output": false,
+    "notes": "DECISION 1: the 'external validation set' is from the same hospital as the training set -> same_source, separation not_established; validation derives as internal only. DECISION 2 (leakage): oversampling of 'the population' -> potential_concern (described procedure without a split boundary). Alternative: reporting gap only. | ADJUDICATION 2026-12-16: Claude draft kept (all labels unanimous or decided for Claude's label)."
+  },
+  "label_evidence_location": {
+    "validation_type": "methods",
+    "development_tuning_status": "methods",
+    "internal_validation_status": "methods",
+    "external_validation_status": "methods",
+    "external_data_independence": "methods",
+    "external_independence_scope": "methods",
+    "threshold_selection_status": "methods",
+    "threshold_selection_data_source": "methods",
+    "threshold_role": "methods",
+    "threshold_decision_basis": "methods",
+    "leakage_concern": "methods"
+  },
+  "facts": {
+    "cohorts": [
+      {
+        "name": "Careggi Hospital training set (per-lesion)",
+        "role": "training",
+        "source_relation": null,
+        "separation_level": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Dataset Characteristics",
+            "quote": "The patient cohort included a training set and an external validation set obtained from Careggi Hospital, Florence, Italy."
+          }
+        ]
+      },
+      {
+        "name": "Training set, cross-validation",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > 2.4. Statistical Analysis",
+            "quote": "Training was performed using 10,000-fold cross validation."
+          }
+        ]
+      },
+      {
+        "name": "'External' validation set, also from Careggi Hospital",
+        "role": "final_performance_evaluation",
+        "source_relation": "same_source_as_development",
+        "separation_level": "not_established",
+        "evidence": [
+          {
+            "section": "Methods > 2.1. Dataset Characteristics",
+            "quote": "The patient cohort included a training set and an external validation set obtained from Careggi Hospital, Florence, Italy."
+          },
+          {
+            "section": "Methods > 2.4. Statistical Analysis",
+            "quote": "Additionally, an external validation cohort was used to validate the results of the best classifier."
+          }
+        ]
+      }
+    ],
+    "development_tuning_quote": {
+      "section": "Methods > 2.4. Statistical Analysis",
+      "quote": "In the LASSO method, 10-fold cross-validation was used to select the optimal alpha smoothing parameter, since the mean square error of each patient was the smallest, and only parameters with a non-zero coefficient were reserved."
+    },
+    "development_tuning_method": "LASSO alpha by 10-fold cross-validation; best classifier chosen by maximum accuracy",
+    "evaluation_is_threshold_free": false,
+    "threshold_analyses": [
+      {
+        "kind": "selected_threshold",
+        "analysis": "Sensitivity, PPV, NPV and accuracy at the Youden cut-off (univariate features and classifiers)",
+        "supports_primary_results": true,
+        "criterion_quote": {
+          "section": "Methods > 2.4. Statistical Analysis",
+          "quote": "Receiver operating characteristic (ROC) analysis and Youden index were used to calculate the cut-off value to obtain the area under the ROC curve (AUC), sensitivity, positive predictive value (PPV), negative predictive value (NPV) and accuracy."
+        },
+        "selection_data": "unstated",
+        "selection_data_quote": null,
+        "stated_purpose": "unstated",
+        "stated_purpose_quote": null,
+        "evidence": [
+          {
+            "section": "Methods > 2.4. Statistical Analysis",
+            "quote": "Receiver operating characteristic (ROC) analysis and Youden index were used to calculate the cut-off value to obtain the area under the ROC curve (AUC), sensitivity, positive predictive value (PPV), negative predictive value (NPV) and accuracy."
+          }
+        ]
+      }
+    ],
+    "leakage_concern": "potential_concern",
+    "leakage_procedure_summary": "Synthetic oversampling (SASYNO) was applied to 'the population' to balance and increase the number of cases, and feature selection used univariate tests and accuracy thresholds, with no statement that either was restricted to training folds.",
+    "leakage_quotes": [
+      {
+        "section": "Methods > 2.4. Statistical Analysis",
+        "quote": "Using this procedure, balancing and increasing the number of cases in the population were carried out."
+      },
+      {
+        "section": "Methods > 2.4. Statistical Analysis",
+        "quote": "Significant features in the Wilcoxon–Mann–Whitney test with an intraclass ICC ≥ 0.75 and high accuracy greater than 75% were used as input in the least absolute selection and contraction operator (LASSO) method."
+      }
+    ],
+    "leakage_reporting_gaps": [
+      "How lesions were assigned to the training and validation sets, and whether lesions of one patient were kept together, is not stated."
+    ],
+    "leakage_uncertainties": "Whether the oversampled cases enter the validation set is not stated.",
+    "external_independence_limitations": "The 'external' validation set comes from the same hospital as the training set.",
+    "assessment_note": "MRI radiomics of colorectal liver metastases to classify tumour budding grade; univariate features, LASSO and ML classifiers, cross-validation plus a same-hospital 'external' validation set; Youden cut-offs.",
+    "paper_id": "PMID:38248029",
+    "audit_schema_version": "0.5",
+    "source_scope": "full_text_methods",
+    "no_model_performance_evaluation": false,
+    "external_not_performed_quote": null
+  }
+}

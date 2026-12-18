@@ -16,6 +16,7 @@ from .schema_v2 import ValidationAuditV2
 from .schema_v3 import ValidationAuditV3
 from .schema_v4 import AuditFactsV4, derive_audit
 from .schema_v5 import D5_EXAMPLES, D5_SEGMENTATION, AuditFactsV5, derive_audit as derive_audit_v5
+from .schema_v6 import AuditFactsV6, derive_audit as derive_audit_v6
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root
 
@@ -28,11 +29,14 @@ SCHEMA_VERSIONS = {
     "0.4": ("audit-rubric-v04.md", AuditFactsV4),
     # v0.5 (development): v0.4 + multiclass argmax decisions (D1). Not for the holdout set.
     "0.5": ("audit-rubric-v05.md", AuditFactsV5),
+    # v0.6 (development, not frozen): v0.5 facts and rules; new rubric and prompt wording (L, V, T, E, C, S, N1).
+    "0.6": ("audit-rubric-v06.md", AuditFactsV6),
 }
 # Fact-extraction versions: the model outputs facts and code derives the record.
-FACT_VERSIONS = {"0.4": (AuditFactsV4, derive_audit), "0.5": (AuditFactsV5, derive_audit_v5)}
+FACT_VERSIONS = {"0.4": (AuditFactsV4, derive_audit), "0.5": (AuditFactsV5, derive_audit_v5),
+                 "0.6": (AuditFactsV6, derive_audit_v6)}
 # Versions that support the conditional same-paper fallback (Methods-first, then companion sections).
-FALLBACK_VERSIONS = ("0.2", "0.3", "0.4", "0.5")
+FALLBACK_VERSIONS = ("0.2", "0.3", "0.4", "0.5", "0.6")
 
 _V03_RULES = (
     "Version 0.3 critical rules (see rubric v0.3):\n"
@@ -121,6 +125,57 @@ _V05_PROMPT_HEAD = (_V04_PROMPT_HEAD.replace(_V04_ITEM4_START, _V05_ITEM4_START)
                     .replace("(see rubric v0.4)", "(see rubric v0.5)"))
 
 
+# v0.6 = the v0.5 instructions with items 1, 3, 4 and 5 extended (references/audit-rubric-v06.md). v0.5 text unchanged.
+_V06_EDITS = (
+    ("no simulation experiments), each with its ROLE (training, development_tuning, "
+     "final_performance_evaluation; by use, not by the authors' name for it),",
+     "no simulation experiments; no datasets whose outcome labels are simulated or synthetic [C]), each with its "
+     "ROLE (training, development_tuning, final_performance_evaluation; by use, not by the authors' name for it; "
+     "a set whose results are reported as the model's performance is final_performance_evaluation even if it was "
+     "also used to choose the model, features or threshold, and that choice is a leakage concern L2a [V]),"),
+    ("3. external_not_performed_quote only for an explicit author statement that external validation was not done.\n",
+     "3. external_not_performed_quote only for an explicit author statement that external validation was not done, "
+     "including an explicit statement that evaluation used only the same dataset, institution or facility. "
+     "'Future external validation is needed' is NOT such a statement: use null [E].\n"),
+    ("which data it was set on (or unstated) with its sentence, ",
+     "which data it was set on (or unstated) with its sentence (a cut-off computed on the evaluated set itself, "
+     "e.g. the Youden point of the test ROC or the median of test predictions, is final_test_data [T]), "),
+    ("set evaluation_is_threshold_free=true and leave threshold_analyses empty.",
+     "set evaluation_is_threshold_free=true and leave threshold_analyses empty. If the evaluated model has ANY "
+     "result at a single operating point (sensitivity, specificity, accuracy, PPV, NPV, F1, a confusion matrix), "
+     "the evaluation is NOT threshold-free even when AUC is the main metric: record each such analysis [N1]. "
+     "Downstream statistical analyses of model-derived variables (a separate survival analysis split on a derived "
+     "feature, a univariate biomarker ROC cut-off) are not analyses of the evaluated model; the model's own output "
+     "score cut into risk groups is a selected_threshold [S]."),
+    ("5. leakage: leakage_concern is potential_concern only for a DESCRIBED procedure or explicit ordering that "
+     "implies risk (quote it). An unstated fitting cohort is a leakage_reporting_gaps entry. Confounding, "
+     "selection bias and reporting-only operating points are not leakage.\n",
+     "5. leakage, in this order [L]: not_assessable ONLY if how the evaluation data were separated from training "
+     "is not described at all (thin Methods that describe the split are not not_assessable). "
+     "confirmed_procedural_issue if the text shows evaluation data entered fitting: augmentation or oversampling "
+     "before the split; authors state the same patients are in training and evaluation; or no held-out data, with "
+     "label-using selection and the reported evaluation on the same data. potential_concern if a described step "
+     "creates risk without showing that: model, features or threshold chosen by performance on the set whose "
+     "results are reported; unsupervised preprocessing (normalisation, ComBat, PCA) stated as run on all data "
+     "before the split; the data being split hold several items per patient (slices from each scan, epochs from each "
+     "recording, several admissions per patient) and no patient-level split is stated, even if the split unit is not "
+     "named: this is a concern, not a reporting gap; a label-using step (supervised feature selection such as LASSO "
+     "or SVM-RFE, oversampling such as SMOTE) described as applied to the whole dataset or population, when the "
+     "reported performance comes from cross-validation or a split of that same data and nothing says the step was "
+     "repeated inside each training fold: decide this by the step's stated scope, not its place in the text. "
+     "Feature selection on the training set with cross-validation only for tuning and a held-out reported test set "
+     "is no concern. Quote the step. "
+     "Otherwise no_concern_identified: an unstated fitting cohort is a leakage_reporting_gaps entry, and minor "
+     "unsupervised settings (median voxel spacing, image size) are not a concern. Choosing among candidates on the "
+     "reported set is potential, not confirmed. Section order is not processing order. Confounding, selection "
+     "bias, reference-standard problems and reporting-only operating points are not leakage.\n"),
+)
+_V06_PROMPT_HEAD = _V05_PROMPT_HEAD.replace("(see rubric v0.5)", "(see rubric v0.6)")
+for _old, _new in _V06_EDITS:
+    assert _V06_PROMPT_HEAD.count(_old) == 1, _old[:60]
+    _V06_PROMPT_HEAD = _V06_PROMPT_HEAD.replace(_old, _new)
+
+
 class AuditFailed(RuntimeError):
     """All schema / literal grounding validation attempts failed."""
 
@@ -151,7 +206,7 @@ def build_prompt(paper_id: str, sections: Mapping[str, str], previous_error: str
     retry = ("\nPREVIOUS VALIDATION FAILURE. Re-read the paper and regenerate the ENTIRE JSON object, "
              "without inventing evidence:\n" + previous_error) if previous_error else ""
     if schema_version in FACT_VERSIONS:
-        return ({"0.4": _V04_PROMPT_HEAD, "0.5": _V05_PROMPT_HEAD}[schema_version]
+        return ({"0.4": _V04_PROMPT_HEAD, "0.5": _V05_PROMPT_HEAD, "0.6": _V06_PROMPT_HEAD}[schema_version]
                 + f"Paper identifier: {paper_id}\n"
                 f"Source scope: {_expected_scope(schema_version, sections)}\n"
                 f"JSON output schema:\n{schema}\n\n"

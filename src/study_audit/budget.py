@@ -78,6 +78,9 @@ class CallTracker:
                 self._trace(row)
                 raise
             usage = getattr(generate, "last_usage", None)
+            settings = getattr(generate, "last_settings", None)
+            if settings:
+                row["sampling"] = settings          # what the API reported for this call
             row.update(latency_s=round(time.monotonic() - started, 3), response_sha256=_sha256(text),
                        input_tokens=(usage or {}).get("input_tokens"), output_tokens=(usage or {}).get("output_tokens"),
                        cost_usd=self._cost(usage))
